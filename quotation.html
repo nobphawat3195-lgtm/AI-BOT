@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ระบบใบเสนอราคาอะไหล่รถยนต์</title>
 <script>try{var t=localStorage.getItem('auto1UiTheme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
-<script>try{var d=new Date().toISOString().slice(0,10);if(localStorage.getItem('auto1IntroDay')!==d&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
+<script>try{var n=new Date(),d=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);if(localStorage.getItem('auto1IntroDay')!==d&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- only the faces on screen at first paint; the picker's other fonts load on demand (ensureFont) -->
@@ -2473,25 +2473,127 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   html[data-psize="sm"] .sign-grid{margin-top:6px!important}
 }
 
-/* ── CINEMATIC INTRO ── */
-#cineIntro{display:none;position:fixed;inset:0;z-index:9999;background:#000;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
-html.intro #cineIntro{display:flex}
-#cineIntro.out{opacity:0;transition:opacity .6s ease;pointer-events:none}
-#cineIntro .ci-core{position:relative;z-index:2;text-align:center;opacity:0;animation:ciCore 2.3s cubic-bezier(.2,.7,.2,1) .35s forwards}
-@keyframes ciCore{0%{opacity:0;transform:scale(1.14);filter:blur(8px)}40%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1)}}
-#ciLogo{width:96px;height:96px;border-radius:22px;box-shadow:0 0 70px rgba(80,150,255,.6),0 0 0 1px rgba(255,255,255,.15)}
-#cineIntro .ci-name{font:700 46px/1 'Chakra Petch','IBM Plex Sans Thai',sans-serif;letter-spacing:.35em;padding-left:.35em;color:#fff;margin-top:20px;text-shadow:0 0 28px rgba(110,170,255,.65)}
-#cineIntro .ci-tag{font:600 12px/1 'Chakra Petch',sans-serif;letter-spacing:.6em;padding-left:.6em;color:#8fb8ff;margin-top:14px;opacity:0;animation:ciTag 1s ease 1.15s forwards}
-@keyframes ciTag{to{opacity:1}}
-#cineIntro .ci-bars i{position:absolute;left:50%;top:50%;width:0;height:2px;transform:translate(-50%,-50%);
-  background:linear-gradient(90deg,transparent,#8fc0ff 30%,#fff 50%,#8fc0ff 70%,transparent);box-shadow:0 0 26px 6px rgba(80,150,255,.55);animation:ciLine 1.5s cubic-bezier(.2,.7,.2,1) .1s forwards}
-#cineIntro .ci-bars i+i{top:calc(50% + 130px);height:1px;animation-delay:.4s;opacity:.6}
-@keyframes ciLine{0%{width:0;opacity:0}30%{opacity:1}100%{width:130vw;opacity:0}}
-#cineIntro .ci-flare{position:absolute;top:50%;left:-35%;width:30%;height:160%;transform:translateY(-50%) skewX(-18deg);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:ciSweep 1.6s ease-in-out .95s forwards}
-@keyframes ciSweep{to{left:125%}}
-#cineIntro .ci-skip{position:absolute;right:18px;bottom:18px;z-index:3;background:transparent;border:1px solid rgba(255,255,255,.35);color:#cfe0ff;font:500 13px/1 var(--font);padding:9px 16px;border-radius:999px;cursor:pointer}
-@media (max-width:640px){#cineIntro .ci-name{font-size:32px}#ciLogo{width:76px;height:76px}}
+/* ── QUOTE FORM ADDITIONS: customer tax ID, vehicle block, line type, terms, warnings (screen) ── */
+.party-sub{font-size:12px;font-weight:600;color:var(--sub);margin:14px 0 8px;padding-top:10px;border-top:1px dashed var(--line2);letter-spacing:.02em}
+.field-hint.ok{color:#34d399}
+html[data-theme="light"] .field-hint.ok{color:#0f8a55}
+.shop-warn{margin:10px 0 0;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.5;background:rgba(255,200,97,.14);color:#ffd88a;border:1px solid rgba(255,200,97,.35)}
+html[data-theme="light"] .shop-warn{background:#fff6e0;color:#7a5410;border-color:#e9cf8c}
+.dfrow.dfuntil b{font-weight:600;color:var(--ink)}
+.sign-cust{font-size:13.5px;color:var(--sub);padding:7px 0;min-height:34px}
+.terms-preview{margin:8px 2px 0;font-size:12.5px;color:var(--sub);line-height:1.5}
+table.items .type-select{display:block;margin-top:4px;width:auto;max-width:100%;border:1px solid var(--line2);border-radius:6px;background:var(--input-bg);color:var(--sub);font:500 11.5px/1.2 var(--font);padding:4px 6px;cursor:pointer}
+table.items .type-select option{background:#0d1a30;color:#e8f1ff}
+html[data-theme="light"] table.items .type-select{background:#fff;color:#5b4a2a;border-color:#e6dcc8}
+html[data-theme="light"] table.items .type-select option{background:#fff;color:#1c1a17}
+@media (pointer:coarse){ table.items .type-select{min-height:36px} }
+.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:40px;
+  font-family:var(--font);font-size:13px;color:var(--ink);background:var(--input-bg);outline:none;cursor:pointer}
+.field select option{background:#0d1a30;color:#e8f1ff}
+html[data-theme="light"] .field select{background:#fff;color:#0f172a;border-color:#d5dde8}
+html[data-theme="light"] .field select option{background:#fff;color:#0f172a}
+@media (max-width:900px){ .field select{min-height:48px;font-size:16px} }
+/* three signature boxes: ผู้เสนอราคา / ผู้อนุมัติ / ลูกค้า side by side, stacked on phones */
+@media screen and (min-width:641px){ .sign-grid{grid-template-columns:repeat(3,1fr)} }
+#printSheet{display:none}
+
+/* ── CINEMATIC INTRO (≈3.3 s, once a day, tap / Esc / ข้าม to skip, never with reduced motion, never printed) ──
+   Timeline (ms after .go): 0 dark, a light slit ignites · 150–1000 the camera rushes down a lit floor while
+   chrome rings and the logo fly in from depth · 1000 IMPACT: white flash, camera shake, shockwave, spark burst
+   (canvas), AUTO 1 slams · 1180–1560 the Thai title slams word by word · 1600–2600 the scene opens from dark
+   to light · 2700 the camera flies through into the app. Transforms / opacity only; the sparks are a pure
+   function of time, so AUTO1_INTRO.seek(ms) can freeze any frame (used by the screenshot test). */
+#cineIntro{display:none;position:fixed;inset:0;z-index:9999;background:#010205;overflow:hidden;cursor:pointer;
+  -webkit-user-select:none;user-select:none;contain:strict}
+html.intro #cineIntro{display:block}
+html.intro body{overflow:hidden}
+#cineIntro.out{opacity:0;transition:opacity .7s cubic-bezier(.4,0,.2,1);pointer-events:none}
+#cineIntro.out .ci-cam{transform:scale(2.6);opacity:0;transition:transform .75s cubic-bezier(.55,0,.75,.2),opacity .6s ease .1s}
+#cineIntro i,#cineIntro b{font-style:normal}
+#cineIntro .ci-cam{position:absolute;inset:-40px;perspective:900px;perspective-origin:50% 46%;will-change:transform}
+#cineIntro .ci-glow{position:absolute;inset:-20%;opacity:0;
+  background:radial-gradient(60% 45% at 50% 48%,rgba(70,130,255,.55),rgba(20,40,110,.35) 45%,transparent 72%),
+             radial-gradient(40% 30% at 50% 52%,rgba(255,190,90,.35),transparent 70%),linear-gradient(180deg,#040a1c,#0a1838 55%,#02050d)}
+#cineIntro .ci-floor{position:absolute;left:-60%;right:-60%;top:52%;height:120%;transform-origin:50% 0;transform:rotateX(78deg);opacity:0;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.6) 35%,transparent 80%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.6) 35%,transparent 80%)}
+#cineIntro .ci-floor i{position:absolute;left:0;right:0;top:-100%;height:300%;will-change:transform;
+  background:repeating-linear-gradient(90deg,rgba(120,175,255,.55) 0 2px,transparent 2px 90px),
+             repeating-linear-gradient(0deg,rgba(120,175,255,.45) 0 2px,transparent 2px 90px)}
+#cineIntro .ci-rings{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d}
+#cineIntro .ci-rings i{position:absolute;left:-210px;top:-210px;width:420px;height:420px;border-radius:50%;opacity:0;
+  border:2px solid rgba(200,220,255,.75);box-shadow:0 0 40px rgba(90,150,255,.55),inset 0 0 30px rgba(90,150,255,.35)}
+#cineIntro .ci-rings i:nth-child(2){left:-290px;top:-290px;width:580px;height:580px;border:1px dashed rgba(170,200,255,.55);box-shadow:none}
+#cineIntro .ci-rings i:nth-child(3){left:-150px;top:-150px;width:300px;height:300px;border:3px solid transparent;
+  border-top-color:#ffc861;border-bottom-color:#ffc861;box-shadow:0 0 30px rgba(255,180,80,.4)}
+#cineIntro .ci-beam{position:absolute;left:0;right:0;top:46%;height:2px;margin-top:-1px;transform:scaleX(0);opacity:0;
+  background:linear-gradient(90deg,transparent,#5f9dff 18%,#fff 50%,#5f9dff 82%,transparent);box-shadow:0 0 24px 6px rgba(80,150,255,.7)}
+#cineIntro .ci-core{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);text-align:center;transform-style:preserve-3d;padding:0 12px}
+#ciLogo{display:block;margin:0 auto;width:92px;height:92px;border-radius:22px;opacity:0;
+  box-shadow:0 0 60px rgba(80,150,255,.7),0 0 0 1px rgba(255,255,255,.25)}
+#cineIntro .ci-name{position:relative;margin-top:14px;font:700 clamp(56px,11vw,132px)/.95 'Chakra Petch','IBM Plex Sans Thai',sans-serif;letter-spacing:.06em;
+  color:#fff;opacity:0;background:linear-gradient(180deg,#ffffff 0%,#dfe7f2 38%,#7d8ba0 52%,#f3f6fa 70%,#a9b6c8 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 22px rgba(110,170,255,.55))}
+#cineIntro .ci-name::after{content:'';position:absolute;top:0;bottom:0;left:0;width:30%;transform:translateX(-160%) skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);mix-blend-mode:overlay;opacity:0}
+#cineIntro .ci-th{margin-top:12px;font:700 clamp(22px,4.2vw,46px)/1.2 'Chakra Petch','IBM Plex Sans Thai',sans-serif;color:#fff;letter-spacing:.02em}
+#cineIntro .ci-th b{display:inline-block;margin:0 .28em;opacity:0;text-shadow:0 0 18px rgba(255,190,90,.55)}
+#cineIntro .ci-th b:nth-child(2){color:#ffc861}
+#cineIntro .ci-tag{margin-top:14px;font:600 11px/1 'Chakra Petch',sans-serif;letter-spacing:.55em;padding-left:.55em;color:#8fb8ff;opacity:0}
+#cineIntro .ci-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cineIntro .ci-shock{position:absolute;left:50%;top:46%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;opacity:0;transform:scale(0);
+  border:3px solid rgba(255,235,200,.9);box-shadow:0 0 50px 10px rgba(255,170,70,.45),inset 0 0 40px rgba(255,200,120,.4)}
+#cineIntro .ci-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#fff 0,#fff 30%,rgba(255,236,200,.9) 60%,rgba(255,220,170,.7));opacity:0}
+#cineIntro .ci-bars::before,#cineIntro .ci-bars::after{content:'';position:absolute;left:0;right:0;height:11vh;background:#000;z-index:3}
+#cineIntro .ci-bars::before{top:0}
+#cineIntro .ci-bars::after{bottom:0}
+#cineIntro .ci-skip{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;background:rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.4);color:#e6efff;font:500 13px/1 var(--font);padding:10px 18px;border-radius:999px;cursor:pointer;min-height:40px}
+
+#cineIntro.go .ci-beam{animation:ciBeam 1.7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ciBeam{0%{transform:scaleX(0);opacity:0}12%{opacity:1}35%{transform:scaleX(1);opacity:1}58%{transform:scaleX(1) scaleY(1);opacity:1}
+  61%{transform:scaleX(1.4) scaleY(40);opacity:.75}70%{transform:scaleX(1.4) scaleY(120);opacity:0}100%{transform:scaleX(1.4) scaleY(120);opacity:0}}
+#cineIntro.go .ci-floor{animation:ciFade .5s ease .15s forwards}
+#cineIntro.go .ci-floor i{animation:ciRush 2.8s cubic-bezier(.3,.1,.3,1) .15s forwards}
+@keyframes ciFade{to{opacity:1}}
+@keyframes ciRush{from{transform:translateY(0)}to{transform:translateY(33.333%)}}
+#cineIntro.go .ci-rings i{animation:ciRing 1.1s cubic-bezier(.16,.84,.3,1) .25s forwards}
+#cineIntro.go .ci-rings i:nth-child(2){animation:ciRing2 1.3s cubic-bezier(.16,.84,.3,1) .35s forwards}
+#cineIntro.go .ci-rings i:nth-child(3){animation:ciRing3 1.6s cubic-bezier(.16,.84,.3,1) .45s forwards}
+@keyframes ciRing{0%{opacity:0;transform:translateZ(-1400px) rotateX(64deg)}60%{opacity:1}100%{opacity:.85;transform:translateZ(0) rotateX(64deg) rotateZ(120deg)}}
+@keyframes ciRing2{0%{opacity:0;transform:translateZ(-1800px) rotateX(70deg)}60%{opacity:.8}100%{opacity:.5;transform:translateZ(-100px) rotateX(70deg) rotateZ(-90deg)}}
+@keyframes ciRing3{0%{opacity:0;transform:translateZ(-1200px) rotate(0)}45%{opacity:1}100%{opacity:.9;transform:translateZ(80px) rotate(300deg)}}
+#cineIntro.go #ciLogo{animation:ciLogo .8s cubic-bezier(.5,0,.75,.2) .2s forwards}
+@keyframes ciLogo{0%{opacity:0;transform:translateZ(-2200px) rotateY(160deg)}30%{opacity:1}100%{opacity:1;transform:translateZ(0) rotateY(0)}}
+#cineIntro.go .ci-name{animation:ciSlam .42s cubic-bezier(.2,1.4,.4,1) .9s forwards}
+@keyframes ciSlam{0%{opacity:0;transform:scale(3.2) translateZ(200px)}35%{opacity:1}70%{transform:scale(.93)}100%{opacity:1;transform:scale(1)}}
+#cineIntro.go .ci-name::after{animation:ciSheen 1s ease-in-out 1.7s forwards}
+@keyframes ciSheen{0%{opacity:1;transform:translateX(-160%) skewX(-18deg)}100%{opacity:1;transform:translateX(420%) skewX(-18deg)}}
+#cineIntro.go .ci-th b{animation:ciWord .34s cubic-bezier(.2,1.5,.4,1) forwards}
+#cineIntro.go .ci-th b:nth-child(1){animation-delay:1.18s}
+#cineIntro.go .ci-th b:nth-child(2){animation-delay:1.36s}
+#cineIntro.go .ci-th b:nth-child(3){animation-delay:1.54s}
+@keyframes ciWord{0%{opacity:0;transform:scale(2.4) translateY(-14px)}40%{opacity:1}100%{opacity:1;transform:none}}
+#cineIntro.go .ci-tag{animation:ciFade .7s ease 1.9s forwards}
+#cineIntro.go .ci-shock{animation:ciShock .75s cubic-bezier(.1,.7,.3,1) 1s forwards}
+@keyframes ciShock{0%{opacity:1;transform:scale(.1)}100%{opacity:0;transform:scale(6)}}
+#cineIntro.go .ci-flash{animation:ciFlash .5s ease-out 1s forwards}
+@keyframes ciFlash{0%{opacity:0}6%{opacity:1}30%{opacity:.35}60%{opacity:0}100%{opacity:0}}
+#cineIntro.go .ci-glow{animation:ciGlow 1.8s ease 1s forwards}
+@keyframes ciGlow{0%{opacity:0}15%{opacity:1}100%{opacity:.8}}
+#cineIntro.go .ci-cam{animation:ciShake .55s linear 1s,ciPush 3s cubic-bezier(.3,0,.2,1) 0s forwards}
+@keyframes ciShake{0%{translate:0 0;rotate:0deg}10%{translate:-18px 12px;rotate:-1.2deg}20%{translate:16px -10px;rotate:1deg}32%{translate:-11px 7px;rotate:-.6deg}
+  45%{translate:8px -5px;rotate:.4deg}60%{translate:-5px 3px;rotate:-.2deg}78%{translate:2px -1px;rotate:0deg}100%{translate:0 0;rotate:0deg}}
+@keyframes ciPush{from{scale:1.18}to{scale:1}}
+#cineIntro.go .ci-bars::before{animation:ciBarT .9s cubic-bezier(.6,0,.2,1) 2.1s forwards}
+#cineIntro.go .ci-bars::after{animation:ciBarB .9s cubic-bezier(.6,0,.2,1) 2.1s forwards}
+@keyframes ciBarT{to{transform:translateY(-100%)}}
+@keyframes ciBarB{to{transform:translateY(100%)}}
+@media (max-width:640px){
+  #ciLogo{width:70px;height:70px;border-radius:17px}
+  #cineIntro .ci-rings{transform:scale(.62)}
+  #cineIntro .ci-th b{margin:0 .18em}
+  #cineIntro .ci-tag{font-size:9px;letter-spacing:.4em}
+}
 /* AI film loop behind the scene photo */
 .lb-video{position:absolute;left:-4%;top:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 1.8s ease;pointer-events:none}
 .lb-video.on{opacity:1}
@@ -2510,16 +2612,105 @@ html.intro #cineIntro{display:flex}
   html[data-numlong] table.items td.num,html[data-numlong] table.items td.row-total{font-size:12px!important;letter-spacing:-.15px}
   #doc{min-height:236mm!important}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   PRINT SHEET — the A4 paper is #printSheet, built from the form by buildPrintSheet().
+   The on-screen editor (#doc) is not printed any more. Black / neutral ink only, nothing depends
+   on printed backgrounds. Long lists: the table header repeats, rows never split, and the
+   totals + terms + signatures block stays together. Last layer: wins over everything above.
+   ═══════════════════════════════════════════════════════════════ */
+@media print{
+  @page{size:A4;margin:10mm 10mm 10mm}
+  #view-quote > :not(#printSheet){display:none!important}
+  #printSheet{display:block!important;color:#111;font-family:var(--font);font-size:11.5px;line-height:1.42;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet *{box-sizing:border-box}
+  .ps-page{width:100%}
+  /* short quotations: signatures sit at the foot of the A4 (236mm leaves room for Safari's 25–30mm margins) */
+  .ps-page.ps-fill{display:flex;flex-direction:column;min-height:236mm}
+  .ps-page.ps-fill .ps-end{margin-top:auto}
+  .ps-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding-bottom:9px;border-bottom:2px solid #111}
+  .ps-seller{display:flex;gap:12px;align-items:flex-start;min-width:0;flex:1 1 auto}
+  .ps-logo{width:62px;height:62px;object-fit:contain;border:1px solid #ccc;border-radius:8px;flex:0 0 auto}
+  .ps-sname{font-size:14.5px;font-weight:700;line-height:1.3}
+  .ps-brand{font-size:11px;color:#333;font-weight:600}
+  .ps-sline{font-size:10.5px;color:#333;line-height:1.45}
+  .ps-titlebox{flex:0 0 auto;text-align:right;min-width:62mm}
+  .ps-title{font-size:25px;font-weight:700;line-height:1.05;letter-spacing:.5px}
+  .ps-title-en{font-size:10px;letter-spacing:5px;color:#555;margin:2px 0 6px}
+  .ps-meta{border-collapse:collapse;margin-left:auto;font-size:11px;min-width:62mm}
+  .ps-meta th,.ps-meta td{border:1px solid #444;padding:3px 8px;text-align:left;white-space:nowrap}
+  .ps-meta th{font-weight:600;background:#f1f1f1;width:24mm}
+  .ps-meta td{font-weight:600}
+  .ps-parties{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin:9px 0 8px}
+  .ps-box{border:1px solid #444;border-radius:4px;padding:6px 10px;min-width:0}
+  .ps-box-h{font-size:10.5px;font-weight:700;letter-spacing:.5px;border-bottom:1px solid #bbb;padding-bottom:3px;margin-bottom:4px}
+  .ps-kv{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:1px;font-size:11px}
+  .ps-kv dt{color:#555;white-space:nowrap}
+  .ps-kv dd{margin:0;font-weight:600;overflow-wrap:anywhere;min-width:0}
+  .ps-veh{display:flex;gap:8px;align-items:flex-start}
+  .ps-veh .ps-kv{flex:1 1 auto}
+  .ps-photo{width:34mm;height:23mm;object-fit:cover;border:1px solid #bbb;border-radius:3px;flex:0 0 auto}
+  table.ps-items{width:100%;border-collapse:collapse;table-layout:auto;font-size:11.5px}
+  table.ps-items thead{display:table-header-group}
+  table.ps-items tr{break-inside:avoid;page-break-inside:avoid}
+  table.ps-items th{background:#ececec;border:1px solid #333;padding:4px 5px;font-weight:700;text-align:center;font-size:11px;white-space:nowrap}
+  table.ps-items td{border-left:1px solid #333;border-right:1px solid #333;border-bottom:1px solid #c8c8c8;padding:3.5px 6px;vertical-align:top}
+  table.ps-items tbody:last-of-type tr:last-child td{border-bottom:1px solid #333}
+  table.ps-items .c{text-align:center}
+  table.ps-items .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  table.ps-items .ps-sku{color:#666;font-size:9.5px;margin-left:5px}
+  table.ps-items tr.ps-sec td{font-weight:700;background:#f6f6f6;border-top:1px solid #333;border-bottom:1px solid #999;font-size:11px}
+  table.ps-items tr.ps-subt td{font-weight:700;border-top:1px solid #999;border-bottom:1px solid #333}
+  table.ps-items tr.ps-sec{break-after:avoid;page-break-after:avoid}
+  html[data-numlong] table.ps-items .n{font-size:10.5px}
+  .ps-end{break-inside:avoid;page-break-inside:avoid;padding-top:8px}
+  .ps-sumrow{display:grid;grid-template-columns:1fr 78mm;gap:10px;align-items:start}
+  .ps-terms{border:1px solid #444;border-radius:4px;padding:6px 10px;font-size:10.8px;min-width:0}
+  .ps-terms h4{margin:0 0 3px;font-size:10.5px;letter-spacing:.3px}
+  .ps-terms .ps-kv{font-size:10.8px}
+  .ps-notes{margin-top:5px;padding-top:4px;border-top:1px dashed #bbb;white-space:pre-wrap;overflow-wrap:anywhere}
+  table.ps-totals{width:100%;border-collapse:collapse;font-size:11.5px}
+  table.ps-totals th,table.ps-totals td{border:1px solid #444;padding:3.5px 8px}
+  table.ps-totals th{text-align:left;font-weight:500;line-height:1.25}
+  table.ps-totals th small{font-size:9.5px;color:#444}
+  table.ps-totals td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;width:32mm}
+  table.ps-totals tr.ps-grand th,table.ps-totals tr.ps-grand td{font-weight:700;font-size:13px;background:#ececec;border-top:2px solid #111;border-bottom:2px solid #111}
+  .ps-novat{font-size:10px;color:#444;text-align:right;margin-top:2px}
+  .ps-words{margin-top:6px;border:1px solid #444;border-radius:4px;padding:5px 10px;font-size:11.5px;display:flex;gap:10px;align-items:baseline}
+  .ps-words b{white-space:nowrap;font-size:10.5px}
+  .ps-words span{font-weight:700;flex:1 1 auto;text-align:center}
+  .ps-signs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  .ps-sign{text-align:center;font-size:10.8px}
+  .ps-sign .ps-line{border-bottom:1px dotted #111;height:30px;margin:0 6px}
+  .ps-sign .ps-name{margin-top:3px;min-height:15px}
+  .ps-sign .ps-role{font-weight:700;margin-top:1px}
+  .ps-sign .ps-date{margin-top:5px;color:#333}
+  .ps-foot{margin-top:10px;padding-top:4px;border-top:1px solid #bbb;color:#666;font-size:9px;display:flex;justify-content:space-between;gap:10px}
+}
 </style>
 </head>
 <body>
 
-<!-- CINEMATIC INTRO: 2-3 s, first visit of the day only, tap to skip, never printed -->
+<!-- CINEMATIC INTRO: ~3 s, first visit of the day only, tap / Esc / ข้าม to skip, never with reduced motion, never printed -->
 <div id="cineIntro" class="no-print" aria-hidden="true">
-  <div class="ci-bars"><i></i><i></i></div>
-  <div class="ci-core"><img id="ciLogo" alt=""><div class="ci-name">AUTO 1</div><div class="ci-tag">PREMIUM AUTOMOTIVE SERVICE</div></div>
-  <i class="ci-flare"></i>
-  <button class="ci-skip" type="button">ข้าม</button>
+  <div class="ci-cam">
+    <div class="ci-glow"></div>
+    <div class="ci-floor"><i></i></div>
+    <div class="ci-rings"><i></i><i></i><i></i></div>
+    <div class="ci-beam"></div>
+    <div class="ci-core">
+      <img id="ciLogo" alt="">
+      <div class="ci-name">AUTO 1</div>
+      <div class="ci-th"><b>ซ่อมไว</b><b>ราคาชัด</b><b>มั่นใจ</b></div>
+      <div class="ci-tag">PREMIUM AUTOMOTIVE SERVICE</div>
+    </div>
+  </div>
+  <canvas class="ci-fx"></canvas>
+  <div class="ci-shock"></div>
+  <div class="ci-flash"></div>
+  <div class="ci-bars"></div>
+  <button class="ci-skip" type="button">ข้าม ›</button>
 </div>
 
 <!-- LIVING BACKGROUND: scenes are built and lazy-loaded by mountLiveBg();
@@ -2930,7 +3121,8 @@ html.intro #cineIntro{display:flex}
         <div class="doc-fields">
           <div class="dfrow">เลขที่ <input id="docNo" placeholder="QT-00000000-001"></div>
           <div class="dfrow">วันที่ <input id="docDate" type="date"></div>
-          <div class="dfrow">ยืนราคา <input id="docValid" style="width:40px" value="7"> วัน</div>
+          <div class="dfrow">ยืนราคา <input id="docValid" style="width:40px" value="7" inputmode="numeric"> วัน</div>
+          <div class="dfrow dfuntil">ยืนราคาถึง <b id="docValidUntil">-</b></div>
         </div>
       </div>
     </div>
@@ -2943,16 +3135,32 @@ html.intro #cineIntro{display:flex}
         <div class="field"><label>ที่อยู่ตามใบกำกับภาษี</label><textarea id="shopAddress" class="pmirrored" rows="2" placeholder="เลขที่ / ถนน / ตำบล / อำเภอ / จังหวัด / รหัสไปรษณีย์"></textarea><div class="pmirror" data-for="shopAddress"></div></div>
         <div class="field-row3">
           <div class="field"><label>เลขประจำตัวผู้เสียภาษี</label><input id="shopTaxId" placeholder="เลข 13 หลัก" inputmode="numeric" maxlength="17"><p class="field-hint" id="hintTax" hidden></p></div>
-          <div class="field"><label>สาขาที่</label><input id="shopBranchCode" placeholder="00000" inputmode="numeric"></div>
+          <div class="field"><label>สาขาที่ (00000 = สำนักงานใหญ่)</label><input id="shopBranchCode" placeholder="00000" inputmode="numeric"></div>
           <div class="field"><label>เบอร์โทร</label><input id="shopPhone" placeholder="08x-xxx-xxxx" inputmode="tel"></div>
         </div>
+        <p class="shop-warn no-print" id="shopWarn" hidden></p>
       </div>
       <div class="party-card">
         <div class="party-label">เสนอราคาถึง (ลูกค้า)</div>
         <div class="field"><label>ชื่อลูกค้า</label><input id="custName" class="pmirrored" placeholder="ชื่อ-นามสกุล / ชื่อร้าน" autocomplete="name"><div class="pmirror" data-for="custName"></div><p class="field-hint" id="hintCust" hidden></p></div>
+        <div class="field"><label>ที่อยู่ลูกค้า</label><textarea id="custAddress" rows="2" placeholder="เลขที่ / ถนน / ตำบล / อำเภอ / จังหวัด / รหัสไปรษณีย์ (ถ้ามี)"></textarea></div>
         <div class="field-row2">
           <div class="field"><label>เบอร์โทร</label><input id="custPhone" placeholder="08x-xxx-xxxx" inputmode="tel" autocomplete="tel"><p class="field-hint" id="hintPhone" hidden></p></div>
-          <div class="field"><label>รุ่นรถ / ทะเบียน</label><input id="custCar" class="pmirrored" placeholder="เช่น Vios กข 1234"><div class="pmirror" data-for="custCar"></div></div>
+          <div class="field"><label>เลขประจำตัวผู้เสียภาษีลูกค้า</label><input id="custTaxId" placeholder="เลข 13 หลัก (ถ้ามี)" inputmode="numeric" maxlength="17"><p class="field-hint" id="hintCustTax" hidden></p></div>
+        </div>
+        <div class="field-row2">
+          <div class="field"><label>สำนักงานใหญ่ / สาขา</label><select id="custBranchType"><option value="">ไม่ระบุ (บุคคลธรรมดา)</option><option value="hq">สำนักงานใหญ่</option><option value="branch">สาขาที่ …</option></select></div>
+          <div class="field"><label>เลขที่สาขาลูกค้า</label><input id="custBranchNo" placeholder="เช่น 00001" inputmode="numeric"></div>
+        </div>
+        <div class="party-sub">ข้อมูลรถ</div>
+        <div class="field-row2">
+          <div class="field"><label>ยี่ห้อ / รุ่น</label><input id="custCar" placeholder="เช่น Toyota Vios 1.5"></div>
+          <div class="field"><label>ทะเบียน</label><input id="carPlate" placeholder="เช่น กข 1234"></div>
+        </div>
+        <div class="field-row3">
+          <div class="field"><label>จังหวัด</label><input id="carProvince" placeholder="เช่น ปทุมธานี"></div>
+          <div class="field"><label>เลขไมล์ (กม.)</label><input id="carMileage" placeholder="เช่น 85,000" inputmode="numeric"></div>
+          <div class="field"><label>เลขตัวถัง / VIN (ถ้ามี)</label><input id="carVin" placeholder="17 หลัก" autocapitalize="characters"></div>
         </div>
         <div class="car-photo-row">
           <div class="photo-box" id="photoBox">
@@ -3064,11 +3272,11 @@ html.intro #cineIntro{display:flex}
       <div class="sign-grid" id="sec-sign">
         <div class="sign-box">
           <div class="field" style="text-align:left">
-            <label>ชื่อผู้ประเมินราคา</label>
+            <label>ชื่อผู้เสนอราคา</label>
             <input id="appraiserName" placeholder="ชื่อ-นามสกุล">
           </div>
           <div class="sign-line"></div>
-          <div class="sign-label">ลงชื่อผู้ประเมินราคา / วันที่</div>
+          <div class="sign-label">ผู้เสนอราคา · ลงชื่อ / วันที่</div>
         </div>
         <div class="sign-box">
           <div class="field" style="text-align:left">
@@ -3076,20 +3284,42 @@ html.intro #cineIntro{display:flex}
             <input id="approverName" placeholder="ชื่อ-นามสกุล">
           </div>
           <div class="sign-line"></div>
-          <div class="sign-label">ลงชื่อผู้อนุมัติ / วันที่</div>
+          <div class="sign-label">ผู้อนุมัติ · ลงชื่อ / วันที่</div>
+        </div>
+        <div class="sign-box">
+          <div class="field" style="text-align:left">
+            <label>ลูกค้า (ผู้สั่งซื้อ)</label>
+            <div class="sign-cust" id="signCustName">ใช้ชื่อลูกค้าด้านบน</div>
+          </div>
+          <div class="sign-line"></div>
+          <div class="sign-label">ลูกค้า (ผู้สั่งซื้อ) ยอมรับใบเสนอราคา · ลงชื่อ / วันที่</div>
         </div>
       </div>
     </div>
 
+    <!-- PAYMENT + WARRANTY -->
+    <div class="section" id="sec-terms">
+      <div class="section-title"><span class="bar"></span>เงื่อนไขการชำระเงินและการรับประกัน</div>
+      <div class="field-row3">
+        <div class="field"><label>วิธีชำระเงิน</label><input id="payMethod" list="payMethodList" placeholder="เช่น เงินสด / โอนเงิน"><datalist id="payMethodList"><option value="เงินสด / โอนเงิน"><option value="เงินสด"><option value="โอนเงินเข้าบัญชีบริษัท"><option value="บัตรเครดิต"><option value="เครดิต 30 วัน"></datalist></div>
+        <div class="field"><label>มัดจำ (%) · 0 = ไม่มีมัดจำ</label><input id="depositPct" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label>การรับประกัน</label><input id="warranty" placeholder="เช่น 3 เดือน หรือ 5,000 กม."></div>
+      </div>
+      <p class="terms-preview no-print" id="termsPreview"></p>
+    </div>
+
     <!-- NOTES -->
     <div class="section" style="border-bottom:none">
-      <div class="section-title"><span class="bar"></span>หมายเหตุ / เงื่อนไข</div>
+      <div class="section-title"><span class="bar"></span>หมายเหตุเพิ่มเติม</div>
       <div class="field">
-        <textarea class="notes pmirrored" id="notes" placeholder="เช่น ราคานี้มีผล 7 วันนับจากวันที่ออกใบเสนอราคา / ชำระเงินสดหรือโอนก่อนเริ่มงาน 50%"></textarea><div class="pmirror" data-for="notes"></div>
+        <textarea class="notes pmirrored" id="notes" placeholder="เช่น ไม่รวมค่าใช้จ่ายที่เกิดจากความเสียหายเพิ่มเติมหลังถอดชิ้นส่วน"></textarea><div class="pmirror" data-for="notes"></div>
       </div>
     </div>
 
   </div>
+
+  <!-- the printed A4 sheet: rebuilt from the form by buildPrintSheet(); screen never shows it -->
+  <div id="printSheet" class="psheet" aria-hidden="true"></div>
 
   </section>
   <!-- ═══════════ /QUOTATION TOOL ═══════════ -->
@@ -3267,6 +3497,135 @@ html.intro #cineIntro{display:flex}
 const STORAGE_KEY = 'autoPartsQuotationDraft';
 const DEFAULT_LOGO_SRC = document.getElementById('logoImg').src;
 
+/* SHARED-HELPERS:START — this block is identical in quotation.html and lite.html (plain ES5 so old
+   phones run it). tests/bahttext.test.js extracts it from both files and checks they match. */
+var VAT_RATE = 0.07;
+var TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+// line types: key, label on screen and as a section heading on paper, section subtotal label
+var ITEM_TYPES = [['part','อะไหล่','รวมค่าอะไหล่'], ['labor','ค่าแรง','รวมค่าแรง'], ['other','อื่นๆ','รวมอื่นๆ']];
+var DOC_SEQ_KEY = 'auto1DocSeq', HISTORY_STORE_KEY = 'autoPartsQuoteHistory';
+
+// Money: round half up to 2 decimals. toPrecision(15) first removes binary noise
+// (10.165 * 100 = 1016.4999999999999 -> 1016.5 -> 1017), which a plain +EPSILON cannot do for amounts above 1.
+function roundMoney(x){
+  var n = Number(x);
+  if(!isFinite(n)) return 0;
+  var s = n < 0 ? -1 : 1;
+  return s * Math.round(Number((Math.abs(n) * 100).toPrecision(15))) / 100;
+}
+
+// Thai baht text of an amount, rounded with roundMoney first so the words always match the printed figure.
+function bahtText(amount){
+  var cents = Math.round(roundMoney(amount) * 100);
+  if(cents < 0) return 'ลบ' + bahtText(-cents / 100);
+  var baht = Math.floor(cents / 100), satang = cents % 100;
+  if(!baht && !satang) return 'ศูนย์บาทถ้วน';
+  var NUM = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+  var POS = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
+  // n < 1,000,000; `more` = a higher digit exists (in front of this group), so a lone 1 reads เอ็ด
+  function group(n, more){
+    var str = String(n), len = str.length, s = '';
+    for(var i = 0; i < len; i++){
+      var d = +str.charAt(i), p = len - i - 1;
+      if(!d) continue;
+      if(p === 0 && d === 1 && (n > 1 || more)) s += 'เอ็ด';
+      else if(p === 1 && d === 2) s += 'ยี่สิบ';
+      else if(p === 1 && d === 1) s += 'สิบ';
+      else s += NUM[d] + POS[p];
+    }
+    return s;
+  }
+  function words(n){
+    var hi = Math.floor(n / 1000000), lo = n % 1000000;
+    return (hi ? words(hi) + 'ล้าน' : '') + (lo ? group(lo, hi > 0) : '');
+  }
+  return (baht ? words(baht) + 'บาท' : '') + (satang ? group(satang, false) + 'สตางค์' : 'ถ้วน');
+}
+
+// Thai 13-digit tax ID: the last digit is a mod-11 check digit over the first 12 (weights 13..2).
+function taxIdValid(id){
+  var d = String(id == null ? '' : id).replace(/\D/g, '');
+  if(d.length !== 13) return false;
+  var sum = 0;
+  for(var i = 0; i < 12; i++) sum += (+d.charAt(i)) * (13 - i);
+  return (11 - sum % 11) % 10 === +d.charAt(12);
+}
+// '' when the field is empty or fine, otherwise a Thai message for the inline hint
+function taxIdProblem(id){
+  var d = String(id == null ? '' : id).replace(/\D/g, '');
+  if(!d) return '';
+  if(d.length !== 13) return 'เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก (ตอนนี้ ' + d.length + ' หลัก)';
+  if(!taxIdValid(d)) return 'เลขประจำตัวผู้เสียภาษีไม่ถูกต้อง (หลักตรวจสอบไม่ตรง) ตรวจอีกครั้ง';
+  return '';
+}
+// 0105536000000 -> 0-1055-36000-00-0 (the way it is printed on Thai tax documents)
+function fmtTaxId(id){
+  var d = String(id == null ? '' : id).replace(/\D/g, '');
+  if(d.length !== 13) return String(id == null ? '' : id).replace(/^\s+|\s+$/g, '');
+  return d.charAt(0) + '-' + d.substr(1, 4) + '-' + d.substr(5, 5) + '-' + d.substr(10, 2) + '-' + d.charAt(12);
+}
+
+// shop / customer branch as printed on tax documents: 00000 (or blank for a company) = สำนักงานใหญ่
+function branchLabel(kind, no){
+  var n = String(no == null ? '' : no).replace(/^\s+|\s+$/g, '');
+  if(kind === 'hq' || /สำนักงานใหญ่/.test(n) || (kind !== 'branch' && /^0+$/.test(n))) return 'สำนักงานใหญ่';
+  if(!n) return kind === 'branch' ? 'สาขาที่ ........' : '';
+  return /^\d+$/.test(n) ? 'สาขาที่ ' + n : n;
+}
+
+// Dates are local calendar days (never toISOString, which is UTC and is "yesterday" before 07:00 in Thailand).
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function localISO(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+// 'YYYY-MM-DD' or 'DD/MM/YYYY' (a Buddhist-era year such as 2569 is accepted) -> local Date, or null
+function parseLocalDate(s){
+  var t = String(s == null ? '' : s), m = t.match(/^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/), y, mo, da;
+  if(m){ y = +m[1]; mo = +m[2]; da = +m[3]; }
+  else {
+    m = t.match(/^\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})\s*$/);
+    if(!m) return null;
+    da = +m[1]; mo = +m[2]; y = +m[3];
+  }
+  if(y > 2400) y -= 543;
+  var d = new Date(y, mo - 1, da);
+  return (d.getFullYear() === y && d.getMonth() === mo - 1 && d.getDate() === da) ? d : null;
+}
+function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+// 30 พฤศจิกายน 2569
+function thaiDate(d){ return d ? d.getDate() + ' ' + TH_MONTHS[d.getMonth()] + ' ' + (d.getFullYear() + 543) : ''; }
+
+function guessItemType(name){ return /ค่าแรง|แรง|บริการ/.test(String(name == null ? '' : name)) ? 'labor' : 'part'; }
+function itemTypeOf(it){
+  var t = it && it.type;
+  for(var i = 0; i < ITEM_TYPES.length; i++) if(ITEM_TYPES[i][0] === t) return t;
+  return guessItemType(it && it.name);
+}
+
+// Document numbers: QT-YYYYMMDD-001, -002 ... a running series per day, shared by both pages on this device.
+// The counter (DOC_SEQ_KEY) records the last number used; saved history is checked too so a number is never reused.
+function docDay(d){ return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+function docSeqOf(no, day){ var m = String(no == null ? '' : no).match(/^\s*QT-(\d{8})-(\d+)\s*$/); return m && m[1] === day ? parseInt(m[2], 10) : 0; }
+function makeDocNo(day, n){ var s = String(n); while(s.length < 3) s = '0' + s; return 'QT-' + day + '-' + s; }
+function docSeqUsed(day){
+  var n = 0, s = null, h = null, i;
+  try{ s = JSON.parse(localStorage.getItem(DOC_SEQ_KEY)); }catch(e){}
+  if(s && s.day === day) n = +s.n || 0;
+  try{ h = JSON.parse(localStorage.getItem(HISTORY_STORE_KEY)); }catch(e){}
+  if(h && h.length) for(i = 0; i < h.length; i++) n = Math.max(n, docSeqOf(h[i] && h[i].docNo, day));
+  return n;
+}
+function nextDocNo(now){ var day = docDay(now || new Date()); return makeDocNo(day, docSeqUsed(day) + 1); }
+// mark a number as used (printed, saved, or left behind when a new quote is started)
+function commitDocNo(no){
+  var m = String(no == null ? '' : no).match(/^\s*QT-(\d{8})-(\d+)\s*$/), cur = null;
+  if(!m) return;                                   // a hand-typed number outside the series
+  var day = m[1], n = parseInt(m[2], 10);
+  try{ cur = JSON.parse(localStorage.getItem(DOC_SEQ_KEY)); }catch(e){}
+  if(cur && cur.day && (cur.day > day || (cur.day === day && (+cur.n || 0) >= n))) return;
+  try{ localStorage.setItem(DOC_SEQ_KEY, JSON.stringify({ day: day, n: n })); }catch(e){}
+}
+/* SHARED-HELPERS:END */
+
+
 // Picker fonts that are not in the first-paint <link> are fetched the first time they are chosen.
 const FONT_QUERY = {
   'Noto Sans Thai':'Noto+Sans+Thai:wght@400;500;600;700', 'Kanit':'Kanit:wght@300;400;500;600;700',
@@ -3310,7 +3669,7 @@ const PRICE_MODES = [['std','ทุน ×1.5'], ['alt','ทุน +7% ×1.7 −1
 function priceMode(it){ return it.direct ? 'direct' : (PRICE_CATS[it.cat] ? it.cat : 'std'); }
 const RESET_ROW_COUNT = 0;
 
-function blankRow(){ return { sku:'', name:'', qty:1, unit:'ชิ้น', cost:'', price:'', disc:'', direct:false, cat:'std', skuAuto:true }; }
+function blankRow(){ return { sku:'', name:'', qty:1, unit:'ชิ้น', cost:'', price:'', disc:'', direct:false, cat:'std', skuAuto:true, type:'part', typeAuto:true }; }
 
 function defaultCatalog(){
   return [
@@ -3337,11 +3696,13 @@ function markupPrice(it){
   const cat = PRICE_CATS[it.cat] ? it.cat : 'std';
   return PRICE_CATS[cat].calc(parseFloat(it.cost)||0);
 }
+// Every money figure is rounded (roundMoney) where it is made: the unit price as printed, then
+// qty × that unit price, the discount, and each total, so the sheet adds up to the satang.
 function sellPrice(it){
-  if(it.direct) return parseFloat(it.price)||0;
-  return markupPrice(it);
+  if(it.direct) return roundMoney(parseFloat(it.price)||0);
+  return roundMoney(markupPrice(it));
 }
-function lineGross(it){ return (parseFloat(it.qty)||0) * sellPrice(it); }
+function lineGross(it){ return roundMoney((parseFloat(it.qty)||0) * sellPrice(it)); }
 // A plain number in the line discount cell is a percentage ("10" = 10%).
 // A baht amount: pick บาท in the row's selector, or type a baht suffix ("500บ" / "500บาท").
 // Never more than the line itself.
@@ -3356,9 +3717,9 @@ function lineDiscount(it){
   const { n, baht } = parseDisc(it);
   if(!n) return 0;
   const gross = lineGross(it);
-  return Math.min(baht ? n : gross * n / 100, gross);
+  return roundMoney(Math.min(baht ? n : gross * n / 100, gross));
 }
-function lineNet(it){ return lineGross(it) - lineDiscount(it); }
+function lineNet(it){ return roundMoney(lineGross(it) - lineDiscount(it)); }
 function discLabel(it){
   if(!lineDiscount(it)) return '';
   const { n, baht } = parseDisc(it);
@@ -3367,7 +3728,7 @@ function discLabel(it){
 // kept as the "what this line contributes" figure used by the totals
 function rowTotal(it){ return lineNet(it); }
 function escapeHtml(s){ return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmt(n){ return (n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmt(n){ return roundMoney(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 // ── SKU catalogue, transcribed from the shop's printed "NAME LIST SUBLET" ──
 // Typing a description that contains one of these names fills the SKU in
 // automatically. The SKU stays editable; once it is edited by hand the
@@ -3538,6 +3899,7 @@ function digitsOnly(s){ return (s||'').replace(/\D/g,'').slice(0,SKU_MAX_LEN); }
 
 function renderItems(){
   const body = document.getElementById('itemsBody');
+  items.forEach(normalizeItem);
   body.innerHTML = items.map((it,i)=>{
     // A row with no price yet is left visually blank instead of showing 0.00,
     // so untouched rows read as empty lines ready to be written on by hand.
@@ -3555,7 +3917,7 @@ function renderItems(){
     <tr>
       <td class="center" data-label="#">${i+1}</td>
       <td data-label="SKU" class="center${it.skuAuto !== false && it.sku ? ' sku-auto' : ''}"><input class="cell-in" type="text" inputmode="numeric" maxlength="${SKU_MAX_LEN}" placeholder="รหัสสินค้า (ตัวเลข)" value="${escapeHtml(it.sku)}" oninput="updateSku(${i},this)"><span class="cell-print">${escapeHtml(it.sku)}</span></td>
-      <td class="is-name" data-label="รายการ"><input class="cell-in" type="text" placeholder="ระบุชื่อสินค้า/อะไหล่" value="${escapeHtml(it.name)}" oninput="updateItem(${i},'name',this.value)"><span class="cell-print">${escapeHtml(it.name)}</span></td>
+      <td class="is-name" data-label="รายการ"><input class="cell-in" type="text" placeholder="ระบุชื่อสินค้า/อะไหล่" value="${escapeHtml(it.name)}" oninput="updateItem(${i},'name',this.value)"><span class="cell-print">${escapeHtml(it.name)}</span><select class="type-select no-print" title="ประเภทรายการ: อะไหล่ / ค่าแรง / อื่นๆ" aria-label="ประเภทรายการ" onchange="setItemType(${i},this.value)">${ITEM_TYPES.map(([k,l])=>`<option value="${k}"${it.type===k?' selected':''}>${l}</option>`).join('')}</select></td>
       <td class="center" data-label="จำนวน"><input class="qty cell-in" type="number" min="0" step="1" value="${it.qty}" oninput="updateItem(${i},'qty',this.value)"><span class="cell-print">${escapeHtml(String(it.qty ?? ''))}</span></td>
       <td class="center" data-label="หน่วย"><input class="unit cell-in" type="text" value="${escapeHtml(it.unit)}" oninput="updateItem(${i},'unit',this.value)"><span class="cell-print">${escapeHtml(it.unit)}</span></td>
       ${costLabeled}
@@ -3582,9 +3944,31 @@ function updateItem(i,field,val){
     const sel = document.getElementById('itemsBody').children[i]?.querySelector('.disc-type');
     if(sel) sel.value = items[i].discType === 'baht' ? 'baht' : 'pct';
   }
-  if(field === 'name') autoFillSku(i);
+  if(field === 'name'){
+    autoFillSku(i);
+    // the type follows the name (ค่าแรง / บริการ -> labour) until it is picked by hand
+    if(items[i].typeAuto !== false){
+      items[i].type = guessItemType(val);
+      const sel = document.getElementById('itemsBody').children[i]?.querySelector('.type-select');
+      if(sel) sel.value = items[i].type;
+    }
+  }
   renderRowValuesOnly(i);
   recalc();                                          // recalc() saves
+}
+
+// Old saved rows (and rows set from outside) may lack newer fields: fill them without touching the rest.
+function normalizeItem(it){
+  if(!it || typeof it !== 'object') return it;
+  if(!ITEM_TYPES.some(t => t[0] === it.type)){ it.type = guessItemType(it.name); it.typeAuto = true; }
+  return it;
+}
+function setItemType(i,type){
+  const it = items[i];
+  if(!it) return;
+  it.type = ITEM_TYPES.some(t => t[0] === type) ? type : 'part';
+  it.typeAuto = false;                               // picked by hand: the name no longer changes it
+  save();
 }
 
 // The % / บาท selector beside a line's discount. A suffix typed earlier ("500บ")
@@ -3673,7 +4057,7 @@ function copyItemsText(){
   const lines = items
     .filter(it => it.name.trim())
     .map((it,i) => `${i+1}. ${it.sku ? '['+it.sku+'] ' : ''}${it.name} x${it.qty||0} ${it.unit} @${fmt(sellPrice(it))}${discLabel(it) ? ' -' + discLabel(it) : ''} = ${fmt(lineNet(it))} บาท`);
-  lines.push('รวมทั้งหมด: ' + document.getElementById('tGrand').textContent + ' บาท');
+  lines.push('รวมทั้งหมด: ' + fmt(computeTotals().grand) + ' บาท');
   const text = lines.join('\n');
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(()=>flashCopyNote('คัดลอกข้อความแล้ว')).catch(()=>flashCopyNote('คัดลอกไม่สำเร็จ'));
@@ -3781,7 +4165,7 @@ function parseLineToItem(line){
   text = text.replace(/[()]/g,'').replace(/(ค่ะ|คะ|ครับ|นะคะ|นะครับ)\s*$/,'').replace(/\s+/g,' ').trim();
   if(!text && cost===null) return null;
   const nm = text || line.trim();
-  return { sku: lookupSku(nm), name: nm, qty: qty||1, unit, cost: cost!==null ? cost : '', cat:'std', skuAuto:true };
+  return { sku: lookupSku(nm), name: nm, qty: qty||1, unit, cost: cost!==null ? cost : '', cat:'std', skuAuto:true, type: guessItemType(nm), typeAuto:true };
 }
 
 function parsePasteText(){
@@ -3801,27 +4185,35 @@ function parsePasteText(){
   flashCopyNote(added ? `เพิ่ม ${added} รายการจากข้อความแล้ว` : 'ไม่พบรายการที่แยกได้ ลองตรวจข้อความอีกครั้ง');
 }
 
-function recalc(){
-  const subtotal = items.reduce((s,it)=>s+lineGross(it),0);
-  const lineDisc = items.reduce((s,it)=>s+lineDiscount(it),0);
+// All totals in one place, each rounded with roundMoney before it is shown, printed, logged or
+// turned into words, so the figure and the baht text can never disagree.
+function computeTotals(){
+  const subtotal = roundMoney(items.reduce((s,it)=>s+lineGross(it),0));
+  const lineDisc = roundMoney(items.reduce((s,it)=>s+lineDiscount(it),0));
   const discountOn = document.getElementById('discountToggle').checked;
   const discountType = document.getElementById('discountTypeSelect').value;
-  const discountRaw = parseFloat(document.getElementById('discountInput').value) || 0;
-  const baseForExtraDisc = Math.max(subtotal - lineDisc, 0);
+  const discountRaw = Math.max(parseFloat(document.getElementById('discountInput').value) || 0, 0);
+  const baseForExtraDisc = roundMoney(Math.max(subtotal - lineDisc, 0));
   const extraDisc = discountOn
-    ? Math.min(discountType === 'pct' ? baseForExtraDisc * discountRaw / 100 : discountRaw, baseForExtraDisc)
+    ? roundMoney(Math.min(discountType === 'pct' ? baseForExtraDisc * discountRaw / 100 : discountRaw, baseForExtraDisc))
     : 0;
-  const totalDisc = lineDisc + extraDisc;
-  const afterDiscount = Math.max(subtotal - totalDisc, 0);
+  const totalDisc = roundMoney(lineDisc + extraDisc);
+  const afterDiscount = roundMoney(Math.max(subtotal - totalDisc, 0));
+  const vatOn = document.getElementById('vatToggle').checked;
+  const vat = vatOn ? roundMoney(afterDiscount * VAT_RATE) : 0;
+  const grand = roundMoney(afterDiscount + vat);
+  return { subtotal, lineDisc, discountOn, discountType, discountRaw, extraDisc, totalDisc, afterDiscount, vatOn, vat, grand };
+}
+
+function recalc(){
+  const { subtotal, lineDisc, discountOn, totalDisc, afterDiscount, vatOn, vat, grand } = computeTotals();
   // Discount lines are noise on a quotation that has no discount, so each one
   // only reaches paper when it actually carries a figure.
   document.getElementById('rowDiscount').classList.toggle('off', !discountOn);
   document.getElementById('rowDiscount').classList.toggle('no-print', !discountOn);
   document.getElementById('rowLineDiscount').classList.toggle('no-print', lineDisc <= 0);
   document.getElementById('rowAfterDiscount').classList.toggle('no-print', totalDisc <= 0);
-  const vatOn = document.getElementById('vatToggle').checked;
-  const vat = vatOn ? afterDiscount*0.07 : 0;
-  const grand = afterDiscount + vat;
+  rememberVat(vatOn);
   countTo(document.getElementById('tSubtotal'), fmt(subtotal));
   countTo(document.getElementById('tLineDiscount'), fmt(lineDisc));
   countTo(document.getElementById('tAfterDiscount'), fmt(afterDiscount));
@@ -3838,6 +4230,200 @@ function recalc(){
   save();
 }
 
+// The seller's tax ID and phone belong on every quotation: say so before it is printed.
+function shopPhoneValue(){
+  return ((document.getElementById('shopPhone')||{}).value || '').trim()
+    || ((document.getElementById('shopBranchPhone')||{}).textContent || '').trim();
+}
+function sellerProblems(){
+  const tax = ((document.getElementById('shopTaxId')||{}).value || '').trim();
+  const out = [];
+  if(!tax) out.push('ยังไม่ได้ใส่เลขประจำตัวผู้เสียภาษีของร้าน');
+  else if(taxIdProblem(tax)) out.push('เลขประจำตัวผู้เสียภาษีของร้านไม่ถูกต้อง');
+  if(!shopPhoneValue()) out.push('ยังไม่ได้ใส่เบอร์โทรร้าน');
+  return out;
+}
+function renderShopWarn(){
+  const el = document.getElementById('shopWarn');
+  if(!el) return;
+  const p = sellerProblems();
+  el.hidden = !p.length;
+  el.textContent = p.length ? '⚠️ ' + p.join(' · ') + ' — ใบเสนอราคาที่เป็นทางการควรมีข้อมูลนี้' : '';
+}
+
+/* ── PRINT SHEET ── the A4 paper is built from the form here (screen never shows it).
+   Everything is read from the same functions the editor uses (lineGross, lineDiscount,
+   computeTotals), so paper and screen can never disagree. User text always goes through escapeHtml. */
+function fval(id){ return ((document.getElementById(id) || {}).value || '').trim(); }
+function validUntilDate(){
+  const d = parseLocalDate(fval('docDate'));
+  const days = parseInt(fval('docValid'), 10);
+  return d ? addDays(d, isFinite(days) && days >= 0 ? days : 7) : null;
+}
+function depositAmount(grand){
+  const p = parseFloat(fval('depositPct'));
+  return p > 0 ? roundMoney(grand * Math.min(p, 100) / 100) : 0;
+}
+function termsLines(grand){
+  const out = [];
+  if(fval('payMethod')) out.push(['การชำระเงิน', fval('payMethod')]);
+  const p = parseFloat(fval('depositPct'));
+  out.push(['มัดจำ', p > 0 ? `${Math.min(p,100)}% = ${fmt(depositAmount(grand))} บาท ก่อนเริ่มงาน ส่วนที่เหลือชำระเมื่อรับรถ` : 'ไม่มีมัดจำ ชำระเต็มจำนวนเมื่อรับรถ']);
+  if(fval('warranty')) out.push(['การรับประกัน', fval('warranty')]);
+  return out;
+}
+// small live bits of the editor: valid-until date, the customer's name in the sign box, the terms preview
+function syncQuoteExtras(){
+  const vu = document.getElementById('docValidUntil');
+  if(vu) vu.textContent = thaiDate(validUntilDate()) || '-';
+  const sc = document.getElementById('signCustName');
+  if(sc) sc.textContent = fval('custName') || 'ใช้ชื่อลูกค้าด้านบน';
+  const tp = document.getElementById('termsPreview');
+  if(tp && typeof items !== 'undefined') tp.textContent = 'บนใบพิมพ์: ' + termsLines(computeTotals().grand).map(([k,v]) => k + ' ' + v).join(' · ');
+}
+
+function buildPrintSheet(){
+  const host = document.getElementById('printSheet');
+  if(!host || typeof items === 'undefined') return;
+  const E = s => escapeHtml(String(s == null ? '' : s));
+  const T = computeTotals();
+  const showTotal = document.getElementById('showTotalToggle').checked;
+  const logo = document.getElementById('logoImg');
+  const logoSrc = logo && logo.style.display !== 'none' ? logo.getAttribute('src') : '';
+
+  // seller
+  const legal = fval('shopLegalName') || (document.getElementById('shopName').textContent || '').trim();
+  const brand = [(document.getElementById('shopName').textContent || '').trim(), (document.getElementById('shopBranch').textContent || '').trim()].filter(Boolean).join(' · ');
+  const taxBits = [];
+  if(fval('shopTaxId')) taxBits.push('เลขประจำตัวผู้เสียภาษี ' + fmtTaxId(fval('shopTaxId')));
+  const br = branchLabel('', fval('shopBranchCode'));
+  if(br) taxBits.push(br);
+  const phone = shopPhoneValue();
+  const seller = `
+    <div class="ps-seller">
+      ${logoSrc ? `<img class="ps-logo" src="${E(logoSrc)}" alt="">` : ''}
+      <div style="min-width:0">
+        <div class="ps-sname">${E(legal)}</div>
+        ${brand && brand !== legal ? `<div class="ps-brand">${E(brand)}</div>` : ''}
+        ${fval('shopAddress') ? `<div class="ps-sline">${E(fval('shopAddress').replace(/\s*\n\s*/g,' '))}</div>` : ''}
+        ${taxBits.length ? `<div class="ps-sline">${E(taxBits.join(' · '))}</div>` : ''}
+        ${phone ? `<div class="ps-sline">โทร ${E(phone)}</div>` : ''}
+      </div>
+    </div>`;
+  const docDate = parseLocalDate(fval('docDate'));
+  const meta = `
+    <div class="ps-titlebox">
+      <div class="ps-title">ใบเสนอราคา</div>
+      <div class="ps-title-en">QUOTATION</div>
+      <table class="ps-meta">
+        <tr><th>เลขที่</th><td>${E(fval('docNo')) || '-'}</td></tr>
+        <tr><th>วันที่</th><td>${E(thaiDate(docDate)) || '-'}</td></tr>
+        <tr><th>ยืนราคาถึง</th><td>${E(thaiDate(validUntilDate())) || '-'}</td></tr>
+      </table>
+    </div>`;
+
+  // customer + vehicle
+  const kv = rows => `<dl class="ps-kv">${rows.filter(r => r[1]).map(([k,v]) => `<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>`;
+  const custBr = fval('custTaxId') || fval('custBranchType') ? branchLabel(fval('custBranchType'), fval('custBranchNo')) : '';
+  const cust = kv([
+    ['ชื่อ', fval('custName') || '-'],
+    ['ที่อยู่', fval('custAddress').replace(/\s*\n\s*/g,' ')],
+    ['เลขประจำตัวผู้เสียภาษี', [fval('custTaxId') ? fmtTaxId(fval('custTaxId')) : '', custBr].filter(Boolean).join(' · ')],
+    ['โทร', fval('custPhone')],
+  ]);
+  const mileage = fval('carMileage');
+  const veh = kv([
+    ['ยี่ห้อ / รุ่น', fval('custCar') || '-'],
+    ['ทะเบียน', [fval('carPlate'), fval('carProvince')].filter(Boolean).join(' ')],
+    ['เลขไมล์', mileage ? (/^[\d,.\s]+$/.test(mileage) ? Number(mileage.replace(/[,\s]/g,'')).toLocaleString('th-TH') : mileage) + ' กม.' : ''],
+    ['เลขตัวถัง / VIN', fval('carVin').toUpperCase()],
+  ]);
+
+  // item rows grouped by type, numbered straight through
+  const used = items.filter(it => (it.name || '').trim() || hasPrice(it));
+  let no = 0, body = '';
+  ITEM_TYPES.forEach(([key, label, subLabel]) => {
+    const rows = used.filter(it => itemTypeOf(it) === key);
+    if(!rows.length) return;
+    let sub = 0;
+    body += `<tbody><tr class="ps-sec"><td colspan="7">${E(label)}</td></tr>`;
+    rows.forEach(it => {
+      no++;
+      const net = lineNet(it); sub = roundMoney(sub + net);
+      body += `<tr>
+        <td class="c">${no}</td>
+        <td>${E(it.name)}${it.sku ? `<span class="ps-sku">(${E(it.sku)})</span>` : ''}</td>
+        <td class="c">${E(it.qty)}</td>
+        <td class="c">${E(it.unit)}</td>
+        <td class="n">${hasPrice(it) ? fmt(sellPrice(it)) : ''}</td>
+        <td class="n">${E(discLabel(it)) || '-'}</td>
+        <td class="n">${hasPrice(it) ? fmt(net) : ''}</td></tr>`;
+    });
+    body += `<tr class="ps-subt"><td colspan="6" class="n">${E(subLabel)}</td><td class="n">${fmt(sub)}</td></tr></tbody>`;
+  });
+  if(!no) body = '<tbody><tr><td class="c">-</td><td colspan="6">&nbsp;</td></tr></tbody>';
+  const table = `
+    <table class="ps-items">
+      <colgroup><col style="width:6%"><col><col style="width:7%"><col style="width:7%"><col style="width:13%"><col style="width:9%"><col style="width:14%"></colgroup>
+      <thead><tr><th>ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>ส่วนลด</th><th>จำนวนเงิน</th></tr></thead>
+      ${body}
+    </table>`;
+
+  // totals: every figure already rounded by computeTotals(); the words are made from the same number
+  const tr = (k, v, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th>${k}</th><td>${v}</td></tr>`;
+  let totals = '';
+  if(showTotal){
+    totals = '<table class="ps-totals">' + tr('รวมเป็นเงิน', fmt(T.subtotal));
+    if(T.totalDisc > 0){
+      totals += tr('ส่วนลด' + (T.discountOn && T.discountType === 'pct' && T.extraDisc > 0 && T.lineDisc <= 0 ? ` ${T.discountRaw}%` : ''), '-' + fmt(T.totalDisc));
+    }
+    // after discount = the amount before VAT: one row, labelled for both when both apply
+    if(T.totalDisc > 0 && T.vatOn) totals += tr('ราคาหลังหักส่วนลด<br><small>(ราคายังไม่รวมภาษีมูลค่าเพิ่ม)</small>', fmt(T.afterDiscount));
+    else if(T.totalDisc > 0) totals += tr('ราคาหลังหักส่วนลด', fmt(T.afterDiscount));
+    else if(T.vatOn) totals += tr('ราคายังไม่รวมภาษีมูลค่าเพิ่ม', fmt(T.afterDiscount));
+    if(T.vatOn) totals += tr('ภาษีมูลค่าเพิ่ม 7%', fmt(T.vat));
+    totals += tr('จำนวนเงินรวมทั้งสิ้น', fmt(T.grand), 'ps-grand') + '</table>';
+    if(!T.vatOn) totals += '<div class="ps-novat">ราคานี้ยังไม่รวมภาษีมูลค่าเพิ่ม</div>';
+  }
+  const terms = `
+    <div class="ps-terms">
+      <h4>เงื่อนไขการชำระเงินและการรับประกัน</h4>
+      ${kv(termsLines(T.grand))}
+      <dl class="ps-kv"><dt>ยืนราคา</dt><dd>${E(fval('docValid') || '7')} วัน ถึงวันที่ ${E(thaiDate(validUntilDate()) || '-')}</dd></dl>
+      ${fval('notes') ? `<div class="ps-notes"><b>หมายเหตุ:</b> ${E(fval('notes'))}</div>` : ''}
+    </div>`;
+  const words = showTotal ? `<div class="ps-words"><b>จำนวนเงินรวมทั้งสิ้น (ตัวอักษร)</b><span>(${E(bahtText(T.grand))})</span></div>` : '';
+  const sign = (role, name) => `
+    <div class="ps-sign">
+      <div class="ps-line"></div>
+      <div class="ps-name">(${name ? E(name) : '&nbsp;'.repeat(40)})</div>
+      <div class="ps-role">${role}</div>
+      <div class="ps-date">วันที่ ______/______/________</div>
+    </div>`;
+  const signs = `<div class="ps-signs">
+      ${sign('ผู้เสนอราคา', fval('appraiserName'))}
+      ${sign('ผู้อนุมัติ', fval('approverName'))}
+      ${sign('ลูกค้า (ผู้สั่งซื้อ) ยอมรับใบเสนอราคา', fval('custName'))}
+    </div>`;
+  const foot = `<div class="ps-foot"><span>${E(fval('docNo'))} · ราคาอาจเปลี่ยนแปลงหลังพ้นกำหนดยืนราคา</span><span>${E(legal)}${phone ? ' · โทร ' + E(phone) : ''}</span></div>`;
+
+  host.innerHTML = `
+    <div class="ps-page${used.length <= 14 ? ' ps-fill' : ''}">
+      <header class="ps-head">${seller}${meta}</header>
+      <section class="ps-parties">
+        <div class="ps-box"><div class="ps-box-h">ลูกค้า / CUSTOMER</div>${cust}</div>
+        <div class="ps-box"><div class="ps-box-h">ข้อมูลรถ / VEHICLE</div><div class="ps-veh">${veh}${photoDataUrl ? `<img class="ps-photo" src="${E(photoDataUrl)}" alt="">` : ''}</div></div>
+      </section>
+      ${table}
+      <div class="ps-end">
+        <div class="ps-sumrow">${terms}<div>${totals}</div></div>
+        ${words}
+        ${signs}
+        ${foot}
+      </div>
+    </div>`;
+}
+
 function printQuote(){
   const name = document.getElementById('custName');
   if(name && !name.value.trim()){
@@ -3849,11 +4435,34 @@ function printQuote(){
       alert.textContent = 'ยังไม่ได้ใส่ชื่อลูกค้า — พิมพ์ได้ตามปกติ แต่ประวัติจะบันทึกว่าไม่ระบุชื่อ';
     }
   }
+  const probs = sellerProblems();
+  const custTax = taxIdProblem(document.getElementById('custTaxId').value);
+  if(custTax) probs.push('เลขประจำตัวผู้เสียภาษีของลูกค้าไม่ถูกต้อง');
+  if(probs.length){
+    renderShopWarn();
+    if(!confirm('⚠️ ' + probs.join('\n⚠️ ') + '\n\nกด "ตกลง" เพื่อพิมพ์ต่อ หรือ "ยกเลิก" เพื่อกลับไปกรอกให้ครบ')){
+      const shopMissing = sellerProblems().length > 0;
+      if(shopMissing) setShopFold(false);
+      const target = document.getElementById(!shopMissing ? 'custTaxId'
+        : !(document.getElementById('shopTaxId').value.trim()) || taxIdProblem(document.getElementById('shopTaxId').value) ? 'shopTaxId' : 'shopPhone');
+      if(target){ target.dataset.touched = '1'; validateFields(); target.scrollIntoView({block:'center'}); target.focus({preventScroll:true}); }
+      return;
+    }
+  }
   syncPrintMirrors();
+  buildPrintSheet();
   logQuoteToHistory();
+  commitDocNo(document.getElementById('docNo').value);
   window.print();
 }
 
+function showHint(input, hint, msg){
+  if(!input || !hint) return;
+  input.classList.toggle('is-invalid', !!msg);
+  hint.hidden = !msg;
+  hint.textContent = msg || '';
+  hint.classList.toggle('ok', false);
+}
 function validateFields(){
   const name = document.getElementById('custName');
   const hint = document.getElementById('hintCust');
@@ -3866,15 +4475,14 @@ function validateFields(){
     if(show) hint.textContent = 'ใส่ชื่อลูกค้า เพื่อให้ใบเสนอราคาและประวัติระบุตัวได้';
     if(alert && !empty) alert.hidden = true;
   }
-  const tax = document.getElementById('shopTaxId');
-  const taxHint = document.getElementById('hintTax');
-  if(tax && taxHint){
-    const digits = (tax.value||'').replace(/\D/g,'');
-    const bad = digits.length > 0 && digits.length !== 13;
-    tax.classList.toggle('is-invalid', bad);
-    taxHint.hidden = !bad;
-    if(bad) taxHint.textContent = 'เลขผู้เสียภาษีควรมี 13 หลัก (ตอนนี้ ' + digits.length + ' หลัก)';
-  }
+  // 13 digits + mod-11 check digit, for the shop and the customer
+  [['shopTaxId','hintTax'], ['custTaxId','hintCustTax']].forEach(([id, hid]) => {
+    const el = document.getElementById(id), h = document.getElementById(hid);
+    if(!el || !h) return;
+    const msg = taxIdProblem(el.value);
+    showHint(el, h, msg);
+    if(!msg && taxIdValid(el.value)){ h.hidden = false; h.textContent = '✓ เลขประจำตัวผู้เสียภาษีถูกต้อง'; h.classList.add('ok'); }
+  });
   const phone = document.getElementById('custPhone');
   const phoneHint = document.getElementById('hintPhone');
   if(phone && phoneHint){
@@ -3884,6 +4492,7 @@ function validateFields(){
     phoneHint.hidden = !bad;
     if(bad) phoneHint.textContent = 'เบอร์โทรดูสั้นไป ตรวจอีกครั้งก่อนพิมพ์';
   }
+  renderShopWarn();
 }
 
 function setShopFold(collapsed){
@@ -3910,35 +4519,7 @@ function toggleTheme(){
   applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 }
 
-function bahtText(num){
-  num = Math.round((num||0)*100)/100;
-  if(num===0) return 'ศูนย์บาทถ้วน';
-  const txtNum=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
-  const txtDigit=['','สิบ','ร้อย','พัน','หมื่น','แสน','ล้าน'];
-  function convert(numStr){
-    let s='', len=numStr.length;
-    for(let i=0;i<len;i++){
-      const d = parseInt(numStr[i],10);
-      const place = len-i-1;
-      if(d===0) continue;
-      if(place===0 && d===1 && len>1){ s+='เอ็ด'; }
-      else if(place===1 && d===2){ s+='ยี่'+txtDigit[1]; }
-      else if(place===1 && d===1){ s+=txtDigit[1]; }
-      else { s += txtNum[d]+txtDigit[place%7]; }
-    }
-    return s;
-  }
-  const baht = Math.floor(num);
-  const satang = Math.round((num-baht)*100);
-  let bahtStr = baht>0 ? convert(String(baht))+'บาท' : '';
-  let satangStr = satang>0 ? convert(String(satang).padStart(2,'0'))+'สตางค์' : 'ถ้วน';
-  if(baht>1e6){
-    let millions = Math.floor(baht/1e6), rest = baht%1e6, out='';
-    while(millions>0){ out = convert(String(millions%1e6))+'ล้าน'+out; millions=Math.floor(millions/1e6); }
-    bahtStr = out + (rest>0?convert(String(rest)):'') + 'บาท';
-  }
-  return bahtStr + satangStr;
-}
+// bahtText() lives in the SHARED-HELPERS block (same code as lite.html, tested by tests/bahttext.test.js)
 
 function handlePhoto(e){
   const file = e.target.files[0];
@@ -3979,10 +4560,20 @@ function handleLogo(e){
   reader.readAsDataURL(file);
 }
 
-function genDocNo(){
-  const d = new Date();
-  const ymd = d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-  return `QT-${ymd}-001`;
+// next number of today's series (QT-YYYYMMDD-NNN); see nextDocNo / commitDocNo in SHARED-HELPERS
+function genDocNo(){ return nextDocNo(new Date()); }
+
+// payment terms and warranty: shop-wide defaults, edited per quote and remembered for the next one
+const TERMS_DEFAULTS = { payMethod: 'เงินสด / โอนเงิน', depositPct: '0', warranty: '3 เดือน หรือ 5,000 กม. แล้วแต่ระยะใดถึงก่อน' };
+const TERMS_KEYS = Object.keys(TERMS_DEFAULTS);
+// VAT: on for a new quotation unless the user's last choice was off
+let vatPref = true;
+function rememberVat(on){ vatPref = !!on; }
+const CUST_FIELDS = ['custName','custPhone','custAddress','custTaxId','custBranchType','custBranchNo','custCar','carPlate','carProvince','carMileage','carVin'];
+// "Toyota Vios กข 1234 ปทุมธานี": one line for history, customers and the copy-text
+function carSummary(){
+  const v = id => ((document.getElementById(id)||{}).value || '').trim();
+  return [v('custCar'), [v('carPlate'), v('carProvince')].filter(Boolean).join(' ')].filter(Boolean).join(' ');
 }
 
 function shopDefaults(){
@@ -4016,7 +4607,19 @@ function collectState(){
     docValid: document.getElementById('docValid').value,
     custName: document.getElementById('custName').value,
     custPhone: document.getElementById('custPhone').value,
-    custCar: document.getElementById('custCar').value,
+    custCar: document.getElementById('custCar').value,         // ยี่ห้อ / รุ่น (older drafts: the whole "รุ่นรถ / ทะเบียน" line)
+    custAddress: document.getElementById('custAddress').value,
+    custTaxId: document.getElementById('custTaxId').value,
+    custBranchType: document.getElementById('custBranchType').value,
+    custBranchNo: document.getElementById('custBranchNo').value,
+    carPlate: document.getElementById('carPlate').value,
+    carProvince: document.getElementById('carProvince').value,
+    carMileage: document.getElementById('carMileage').value,
+    carVin: document.getElementById('carVin').value,
+    payMethod: document.getElementById('payMethod').value,
+    depositPct: document.getElementById('depositPct').value,
+    warranty: document.getElementById('warranty').value,
+    vatPref,
     appraiserName: document.getElementById('appraiserName').value,
     approverName: document.getElementById('approverName').value,
     photoDataUrl,
@@ -4034,9 +4637,11 @@ function collectState(){
 let saveTimer=null;
 function save(){
   syncPrintMirrors();
+  syncQuoteExtras();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(()=>{
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); }catch(e){}
+    buildPrintSheet();          // kept current, so a print from the browser menu (no beforeprint on some iPads) is right too
     const note = document.getElementById('saveNote');
     note.textContent = 'บันทึกแล้ว ' + new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
   }, 300);
@@ -4069,7 +4674,7 @@ function syncPrintMirrors(){
   const box = document.getElementById('photoBox');
   if(box) box.classList.toggle('has-photo', !!photoDataUrl);
 }
-window.addEventListener('beforeprint', syncPrintMirrors);
+window.addEventListener('beforeprint', ()=>{ syncPrintMirrors(); buildPrintSheet(); });
 
 function syncBrandChrome(){
   const src = document.getElementById('logoImg').src;
@@ -4094,6 +4699,9 @@ function load(){
   document.getElementById('shopTaxId').value = (s && 'shopTaxId' in s) ? s.shopTaxId : sd.shopTaxId;
   document.getElementById('shopPhone').value = (s && s.shopPhone) || '';
   document.getElementById('docValid').value = (s && s.docValid) || '7';
+  TERMS_KEYS.forEach(k => { document.getElementById(k).value = (s && typeof s[k] === 'string') ? s[k] : TERMS_DEFAULTS[k]; });
+  // only the newer vatPref counts: older drafts saved vat:false simply because that used to be the default
+  vatPref = (s && typeof s.vatPref === 'boolean') ? s.vatPref : true;
   document.getElementById('showTotalToggle').checked = !(s && s.showTotal === false);
   setFont((s && s.font) || 'IBM Plex Sans Thai');
   if(s && s.logoDataUrl){
@@ -4117,48 +4725,34 @@ function load(){
 
 function startNewJob(){
   photoDataUrl = null;
-  document.getElementById('custName').value = '';
-  document.getElementById('custPhone').value = '';
-  document.getElementById('custCar').value = '';
+  CUST_FIELDS.forEach(id => { const el = document.getElementById(id); if(el){ el.value = ''; delete el.dataset.touched; } });
   document.getElementById('appraiserName').value = '';
   document.getElementById('approverName').value = '';
   document.getElementById('discountInput').value = 0;
   document.getElementById('discountTypeSelect').value = 'baht';
   document.getElementById('discountToggle').checked = false;
-  document.getElementById('vatToggle').checked = false;
+  document.getElementById('vatToggle').checked = vatPref;
   document.getElementById('notes').value = '';
   document.getElementById('pasteBox').value = '';
   removePhoto();
   document.getElementById('docNo').value = genDocNo();
-  document.getElementById('docDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('docDate').value = localISO(new Date());   // local day, not UTC
   items = Array.from({length: RESET_ROW_COUNT}, () => blankRow());
   document.getElementById('rowCountInput').value = items.length;
   document.getElementById('qtyAllInput').value = 1;
 }
 
+// "ล้างฟอร์ม" = start a new quotation. Shop details, logo, terms and the VAT choice stay (as the
+// prompt says); the number of the quotation being left is marked used, so the new one gets the next.
 function resetForm(){
-  if(!confirm('ล้างข้อมูลทั้งหมด? รายการสินค้าทุกแถวจะถูกลบหมด เหลือแถวว่างเปล่า (ข้อมูลร้าน/โลโก้จะยังคงอยู่)')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  logoDataUrl = null;
-  const sd = shopDefaults();
-  document.getElementById('shopName').textContent = sd.shopName;
-  document.getElementById('shopTag').textContent = sd.shopTag;
-  document.getElementById('shopBranch').textContent = sd.shopBranch;
-  document.getElementById('shopBranchPhone').textContent = sd.shopBranchPhone;
-  document.getElementById('shopLegalName').value = sd.shopLegalName;
-  document.getElementById('shopAddress').value = sd.shopAddress;
-  document.getElementById('shopBranchCode').value = sd.shopBranchCode;
-  document.getElementById('shopTaxId').value = sd.shopTaxId;
-  document.getElementById('shopPhone').value='';
-  document.getElementById('showTotalToggle').checked=true;
-  document.getElementById('logoImg').style.display = 'block';
-  document.getElementById('logoImg').src = DEFAULT_LOGO_SRC;
-  document.getElementById('logoPlaceholder').style.display = 'none';
-  document.getElementById('logoInput').value = '';
-  syncBrandChrome();
+  if(!confirm('เริ่มใบเสนอราคาใหม่? ข้อมูลลูกค้าและรายการสินค้าทุกแถวจะถูกล้าง (ข้อมูลร้าน โลโก้ เงื่อนไข และการตั้งค่า VAT ยังคงอยู่)')) return;
+  const hadContent = items.some(it => (it.name||'').trim()) || document.getElementById('custName').value.trim();
+  if(hadContent) commitDocNo(document.getElementById('docNo').value);
+  const alert = document.getElementById('formAlert');
+  if(alert) alert.hidden = true;
   startNewJob();
-  toggleShowTotal();
   renderItems();
+  validateFields();
   recalc();
 }
 
@@ -4871,17 +5465,87 @@ function mountLiveBg(){
 function mountIntro(){
   const el = document.getElementById('cineIntro');
   if(!el || !document.documentElement.classList.contains('intro')) return;
-  try{ localStorage.setItem('auto1IntroDay', new Date().toISOString().slice(0,10)); }catch(e){}
+  if(REDUCED){ document.documentElement.classList.remove('intro'); el.remove(); return; }
+  try{ localStorage.setItem('auto1IntroDay', localISO(new Date())); }catch(e){}
   const logo = document.getElementById('logoImg'), ci = document.getElementById('ciLogo');
   if(logo && ci) ci.src = logo.src;
-  let done = false;
+
+  // sparks: a pure function of time t (ms) — seeded, so any frame can be re-drawn exactly
+  const cv = el.querySelector('.ci-fx'), cx = cv.getContext('2d');
+  const small = innerWidth <= 640;
+  const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+  let W = 0, H = 0;
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size();
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const IMPACT = 1000, U = Math.min(innerWidth, innerHeight);
+  const burst = Array.from({ length: small ? 120 : 220 }, () => {
+    const a = rnd() * Math.PI * 2, hot = rnd() < .25;
+    return { a, v: U * (0.6 + rnd() * 1.9) * (hot ? 1.3 : 1), k: 1.6 + rnd() * 2.2, life: 450 + rnd() * 1100, t0: IMPACT + rnd() * 70, w: .8 + rnd() * 2.2, hot };
+  });
+  const embers = Array.from({ length: small ? 26 : 50 }, () => ({ x: rnd(), y: rnd(), vy: 18 + rnd() * 50, dx: (rnd() - .5) * 30, r: .6 + rnd() * 1.6, p: rnd() * 6 }));
+  const posAt = (s, tau) => {                       // drag + gravity, closed form
+    const d = (1 - Math.exp(-s.k * tau)) / s.k;
+    return [W / 2 + Math.cos(s.a) * s.v * d, H * .46 + Math.sin(s.a) * s.v * d + 380 * tau * tau];
+  };
+  function draw(t){
+    cx.clearRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'lighter';
+    // embers drift up out of the dark before (and a little after) the impact
+    const ea = Math.min(1, t / 400) * (t < 2400 ? 1 : Math.max(0, 1 - (t - 2400) / 400));
+    if(ea > 0) embers.forEach(e => {
+      const y = ((e.y * H - e.vy * t / 1000) % H + H) % H, x = e.x * W + Math.sin(t / 700 + e.p) * e.dx;
+      cx.fillStyle = `rgba(255,${150 + (e.p * 15 | 0)},80,${.55 * ea})`;
+      cx.beginPath(); cx.arc(x, y, e.r, 0, 6.283); cx.fill();
+    });
+    burst.forEach(s => {
+      const age = t - s.t0;
+      if(age < 0 || age > s.life) return;
+      const tau = age / 1000, f = age / s.life;
+      const [x, y] = posAt(s, tau), [px, py] = posAt(s, Math.max(0, tau - .045));
+      const g = s.hot ? 255 : (230 - f * 140) | 0, b = s.hot ? 255 : (200 - f * 190) | 0;
+      cx.strokeStyle = `rgba(255,${g},${Math.max(b, 0)},${1 - f})`;
+      cx.lineWidth = s.w * (1 - f * .7);
+      cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x, y); cx.stroke();
+    });
+    // hot core glow at the impact point
+    const ga = t < IMPACT ? 0 : Math.max(0, 1 - (t - IMPACT) / 700);
+    if(ga > 0){
+      const r = U * (.08 + (t - IMPACT) / 2500);
+      const gr = cx.createRadialGradient(W / 2, H * .46, 0, W / 2, H * .46, r * 3);
+      gr.addColorStop(0, `rgba(255,240,210,${ga})`); gr.addColorStop(.3, `rgba(255,160,60,${ga * .5})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
+    }
+    cx.globalCompositeOperation = 'source-over';
+  }
+
+  let done = false, raf = 0, timer = 0, frozen = false;
+  const t0 = performance.now();
+  const loop = now => { if(frozen || done) return; draw(now - t0); if(now - t0 < 3000) raf = requestAnimationFrame(loop); };
   const end = () => {
     if(done) return; done = true;
+    cancelAnimationFrame(raf); clearTimeout(timer);
+    document.removeEventListener('keydown', onKey);
     el.classList.add('out');
-    setTimeout(() => { document.documentElement.classList.remove('intro'); el.remove(); }, 650);
+    setTimeout(() => { document.documentElement.classList.remove('intro'); el.remove(); }, 800);
   };
+  const onKey = e => { if(e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') end(); };
   el.addEventListener('click', end);
-  setTimeout(end, 2900);
+  document.addEventListener('keydown', onKey);
+  addEventListener('resize', size);
+  el.classList.add('go');
+  raf = requestAnimationFrame(loop);
+  timer = setTimeout(end, 2750);
+  // test hook: freeze the intro at a given moment (CSS animations and sparks together)
+  window.AUTO1_INTRO = {
+    seek(ms){
+      frozen = true; clearTimeout(timer); cancelAnimationFrame(raf);
+      el.getAnimations({ subtree:true }).forEach(a => { a.pause(); a.currentTime = ms; });
+      draw(ms);
+    },
+    end
+  };
 }
 
 /* The AI film loop (assets/video) plays over the scene photo once the page has settled.
@@ -4991,14 +5655,16 @@ function loadHistory(){
 function logQuoteToHistory(){
   const named = items.filter(it => it.name.trim());
   if(!named.length) return;                 // nothing real to log
-  const grand = parseFloat(String(document.getElementById('tGrand').textContent||'0').replace(/,/g,'')) || 0;
+  const grand = computeTotals().grand;       // not the on-screen text, which may still be counting up
   const entry = {
     id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
     date: new Date().toISOString(),
     docNo: document.getElementById('docNo').value,
     custName: document.getElementById('custName').value.trim(),
     custPhone: document.getElementById('custPhone').value.trim(),
-    custCar: document.getElementById('custCar').value.trim(),
+    custCar: carSummary(),                     // one line, as older entries stored it
+    carMileage: document.getElementById('carMileage').value.trim(),
+    custTaxId: document.getElementById('custTaxId').value.replace(/\D/g,''),
     itemCount: named.length,
     grandTotal: grand,
   };
@@ -5185,10 +5851,10 @@ function exportBackup(){
     history: loadHistory(),
     sku: readJSON(SKU_STORE_KEY),
     draft: readJSON(STORAGE_KEY),
-    prefs: { liveBg: readJSON(LB_KEY) }
+    prefs: { liveBg: readJSON(LB_KEY), docSeq: readJSON(DOC_SEQ_KEY) }
   };
   const blob = new Blob([JSON.stringify(data)], { type:'application/json' });
-  const name = `AUTO1-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const name = `AUTO1-backup-${localISO(new Date())}.json`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
@@ -5227,7 +5893,7 @@ function mergeBackup(data){
   if(data.draft && typeof data.draft === 'object'){
     const cur = readJSON(STORAGE_KEY) || {}, src = data.draft, sd = shopDefaults();
     const blank = v => String(v == null ? '' : v).trim() === '';
-    const shopKeys = Object.keys(sd).concat(['shopPhone']);
+    const shopKeys = Object.keys(sd).concat(['shopPhone'], TERMS_KEYS, ['vatPref']);
     let changed = false;
     for(const k of shopKeys){
       if(blank(src[k])) continue;
@@ -5240,6 +5906,9 @@ function mergeBackup(data){
     }
     if(changed){ localStorage.setItem(STORAGE_KEY, JSON.stringify(cur)); out.draft = true; }
   }
+  // document number series: the later of the two, so a restored device never reissues a number
+  const ds = data.prefs && data.prefs.docSeq;
+  if(ds && /^\d{8}$/.test(String(ds.day)) && +ds.n > 0) commitDocNo(makeDocNo(String(ds.day), +ds.n));
   if(data.prefs && data.prefs.liveBg && !readJSON(LB_KEY)){ try{ localStorage.setItem(LB_KEY, JSON.stringify(data.prefs.liveBg)); }catch(e){} }
   return out;
 }
@@ -5416,7 +6085,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const card = document.getElementById('shopCard');
     setShopFold(!(card && card.classList.contains('is-collapsed')));
   });
-  ['custName','custPhone','shopTaxId'].forEach(id=>{
+  ['custName','custPhone','shopTaxId','custTaxId','shopPhone'].forEach(id=>{
     const el = document.getElementById(id);
     if(!el) return;
     el.addEventListener('input', validateFields);
@@ -5432,9 +6101,12 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(!a || (a.tagName !== 'INPUT' && a.tagName !== 'TEXTAREA' && !a.isContentEditable)) document.body.classList.remove('typing');
     }, 80);
   });
-  ['shopLegalName','shopAddress','shopBranchCode','shopPhone','shopTaxId','custName','custPhone','custCar','appraiserName','approverName','docNo','docDate','docValid','notes'].forEach(id=>{
-    document.getElementById(id).addEventListener('input', save);
+  ['shopLegalName','shopAddress','shopBranchCode','shopPhone','shopTaxId','appraiserName','approverName','docNo','docDate','docValid','notes'].concat(CUST_FIELDS, TERMS_KEYS).forEach(id=>{
+    const el = document.getElementById(id);
+    el.addEventListener('input', save);
+    if(el.tagName === 'SELECT') el.addEventListener('change', save);
   });
+
   document.getElementById('rowCountInput').addEventListener('keydown', e=>{
     if(e.key==='Enter'){ e.preventDefault(); applyRowCount(); }
   });
