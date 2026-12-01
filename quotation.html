@@ -564,8 +564,10 @@ table.items td:nth-child(3) input:placeholder-shown{border-bottom-color:#4a6a99}
 }
 
 /* ── Squares: the grid now drifts instead of sitting still ────── */
-body::before{ animation:gridDrift 32s linear infinite; }
-@keyframes gridDrift{ to{ background-position:56px 56px, 56px 56px } }
+/* the layer is one tile larger and slides by one tile on the compositor; animating
+   background-position repainted the whole masked full-screen grid every frame */
+body::before{ top:-56px; left:-56px; animation:gridDrift 32s linear infinite; }
+@keyframes gridDrift{ from{ transform:translate3d(0,0,0) } to{ transform:translate3d(56px,56px,0) } }
 
 /* ── SplitText: hero headline rises in, word by word ──────────── */
 .split-w{
@@ -621,9 +623,9 @@ body::before{ animation:gridDrift 32s linear infinite; }
 .btn>span.glare{
   position:absolute;top:0;left:-60%;width:45%;height:100%;pointer-events:none;
   background:linear-gradient(105deg,transparent,rgba(255,255,255,.42),transparent);
-  transform:skewX(-18deg);transition:left .55s ease;
+  transform:translateX(0) skewX(-18deg);transition:transform .55s ease;
 }
-.btn:hover>span.glare{left:120%}
+.btn:hover>span.glare{transform:translateX(400%) skewX(-18deg)}   /* 180% of the button = 4 glare widths */
 
 /* ── Magnet: buttons lean toward the cursor ───────────────────── */
 .magnet{transition:transform .28s cubic-bezier(.22,1,.36,1)}
@@ -716,10 +718,12 @@ body::after{
   position:fixed;top:0;left:0;right:0;height:2px;z-index:60;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(30,111,255,.85) 18%,rgba(72,216,255,.95) 38%,var(--champagne) 58%,rgba(30,111,255,.8) 82%,transparent);
   background-size:220% 100%;
-  animation:toplineSlide 14s linear infinite;
   opacity:.9;
 }
-@keyframes toplineSlide{ to{background-position:220% 0} }
+/* the strip is two gradient tiles wide and slides one tile left on the compositor
+   (animating background-position repainted it every frame) */
+.topline{right:auto;width:440vw;background-size:50% 100%!important;animation:toplineSlide 11.7s linear infinite}
+@keyframes toplineSlide{ from{transform:translate3d(0,0,0)} to{transform:translate3d(-220vw,0,0)} }
 
 /* ── Gradient hairline borders. A flat rgba border is the giveaway of
       a quick build; a border that catches light along one edge is not ── */
@@ -827,7 +831,8 @@ body::after{
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.055),transparent);
   animation:totalsSheen 7s ease-in-out infinite;
 }
-@keyframes totalsSheen{ 0%,64%{left:-40%} 100%{left:130%} }
+/* 170% of the card = 5 sheen widths; transform only (animating `left` re-laid out the editor every frame) */
+@keyframes totalsSheen{ 0%,64%{transform:translateX(0) skewX(-16deg)} 100%{transform:translateX(500%) skewX(-16deg)} }
 
 /* ── Table: quieter rules, a lit header, a highlighted active row ─── */
 table.items th{
@@ -1024,8 +1029,6 @@ table.items input:focus{
   0%{transform:scale(1) translate3d(0,0,0)}
   100%{transform:scale(1.04) translate3d(-1%,-0.5%,0)}
 }
-.cine-grid{ animation:gridDriftHero 40s linear infinite }
-@keyframes gridDriftHero{ to{ background-position:42px 42px } }
 
 @media (prefers-reduced-motion:reduce){
   .cine-scene{animation:none}
@@ -1211,7 +1214,7 @@ body::before{opacity:.45}
 .aurora i:nth-child(1){background:radial-gradient(circle,rgba(46,107,255,.5),transparent 66%)}
 .aurora i:nth-child(2){background:radial-gradient(circle,rgba(190,206,232,.22),transparent 66%)}
 .aurora i:nth-child(3){background:radial-gradient(circle,rgba(30,79,216,.28),transparent 68%)}
-.topline{background:linear-gradient(90deg,transparent,rgba(213,220,230,.75) 25%,#fff 50%,rgba(213,220,230,.75) 75%,transparent);background-size:220% 100%}
+.topline{background:linear-gradient(90deg,transparent,rgba(213,220,230,.75) 25%,#fff 50%,rgba(213,220,230,.75) 75%,transparent);background-size:50% 100%!important}
 ::selection{background:rgba(143,184,255,.35)}
 :focus-visible{outline-color:rgba(213,220,230,.8)}
 
@@ -2516,7 +2519,7 @@ html.intro body{overflow:hidden}
              radial-gradient(40% 30% at 50% 52%,rgba(255,190,90,.35),transparent 70%),linear-gradient(180deg,#040a1c,#0a1838 55%,#02050d)}
 #cineIntro .ci-floor{position:absolute;left:-60%;right:-60%;top:52%;height:120%;transform-origin:50% 0;transform:rotateX(78deg);opacity:0;
   -webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.6) 35%,transparent 80%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.6) 35%,transparent 80%)}
-#cineIntro .ci-floor i{position:absolute;left:0;right:0;top:-100%;height:300%;will-change:transform;
+#cineIntro .ci-floor i{position:absolute;left:0;right:0;top:-100%;height:200%;will-change:transform;
   background:repeating-linear-gradient(90deg,rgba(120,175,255,.55) 0 2px,transparent 2px 90px),
              repeating-linear-gradient(0deg,rgba(120,175,255,.45) 0 2px,transparent 2px 90px)}
 #cineIntro .ci-rings{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d}
@@ -2555,7 +2558,7 @@ html.intro body{overflow:hidden}
 #cineIntro.go .ci-floor{animation:ciFade .5s ease .15s forwards}
 #cineIntro.go .ci-floor i{animation:ciRush 2.8s cubic-bezier(.3,.1,.3,1) .15s forwards}
 @keyframes ciFade{to{opacity:1}}
-@keyframes ciRush{from{transform:translateY(0)}to{transform:translateY(33.333%)}}
+@keyframes ciRush{from{transform:translateY(0)}to{transform:translateY(50%)}}   /* = the floor's own height, as before */
 #cineIntro.go .ci-rings i{animation:ciRing 1.1s cubic-bezier(.16,.84,.3,1) .25s forwards}
 #cineIntro.go .ci-rings i:nth-child(2){animation:ciRing2 1.3s cubic-bezier(.16,.84,.3,1) .35s forwards}
 #cineIntro.go .ci-rings i:nth-child(3){animation:ciRing3 1.6s cubic-bezier(.16,.84,.3,1) .45s forwards}
@@ -2599,6 +2602,69 @@ html.intro body{overflow:hidden}
 .lb-video.on{opacity:1}
 .lb-still .lb-video{display:none}
 @media print{#cineIntro,.lb-video{display:none!important}}
+
+/* ═══════════════════════════════════════════════════════════════
+   PERFORMANCE — smooth on iPhone Safari (screen only, later wins).
+   ═══════════════════════════════════════════════════════════════ */
+@media screen{
+  /* While the intro covers the screen (it is opaque until it fades), the app underneath is neither
+     painted nor animated: mountIntro adds .intro-reveal as the fade starts. Before this, the whole
+     page, the living background and its 40 animations were rendered behind the intro every frame. */
+  html.intro:not(.intro-reveal) body>:not(#cineIntro),
+  html.intro:not(.intro-reveal) body>:not(#cineIntro) *{visibility:hidden!important;animation-play-state:paused!important}
+  html.intro:not(.intro-reveal) body>:not(#cineIntro) *::before,
+  html.intro:not(.intro-reveal) body>:not(#cineIntro) *::after,
+  html.intro:not(.intro-reveal) body::before,
+  html.intro:not(.intro-reveal) body::after{visibility:hidden!important;animation-play-state:paused!important}
+  /* the impact's hot core glow (was a full-canvas gradient fill every frame) */
+  #cineIntro .ci-heat{position:absolute;left:50%;top:46%;width:40vmin;height:40vmin;margin:-20vmin 0 0 -20vmin;border-radius:50%;
+    pointer-events:none;opacity:0;transform:scale(1.2);
+    background:radial-gradient(closest-side,rgba(255,240,210,1),rgba(255,160,60,.5) 30%,rgba(255,120,40,0) 100%)}
+  #cineIntro.go .ci-heat{animation:ciHeat .7s linear 1s forwards}
+  @keyframes ciHeat{0%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(5.4)}}   /* radius .24 → 1.08 vmin, as the canvas glow was */
+
+  /* the dark theme's body gradient is background-attachment:fixed, which repaints the page on every
+     scroll step; the fixed living background covers it whenever it is on */
+  body.lb-on{background-attachment:scroll!important}
+  /* once the background film is playing it covers the photo completely: the photo, its glints,
+     sweep and scan line (and their animations) are dropped instead of being rendered underneath */
+  .live-bg.vid-on .lb-scene{display:none}
+  /* the grid keeps still when the work pages are open, like the rest of the backdrop */
+  body:not([data-view="home"])::before{animation-play-state:paused}
+}
+/* Phones, tablets and any touch screen: keep the film, the light and the motion, drop what makes
+   the GPU redo full-screen work every frame. */
+@media screen and (max-width:768px), screen and (pointer:coarse){
+  /* backdrop blur behind sticky / fixed bars over a moving film was re-blurred every frame */
+  .topnav,.tabbar,.toolbar,.doc{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html[data-theme="dark"] .topnav{background-image:linear-gradient(180deg,rgba(16,30,56,.97),rgba(10,20,40,.96)),var(--chrome-edge)!important}
+  /* film grain is invisible at 3× pixel density but cost a full-screen layer over everything */
+  body::after{display:none}
+  /* one vignette is enough: the cinematic pass draws its own (.lb-cine .cv) */
+  body.lb-on .wrap::before{display:none}
+  /* the hero's layers only need their own GPU layers for mouse parallax */
+  .cine-scene>*{will-change:auto}
+  /* living background: no blend modes (each screen-blended animated layer is an extra render pass),
+     the seven brightest glints instead of fourteen */
+  .lb-glow,.lb-sweep,.lb-scan::before{mix-blend-mode:normal}
+  .lb-glow:nth-of-type(n+8){display:none}
+  /* circuit packets animate stroke-dashoffset under drop-shadow filters: a full-screen SVG repaint
+     every frame. The traces and the blueprint car stay, still. */
+  .lb-graphics .pk{display:none}
+  .lb-graphics .bpg{animation:none}
+  /* light sweep: no vertical overscan needed (1.4 screens of texture instead of 1.96) */
+  .lb-cine .cs{inset:0 -20%}
+  /* CSS filters over playing video / animated layers are re-applied every frame */
+  .lb-video,.hero-film{filter:none}
+  html[data-theme="light"] body[data-view="home"] .lb-scenes{filter:none!important}
+  html[data-theme="light"] .lb-graphics,html[data-theme="light"] .lb-icons{filter:none!important}
+  html[data-theme="light"] .lb-graphics .tr,html[data-theme="light"] .lb-graphics .bp,
+  html[data-theme="light"] .lb-graphics .dm,html[data-theme="light"] .lb-graphics .nd{stroke:#d9a441}
+  html[data-theme="light"] .lb-graphics .nd{fill:#3a2a10}
+  html[data-theme="light"] .lb-ico,html[data-theme="light"] .lb-ico.y{color:rgba(230,180,80,.3)}
+  /* dust at 18 % opacity on pearl cannot be seen; the canvas is not drawn at all (mountLiveBg checks) */
+  html[data-theme="light"] .lb-fx{display:none!important}
+}
 
 /* iPad / iPhone Safari honours fixed column widths to the letter, so a long amount (22,000.00) spilled
    past the cell edge. Auto layout lets the money columns grow to fit their figures and the description
@@ -2706,6 +2772,7 @@ html.intro body{overflow:hidden}
       <div class="ci-tag">PREMIUM AUTOMOTIVE SERVICE</div>
     </div>
   </div>
+  <div class="ci-heat"></div>
   <canvas class="ci-fx"></canvas>
   <div class="ci-shock"></div>
   <div class="ci-flash"></div>
@@ -4770,10 +4837,25 @@ function resetForm(){
    ═══════════════════════════════════════════════════════════════ */
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOVERS  = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+/* phones, tablets, any touch screen: smaller canvases, fewer particles (see the PERFORMANCE css block) */
+const MOBILE  = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+
+/* Intro gate. While the cinematic intro covers the screen nothing behind it is visible, so work that
+   would only be rendered back there waits: 'reveal' runs when the intro starts to fade (the headline
+   rise), 'done' once its overlay is gone (films, the background's frame loop). Without an intro both
+   run at once. */
+const INTRO_GATE = { reveal: [], done: [] };
+if(!document.documentElement.classList.contains('intro') || REDUCED) INTRO_GATE.reveal = INTRO_GATE.done = null;
+function afterIntro(phase, fn){ const q = INTRO_GATE[phase]; if(q) q.push(fn); else fn(); }
+function introPhase(phase){
+  if(phase === 'done') introPhase('reveal');
+  const q = INTRO_GATE[phase]; INTRO_GATE[phase] = null;
+  if(q) q.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } });
+}
 
 /* Aurora — the drifting colour field, injected so the markup stays clean. */
 function mountAurora(){
-  if(REDUCED) return;
+  if(REDUCED || MOBILE) return;                 // a 66px live blur over moving blobs is too heavy for a phone GPU
   const a = document.createElement('div');
   a.className = 'aurora';
   a.setAttribute('aria-hidden','true');
@@ -5032,7 +5114,7 @@ function mountClipFx(){
   const OUTLINE = [[62,200],[80,181],[140,172],[190,166],[250,130],[330,108],[400,95],[470,92],[560,95],[620,118],[700,152],[790,161],[830,176],[848,198],[300,150],[520,104]];
   const CONES = [[470,620],[700,850]];
   const small = window.matchMedia('(max-width:640px)').matches;
-  const motes = Array.from({length: small ? 40 : 90}, (_, i) => ({
+  const motes = Array.from({length: MOBILE ? 30 : small ? 40 : 90}, (_, i) => ({
     x: 430 + Math.random() * 460, y: 16 + Math.random() * 250, z: .4 + Math.random() * .6, ph: Math.random() * 6.28
   }));
   let sparks = [], wake = [], lastStroke = -1, lastCarX = null, lastMs = 0, running = false, raf = 0;
@@ -5063,7 +5145,7 @@ function mountClipFx(){
     const p = (ms % LOOP) / LOOP;
 
     // keep the canvas in the hero's pixels, and draw in the clip's own units
-    const dpr = Math.min(2, window.devicePixelRatio || 1), box = cvs.getBoundingClientRect();
+    const dpr = Math.min(MOBILE ? 1.5 : 2, window.devicePixelRatio || 1), box = cvs.getBoundingClientRect();
     const w = Math.round(box.width * dpr), h = Math.round(box.height * dpr);
     if(cvs.width !== w || cvs.height !== h){ cvs.width = w; cvs.height = h; }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -5127,14 +5209,14 @@ function mountClipFx(){
   const start = () => { if(running) return; running = true; lastMs = 0; lastCarX = null; raf = requestAnimationFrame(frame); };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
   let visible = true;
-  const sync = () => (visible && document.visibilityState === 'visible' && !hero.closest('[hidden]') && !hero.classList.contains('has-film')) ? start() : stop();
+  const sync = () => (visible && !INTRO_GATE.done && document.visibilityState === 'visible' && !hero.closest('[hidden]') && !hero.classList.contains('has-film')) ? start() : stop();
   new MutationObserver(sync).observe(hero, { attributes:true, attributeFilter:['class'] });   // the hero film takes over
   if('IntersectionObserver' in window){
     new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }).observe(hero);
   }
   document.addEventListener('visibilitychange', sync);
-  document.addEventListener('click', () => setTimeout(sync, 60));   // the nav hides and shows the home view
-  sync();
+  new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:['data-view'] });   // the nav hides and shows the home view
+  afterIntro('done', sync);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -5255,7 +5337,7 @@ function mountLiveBg(){
       st.width = W + 'px'; st.height = H + 'px'; st.left = l + 'px'; st.top = t + 'px';
     });
     if(cvs){
-      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      dpr = Math.min(MOBILE ? 1 : 1.5, window.devicePixelRatio || 1);     // dust is soft: a phone's 3× buys nothing but fill-rate
       cvs.width = Math.round(vw * dpr); cvs.height = Math.round(vh * dpr);
     }
   }
@@ -5311,12 +5393,13 @@ function mountLiveBg(){
     kick = Math.min(3, kick + Math.abs(y - lastScrollY) / 700);     // scrolling "kicks" the wrench
     scrollAcc += Math.abs(y - lastScrollY);
     lastScrollY = y;
+    if(!raf) start();                                              // wake the parallax if it was resting
   }, { passive:true });
-  if(HOVERS) window.addEventListener('pointermove', e => { tx = e.clientX / window.innerWidth - .5; ty = e.clientY / window.innerHeight - .5; }, { passive:true });
+  if(HOVERS) window.addEventListener('pointermove', e => { tx = e.clientX / window.innerWidth - .5; ty = e.clientY / window.innerHeight - .5; if(!raf) start(); }, { passive:true });
 
   /* ── sparks and dust (canvas) ── */
   const ctx = cvs && cvs.getContext ? cvs.getContext('2d') : null;
-  const sparks = [], motes = Array.from({ length: small ? 22 : 54 }, () => ({ x:Math.random(), y:Math.random(), z:.35 + Math.random() * .65, ph:Math.random() * 6.28 }));
+  const sparks = [], motes = Array.from({ length: MOBILE ? 18 : small ? 22 : 54 }, () => ({ x:Math.random(), y:Math.random(), z:.35 + Math.random() * .65, ph:Math.random() * 6.28 }));
   const BB = [[0,[90,16,6]],[.25,[255,80,26]],[.5,[255,160,60]],[.75,[255,222,140]],[1,[255,249,236]]];
   const heatRGB = h => { h = clamp(h, 0, 1); for(let i = 1; i < BB.length; i++) if(h <= BB[i][0]){ const [a0,c0] = BB[i-1], [a1,c1] = BB[i], k = (h-a0)/(a1-a0); return c0.map((v, j) => Math.round(v + (c1[j]-v)*k)); } return BB[4][1]; };
   let nextBurst = 1.2, quality = 1, ema = 1 / 60, clock = 0;
@@ -5369,17 +5452,21 @@ function mountLiveBg(){
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  let raf = 0, last = 0, ax = 0, ay = 0, wroteHolder = '', wroteGfx = '', idled = false;
+  /* The frame loop runs only on the home view, in a visible tab, after the intro; on the work pages,
+     in a background tab or behind the intro there is no rAF at all. With nothing to animate (no dust
+     drawn, no pointer easing, no scroll) it also sleeps until the next scroll or pointer move. */
+  let raf = 0, last = 0, ax = 0, wroteHolder = '', wroteGfx = '', wroteSy = '', fxOn = false, odd = false, acc = 0;
+  let gated = !!INTRO_GATE.done;
+  const wantRun = () => prefs.on && !still && !gated && document.visibilityState === 'visible' && document.body.dataset.view === 'home';
+  const clearFx = () => { if(ctx) ctx.clearRect(0, 0, cvs.width, cvs.height); };
+  const fxCheck = () => { fxOn = !!ctx && prefs.motion > 0 && getComputedStyle(cvs).display !== 'none'; if(!fxOn) clearFx(); };
   function tick(now){
     raf = requestAnimationFrame(tick);
     const dt = Math.min(.1, Math.max(.001, (now - last) / 1000)); last = now; clock += dt;
     ema = ema * .96 + dt * .04;
     if(ema > .034 && quality > .4) quality = .4;                 // slow device: fewer particles
     if(ema < .022 && quality < 1) quality = Math.min(1, quality + .002);
-    const m = prefs.motion, calm = document.body.dataset.view !== 'home';
-    // typing a quotation: no particles, no parallax, no per-frame work at all
-    if(calm){ if(!idled){ idled = true; if(ctx) ctx.clearRect(0, 0, cvs.width, cvs.height); } return; }
-    idled = false;
+    const m = prefs.motion;
 
     if(cur >= 0 && !busy && scenes.length > 1){
       sceneT += dt;
@@ -5387,18 +5474,29 @@ function mountLiveBg(){
       if(sceneT >= dwellOf(scenes[cur]) || (scrollAcc > vh * 1.6 && sceneT > 3.5)){ scrollAcc = 0; advance(); }
     }
     ptrX += (tx - ptrX) * Math.min(1, dt * 2.6); ptrY += (ty - ptrY) * Math.min(1, dt * 2.6);
-    const k = calm ? .4 : 1;
-    ax = (0.5 - prog) * 28 * m * k;                                // scroll: far plane (±14px)
-    const fx = -ptrX * 12 * m * k, fy = ax - ptrY * 8 * m * k;
+    ax = (0.5 - prog) * 28 * m;                                    // scroll: far plane (±14px)
+    const fx = -ptrX * 12 * m, fy = ax - ptrY * 8 * m;
+    let moved = false;
     const h = `translate3d(${fx.toFixed(1)}px,${fy.toFixed(1)}px,0)`;
-    if(h !== wroteHolder){ holder.style.transform = h; wroteHolder = h; }
-    const g = `translate3d(${(ptrX * 26 * m * k).toFixed(1)}px,${((0.5 - prog) * 70 * m * k + ptrY * 16 * m * k).toFixed(1)}px,0)`;
-    if(g !== wroteGfx && gfx){ gfx.style.transform = g; wroteGfx = g; }
-    if(icons) icons.style.setProperty('--sy', ((0.5 - prog) * 240 * m).toFixed(1));
-    drawFx(dt);
+    if(h !== wroteHolder){ holder.style.transform = h; wroteHolder = h; moved = true; }
+    const g = `translate3d(${(ptrX * 26 * m).toFixed(1)}px,${((0.5 - prog) * 70 * m + ptrY * 16 * m).toFixed(1)}px,0)`;
+    if(g !== wroteGfx && gfx){ gfx.style.transform = g; wroteGfx = g; moved = true; }
+    const sy = ((0.5 - prog) * 240 * m).toFixed(1);               // only written when it changes: a custom property
+    if(icons && sy !== wroteSy){ icons.style.setProperty('--sy', sy); wroteSy = sy; moved = true; }   // write restyles every icon
+    if(fxOn){
+      acc += dt;
+      if(!MOBILE || (odd = !odd)){ drawFx(acc); acc = 0; }        // phones: dust at 30 fps
+    } else if(!moved && scenes.length < 2 && !sparks.length && Math.abs(tx - ptrX) < .002 && Math.abs(ty - ptrY) < .002){
+      stop();                                                      // nothing moves: rest until scroll / pointer
+    }
   }
-  const start = () => { if(!raf && !still && prefs.on){ last = performance.now(); raf = requestAnimationFrame(tick); } };
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  function start(){ if(!raf && wantRun()){ last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function stop(){ cancelAnimationFrame(raf); raf = 0; }
+  function sync(){ if(wantRun()){ fxCheck(); start(); } else { stop(); clearFx(); } }
+  new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:['data-view'] });
+  new MutationObserver(sync).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+  document.addEventListener('visibilitychange', sync);
+  afterIntro('done', () => { gated = false; sync(); });
 
   /* ── apply preferences ── */
   function apply(){
@@ -5409,7 +5507,8 @@ function mountLiveBg(){
     root.style.setProperty('--fade', prefs.fadeSeconds + 's');
     root.style.setProperty('--dimu', (1 / prefs.bright).toFixed(3));
     root.style.setProperty('--fxi', Math.min(1.4, .5 + prefs.motion * .5).toFixed(2));
-    if(prefs.on){ start(); if(cur < 0) boot(); } else stop();
+    if(prefs.on && cur < 0) boot();
+    sync();
   }
   function save(){ try{ localStorage.setItem(LB_KEY, JSON.stringify(prefs)); }catch(e){} }
   function set(patch){ Object.assign(prefs, patch); apply(); save(); syncUi(); }
@@ -5464,31 +5563,35 @@ function mountLiveBg(){
 
 function mountIntro(){
   const el = document.getElementById('cineIntro');
-  if(!el || !document.documentElement.classList.contains('intro')) return;
-  if(REDUCED){ document.documentElement.classList.remove('intro'); el.remove(); return; }
+  if(!el || !document.documentElement.classList.contains('intro')){ if(el) el.remove(); introPhase('done'); return; }
+  if(REDUCED){ document.documentElement.classList.remove('intro'); el.remove(); introPhase('done'); return; }
   try{ localStorage.setItem('auto1IntroDay', localISO(new Date())); }catch(e){}
   const logo = document.getElementById('logoImg'), ci = document.getElementById('ciLogo');
   if(logo && ci) ci.src = logo.src;
 
-  // sparks: a pure function of time t (ms) — seeded, so any frame can be re-drawn exactly
+  // sparks: a pure function of time t (ms) — seeded, so any frame can be re-drawn exactly.
+  // The canvas is kept small on phones (DPR ≤ 1.25) and the impact's hot core is a CSS layer (.ci-heat),
+  // not a full-canvas gradient fill per frame.
   const cv = el.querySelector('.ci-fx'), cx = cv.getContext('2d');
-  const small = innerWidth <= 640;
-  const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.25 : 1.5);
   let W = 0, H = 0;
-  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.lineCap = 'round'; };
   size();
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const IMPACT = 1000, U = Math.min(innerWidth, innerHeight);
-  const burst = Array.from({ length: small ? 120 : 220 }, () => {
+  const burst = Array.from({ length: MOBILE ? 96 : 220 }, () => {
     const a = rnd() * Math.PI * 2, hot = rnd() < .25;
     return { a, v: U * (0.6 + rnd() * 1.9) * (hot ? 1.3 : 1), k: 1.6 + rnd() * 2.2, life: 450 + rnd() * 1100, t0: IMPACT + rnd() * 70, w: .8 + rnd() * 2.2, hot };
   });
-  const embers = Array.from({ length: small ? 26 : 50 }, () => ({ x: rnd(), y: rnd(), vy: 18 + rnd() * 50, dx: (rnd() - .5) * 30, r: .6 + rnd() * 1.6, p: rnd() * 6 }));
+  const embers = Array.from({ length: MOBILE ? 20 : 50 }, () => ({ x: rnd(), y: rnd(), vy: 18 + rnd() * 50, dx: (rnd() - .5) * 30, r: .6 + rnd() * 1.6, p: rnd() * 6 }));
   const posAt = (s, tau) => {                       // drag + gravity, closed form
     const d = (1 - Math.exp(-s.k * tau)) / s.k;
     return [W / 2 + Math.cos(s.a) * s.v * d, H * .46 + Math.sin(s.a) * s.v * d + 380 * tau * tau];
   };
+  // sparks are stroked in batches that share a colour and width (8 ages × 3 widths × hot/cool):
+  // ~20 stroke() calls a frame instead of one per spark
+  const FB = 8, WB = [1.1, 1.9, 2.6], paths = new Map();
   function draw(t){
     cx.clearRect(0, 0, W, H);
     cx.globalCompositeOperation = 'lighter';
@@ -5499,48 +5602,79 @@ function mountIntro(){
       cx.fillStyle = `rgba(255,${150 + (e.p * 15 | 0)},80,${.55 * ea})`;
       cx.beginPath(); cx.arc(x, y, e.r, 0, 6.283); cx.fill();
     });
-    burst.forEach(s => {
+    if(t < IMPACT){ cx.globalCompositeOperation = 'source-over'; return; }
+    paths.clear();
+    for(const s of burst){
       const age = t - s.t0;
-      if(age < 0 || age > s.life) return;
+      if(age < 0 || age > s.life) continue;
       const tau = age / 1000, f = age / s.life;
+      const fi = Math.min(FB - 1, f * FB | 0), wi = s.w < 1.5 ? 0 : s.w < 2.3 ? 1 : 2;
+      const key = (s.hot ? 100 : 0) + fi * 3 + wi;
+      let ps = paths.get(key);
+      if(!ps){ ps = []; paths.set(key, ps); }
       const [x, y] = posAt(s, tau), [px, py] = posAt(s, Math.max(0, tau - .045));
-      const g = s.hot ? 255 : (230 - f * 140) | 0, b = s.hot ? 255 : (200 - f * 190) | 0;
-      cx.strokeStyle = `rgba(255,${g},${Math.max(b, 0)},${1 - f})`;
-      cx.lineWidth = s.w * (1 - f * .7);
-      cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x, y); cx.stroke();
-    });
-    // hot core glow at the impact point
-    const ga = t < IMPACT ? 0 : Math.max(0, 1 - (t - IMPACT) / 700);
-    if(ga > 0){
-      const r = U * (.08 + (t - IMPACT) / 2500);
-      const gr = cx.createRadialGradient(W / 2, H * .46, 0, W / 2, H * .46, r * 3);
-      gr.addColorStop(0, `rgba(255,240,210,${ga})`); gr.addColorStop(.3, `rgba(255,160,60,${ga * .5})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
+      ps.push(px, py, x, y);
     }
+    paths.forEach((ps, key) => {
+      const hot = key >= 100, fi = ((key % 100) / 3) | 0, wi = key % 3, f = (fi + .5) / FB;
+      const g = hot ? 255 : (230 - f * 140) | 0, b = hot ? 255 : Math.max(0, (200 - f * 190) | 0);
+      cx.strokeStyle = `rgba(255,${g},${b},${(1 - f).toFixed(3)})`;
+      cx.lineWidth = WB[wi] * (1 - f * .7);
+      cx.beginPath();
+      for(let i = 0; i < ps.length; i += 4){ cx.moveTo(ps[i], ps[i + 1]); cx.lineTo(ps[i + 2], ps[i + 3]); }
+      cx.stroke();
+    });
     cx.globalCompositeOperation = 'source-over';
   }
 
-  let done = false, raf = 0, timer = 0, frozen = false;
-  const t0 = performance.now();
-  const loop = now => { if(frozen || done) return; draw(now - t0); if(now - t0 < 3000) raf = requestAnimationFrame(loop); };
-  const end = () => {
-    if(done) return; done = true;
-    cancelAnimationFrame(raf); clearTimeout(timer);
+  let done = false, raf = 0, timer = 0, removeTimer = 0, uncoverTimer = 0, frozen = false, t0 = 0;
+  // the app is painted again ~0.4 s before the fade, while the intro is still opaque over it,
+  // so its first paint does not land on the fade's opening frames
+  const uncover = () => document.documentElement.classList.add('intro-reveal');
+  const loop = now => { raf = 0; if(frozen || done) return; draw(now - t0); if(now - t0 < 3000) raf = requestAnimationFrame(loop); };
+  // full teardown: no frame loop, timer, listener, canvas memory or DOM node outlives the intro
+  const teardown = () => {
+    cancelAnimationFrame(raf); raf = 0;
+    clearTimeout(timer); clearTimeout(removeTimer); clearTimeout(uncoverTimer);
     document.removeEventListener('keydown', onKey);
-    el.classList.add('out');
-    setTimeout(() => { document.documentElement.classList.remove('intro'); el.remove(); }, 800);
+    removeEventListener('resize', size);
+    el.removeEventListener('click', end);
+    cv.width = cv.height = 0;                          // release the backing store now, not at GC
+    burst.length = 0; embers.length = 0; paths.clear();
+    el.remove();
+    document.documentElement.classList.remove('intro', 'intro-reveal');
+    window.AUTO1_INTRO = { seek(){}, end(){}, done: true };
+    introPhase('done');
   };
+  function end(){
+    if(done) return; done = true;
+    cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); clearTimeout(uncoverTimer);
+    document.removeEventListener('keydown', onKey);
+    uncover();                                                 // (already done unless skipped early)
+    introPhase('reveal');
+    el.classList.add('out');
+    removeTimer = setTimeout(teardown, 800);
+  }
   const onKey = e => { if(e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') end(); };
   el.addEventListener('click', end);
   document.addEventListener('keydown', onKey);
   addEventListener('resize', size);
-  el.classList.add('go');
-  raf = requestAnimationFrame(loop);
-  timer = setTimeout(end, 2750);
+  // start on the frame after the app's first (heavy) paint, so the opening beam is not skipped,
+  // and only once the tab is actually on screen (rAF does not run in a background tab)
+  requestAnimationFrame(() => requestAnimationFrame(now => {
+    if(done || frozen) return;
+    t0 = now;
+    el.classList.add('go');
+    raf = requestAnimationFrame(loop);
+    timer = setTimeout(end, 2750);
+    uncoverTimer = setTimeout(uncover, 2350);
+  }));
   // test hook: freeze the intro at a given moment (CSS animations and sparks together)
   window.AUTO1_INTRO = {
     seek(ms){
-      frozen = true; clearTimeout(timer); cancelAnimationFrame(raf);
+      if(done) return;
+      frozen = true; clearTimeout(timer); clearTimeout(uncoverTimer); cancelAnimationFrame(raf); raf = 0;
+      el.classList.add('go');
       el.getAnimations({ subtree:true }).forEach(a => { a.pause(); a.currentTime = ms; });
       draw(ms);
     },
@@ -5569,8 +5703,8 @@ function mountBgVideo(){
   const v = document.createElement('video');
   v.className = 'lb-video'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
   v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none';   // fetched only when it first plays (the hero film goes first)
-  v.addEventListener('playing', () => v.classList.add('on'), { once:true });
-  v.addEventListener('error', () => v.remove(), { once:true });
+  v.addEventListener('playing', () => { v.classList.add('on'); if(root) root.classList.add('vid-on'); }, { once:true });
+  v.addEventListener('error', () => { v.remove(); if(root) root.classList.remove('vid-on'); }, { once:true });
   v.src = window.matchMedia('(max-width:700px)').matches ? LB_VIDEO.sm : LB_VIDEO.lg;
   holder.appendChild(v);
   const sync = () => {
@@ -5607,7 +5741,9 @@ function mountHeroFilm(){
   v.addEventListener('error', () => { v.removeAttribute('src'); }, { once:true });
   // the poster paints at once; the film itself waits until the page has finished loading
   const go = () => { v.src = small ? LB_VIDEO.sm : LB_VIDEO.lg; sync(); };
-  if(document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', () => setTimeout(go, 300), { once:true });
+  afterIntro('done', () => {     // never decode video behind the intro
+    if(document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', () => setTimeout(go, 300), { once:true });
+  });
   let onScreen = true;
   const sync = () => {
     const run = onScreen && document.body.dataset.view === 'home' && document.visibilityState === 'visible';
@@ -5623,13 +5759,13 @@ function mountMotion(){
   mountIntro();
   mountLiveBg();
   mountHeroFilm();
-  setTimeout(mountBgVideo, 1200);
+  afterIntro('done', () => setTimeout(mountBgVideo, 1200));
   mountParallax();
   mountClipFx();
   mountTopline();
   mountAurora();
   mountTilt();
-  splitHeadline();
+  afterIntro('reveal', splitHeadline);   // the headline rises as the intro fades, where it can be seen
   mountSpotlight();
   mountButtons();
   mountSparks();

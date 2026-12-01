@@ -127,6 +127,13 @@ Size comes from the parent (`.btn .ico{width:17px;height:17px}`, `.tn-bell .ico`
 - **Loading:** the hero film's `src` is set only after `window.load` (poster first); the page background film uses `preload='none'` so it is fetched only when it first plays.
 - Stacking (don't reorder): `.live-bg{z-index:0}` < `body::before` (blueprint grid, 1) < `.wrap` (1) < popovers. `z-index:-1` for the background does not work because `html` and `body` both paint a background.
 - Readability over the photo: cards are ~0.8 alpha navy; `--dim` per view (`body[data-view=…] .live-bg`) controls the navy grade; the quote editor is the darkest.
+- **Performance (iPhone Safari)** — the `PERFORMANCE` CSS block (after the intro CSS) and `MOBILE` (`(max-width:768px),(pointer:coarse)`) in the script. Rules that keep the page at 60 fps on a 4×-throttled phone:
+  - Infinite animations move only `transform`/`opacity` (`translate`/`scale`/`rotate`). Never animate `background-position`, `left`, `stroke-dashoffset`, `filter` or `box-shadow` in a loop (the grid drift, top hairline and totals sheen were converted for this).
+  - On touch/small screens: no `backdrop-filter`, no `mix-blend-mode` on the living background, no CSS `filter` on playing video or over animated layers, no film grain, a single vignette, half the background glints, no circuit packets. Before adding a decorative layer, count the full-screen layers: a 3× phone pays ~12 MB per screen-sized layer.
+  - Canvas: DPR ≤ 1–1.5 on `MOBILE`, fewer particles, batch strokes by colour, no full-canvas gradient fills per frame (the intro's hot core is the CSS `.ci-heat`).
+  - Frame loops run only when visible: `mountLiveBg`'s `tick` runs only on the home view in a visible tab and sleeps when nothing moves (wakes on scroll/pointer); `mountClipFx` stops off-screen; films pause off-home/hidden. Check: the rAF count must be 0 on the quote editor and in a hidden tab.
+  - Intro gate: `afterIntro('reveal'|'done', fn)`. While `html.intro` (without `.intro-reveal`) the app underneath is `visibility:hidden` and its animations paused; films, the background loop and the headline split wait for the gate. `mountIntro` tears everything down at the end (rAF, timers, listeners, canvas backing store, the `#cineIntro` node; `AUTO1_INTRO.done === true`).
+  - `body.lb-on` turns off the dark theme's `background-attachment:fixed` (it repainted the page on every scroll step).
 
 ## 8. Business rules that Figma changes must never break
 
