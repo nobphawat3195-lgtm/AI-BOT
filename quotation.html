@@ -2344,6 +2344,7 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   /* ── AI quotation ── */
   .ai-actions{display:flex;flex-direction:column;gap:8px}
   .ai-go{white-space:nowrap}
+  .ai-file{white-space:nowrap;cursor:pointer;text-align:center;justify-content:center}
   .ai-menu-wrap{margin-top:10px}
   .ai-menu-wrap>summary{cursor:pointer;font-size:13.5px;color:var(--sub);padding:4px 0}
   .ai-menu{display:flex;flex-direction:column;gap:10px;margin-top:8px}
@@ -3317,6 +3318,7 @@ html.intro body{overflow:hidden}
           <textarea id="pasteBox" rows="3" placeholder="วางข้อความที่นี่ บรรทัดละ 1 รายการ (ข้อความจาก LINE หรือคัดลอกตารางราคาจาก Excel ได้เลย)"></textarea>
           <div class="ai-actions">
             <button class="btn btn-print ai-go" type="button" onclick="aiOpen()">🤖 จัดใบอัตโนมัติ</button>
+            <label class="btn btn-ghost ai-file" title="ถ่ายรูป/เลือกรูปใบราคา หรือไฟล์ PDF จากซัพพลายเออร์ AI จะอ่านให้บนเครื่องนี้">📷 อ่านรูป / PDF<input type="file" accept="image/*,application/pdf,.pdf" hidden onchange="aiReadFile(this)"></label>
             <button class="btn btn-ghost btn-parse" onclick="parsePasteText()">➕ แปลงเป็นรายการ</button>
           </div>
         </div>
@@ -4502,7 +4504,7 @@ let AI_INDEX = null;   // [{key, rule}] longest key first
 function aiIndex(){
   if(!AI_INDEX){
     AI_INDEX = [];
-    for(const r of AI_RULES) for(const k of r.keys) AI_INDEX.push({ key: normThai(k), rule: r });
+    for(const r of AI_RULES) for(const k of r.keys){ const key = normThai(k); AI_INDEX.push({ key, skel: aiSkel(key), rule: r }); }
     AI_INDEX.sort((a,b) => b.key.length - a.key.length);
   }
   return AI_INDEX;
@@ -4603,16 +4605,34 @@ function aiMatch(name){
   const k = normThai(String(name).replace(/^(เปลี่ยน|ค่าเปลี่ยน|ค่าแรงเปลี่ยน|ค่าบริการเปลี่ยน|ค่าบริการ-?)/,''));
   if(!k) return null;
   for(const e of aiIndex()) if(k.includes(e.key)) return e.rule;
+  // PDFs and photos often lose Thai vowel/tone marks (โชคอัพหนา): match again on the bare consonants
+  const sk = aiSkel(k);
+  for(const e of aiIndex()) if(e.skel.length >= 3 && sk.includes(e.skel)) return e.rule;
   return null;
 }
+function aiSkel(k){ return String(k).replace(/\u0E4D\u0E32/g,'ำ').replace(/ำ/g,'า').replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,''); }
+// header, footer and letterhead lines of a supplier document: never items
+const AI_JUNK = /(รวม|vat|total|ลำดับ|ลําดับ|ใบเสนอราคา|quotation|บริษัท|co\.?,?\s*ltd|เลขที่|ภาษี|ยอดเงิน|หมายเหตุ|โทร|tel|fax|ที่อยู่|เลขประจำตัว|วันที่|ลงชื่อ|ผู้เสนอ|ผู้อนุมัติ|หน้า\s*\d|page)/i;
+// Thai PDF fonts often store shifted vowel/tone glyphs in the private-use area (U+F700–F71A):
+// map them back to the real characters so text copied or read from a PDF matches
+const THAI_PUA = 'ฐิีึื่้๊๋์่้๊๋์ญัํ็่้๊๋์ฺุู';
+function thaiFix(t){ return String(t || '').replace(/[\uF700-\uF71A]/g, c => THAI_PUA[c.charCodeAt(0) - 0xF700]).replace(/\u0E4D\u0E32/g, 'ำ'); }
 function aiReadText(text){
   const out = { car:'', lines:[] };
-  for(const raw of String(text || '').split(/\r?\n/)){
+  for(const raw of thaiFix(text).split(/\r?\n/)){
     const p = aiParseLine(raw);
     if(!p) continue;
-    if(p.car){ if(!out.car) out.car = p.car; continue; }
+    if(p.car){
+      // stop at the next label ("เสนอโดย:", OCR may read it "เสนอโด ย :")
+      let car = p.car.replace(/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/g,' ');
+      if(/[:：]/.test(car)) car = car.split(/[:：]/)[0].replace(/[\u0E00-\u0E7FA-Za-z]+(?:\s[\u0E00-\u0E7F]{1,2})*\s*$/,'');
+      car = car.replace(/\s+/g,' ').trim();
+      if(car && !out.car) out.car = car;
+      continue;
+    }
     if(p.header) continue;
     const rule = aiMatch(p.name);
+    if(!rule && AI_JUNK.test(p.name)) continue;
     out.lines.push(Object.assign(p, { rule, key: normThai(p.name) }));
   }
   return out;
@@ -4682,11 +4702,11 @@ function aiBuildRows(read, opts = {}){
 /* ── AI quotation: the pick-list dialog, the job menu, two price sheets, undo ── */
 let aiRead = null, aiUndo = null;
 const AI_SHEETS = { on:false, active:0, rows:[[],[]], labels:['ราคาแท้','ราคาทดแทน'] };
-function aiOpen(text){
+function aiOpen(text, opts = {}){
   const src = text ?? document.getElementById('pasteBox').value;
   const read = aiReadText(src);
   if(!read.lines.length){ flashCopyNote('ยังไม่พบรายการ ลองวางข้อความราคา หรือเลือกงานจากเมนู'); return; }
-  read.lines.forEach(l => { l.pick = true; l.choice = l.prices.length > 1 ? 0 : 0; });
+  read.lines.forEach(l => { l.pick = !(opts.ocr && !l.rule && !l.prices.length); l.choice = 0; });
   aiRead = read;
   aiRenderPicker();
   document.getElementById('aiDialog').hidden = false;
@@ -4803,6 +4823,186 @@ function aiAddJob(job){
   box.focus(); box.setSelectionRange(box.value.length, box.value.length);
   flashCopyNote(`เพิ่ม "${job}" แล้ว ใส่ราคาต่อท้ายได้ (เว้นว่างก็ได้) แล้วกด 🤖 จัดใบอัตโนมัติ`);
 }
+
+/* ── AI quotation: read a supplier's photo or PDF on this device ──
+   Photos go through Tesseract (an LSTM neural network compiled to WebAssembly, Thai + English models);
+   PDFs are read exactly with pdf.js. Both engines live in assets/ocr and load only the first time the
+   button is used; nothing leaves the device. The words come back with their positions, and the table is
+   rebuilt from them: name, then the genuine / replacement price columns (placed by x position), then the
+   note; a supplier quotation with qty · unit price · discount% · amount becomes "name ใช้ q อันละ amount/q".
+   The rebuilt text lands in the paste box for checking, and the pick dialog opens on it. */
+const OCR_BASE = 'assets/ocr/';
+function ocrUrl(f){ return new URL(OCR_BASE + f, location.href).href; }
+function loadScriptOnce(src){
+  return new Promise((ok, bad) => {
+    if(document.querySelector(`script[data-src="${src}"]`)) return ok();
+    const s = document.createElement('script'); s.src = src; s.async = true; s.dataset.src = src;
+    s.onload = () => ok(); s.onerror = () => bad(new Error('load ' + src)); document.head.appendChild(s);
+  });
+}
+let ocrWorkerP = null;
+function ocrWorker(progress){
+  if(!ocrWorkerP){
+    ocrWorkerP = loadScriptOnce(ocrUrl('tesseract.min.js')).then(() => Tesseract.createWorker(['tha','eng'], 1, {
+      workerPath: ocrUrl('worker.min.js'), corePath: ocrUrl(''), langPath: ocrUrl(''), gzip: true,
+      cacheMethod: 'write', workerBlobURL: false,
+      logger: m => { if(ocrWorker.onProgress) ocrWorker.onProgress(m); }
+    })).then(async w => { await w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' }); return w; })
+      .catch(e => { ocrWorkerP = null; throw e; });
+  }
+  ocrWorker.onProgress = progress;
+  return ocrWorkerP;
+}
+// scale small pictures up (chat apps shrink them), grey + stretch contrast so thin Thai strokes survive
+function ocrPrepare(img){
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+  const k = Math.min(3, Math.max(1, 2200 / w0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  let lo = 255, hi = 0;
+  for(let i = 0; i < p.length; i += 4){ const g = (p[i]*299 + p[i+1]*587 + p[i+2]*114) / 1000; p[i] = g; if(g < lo) lo = g; if(g > hi) hi = g; }
+  const span = Math.max(1, hi - lo);
+  for(let i = 0; i < p.length; i += 4){ const v = Math.max(0, Math.min(255, (p[i] - lo) * 255 / span)); p[i] = p[i+1] = p[i+2] = v; }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+function fileToImage(file){
+  return new Promise((ok, bad) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { ok(im); setTimeout(() => URL.revokeObjectURL(u), 1000); }; im.onerror = () => bad(new Error('image')); im.src = u; });
+}
+// one money token as the eye reads it: 1,620.00 · 1.620,00 · 490 · 1650 (OCR may swap , and .)
+function ocrMoney(t){
+  const s = String(t).replace(/[^\d.,]/g, '');
+  if(!/\d/.test(s) || s !== String(t).replace(/^[฿(]|[)฿]$/g,'')) return null;
+  const m = s.match(/^(\d{1,3}(?:[.,]\d{3})*|\d+)(?:[.,](\d{2}))?$/);
+  if(!m) return null;
+  const intPart = m[1].replace(/[.,]/g,'');
+  if(intPart.length > 6) return null;                       // 80211TG1T01 read as digits is a part number, not a price
+  const v = parseFloat(intPart + (m[2] ? '.' + m[2] : ''));
+  return isFinite(v) ? v : null;
+}
+// words [{text, x0, x1}] per visual line → tab text the AI reader understands
+// Thai has no spaces between words, so engines hand back single glyphs: glue neighbours whose gap is
+// smaller than about half a character, and keep a space where the gap is a real word break.
+function ocrJoin(ws){
+  ws = ws.filter(w => w.text && w.text.trim()).sort((a,b) => a.x0 - b.x0);
+  if(!ws.length) return ws;
+  const cw = ws.map(w => (w.x1 - w.x0) / Math.max(1, [...w.text].length)).sort((a,b)=>a-b);
+  const charW = cw[Math.floor(cw.length / 2)] || 6;
+  const out = [{ ...ws[0] }];
+  for(const w of ws.slice(1)){
+    const last = out[out.length - 1];
+    const thai = /[\u0E00-\u0E7F]$/.test(last.text) && /^[\u0E00-\u0E7F]/.test(w.text);
+    if(w.x0 - last.x1 < charW * (thai ? 0.9 : 0.45)){ last.text += w.text; last.x1 = Math.max(last.x1, w.x1); }
+    else out.push({ ...w });
+  }
+  // "43" "%" → "43%"
+  for(let i = out.length - 1; i > 0; i--) if(out[i].text === '%' && /^\d{1,2}$/.test(out[i-1].text)){ out[i-1].text += '%'; out[i-1].x1 = out[i].x1; out.splice(i,1); }
+  return out;
+}
+function ocrRebuild(lines){
+  const out = [], centers = [];
+  const rows = lines.map(ws => {
+    ws = ocrJoin(ws);
+    const toks = ws.map(w => ({ ...w, money: ocrMoney(w.text), pct: /^-?\d{1,2}%$/.test(w.text) }));
+    return toks;
+  });
+  // where the price columns sit: x centres of the money words on lines that carry two of them
+  for(const t of rows){
+    const m = t.filter(w => w.money !== null && w.money >= 20 && !w.pct);
+    if(m.length === 2 && !t.some(w => w.pct)) centers.push([ (m[0].x0+m[0].x1)/2, (m[1].x0+m[1].x1)/2 ]);
+  }
+  const colA = centers.length ? centers.reduce((s,c)=>s+c[0],0)/centers.length : null;
+  const colB = centers.length ? centers.reduce((s,c)=>s+c[1],0)/centers.length : null;
+  for(const t of rows){
+    const text = t.map(w => w.text).join(' ').trim();
+    if(!text) continue;
+    // a supplier quotation line: … qty unit price disc% amount → cost per piece = amount ÷ qty
+    if(t.some(w => w.pct)){
+      const money = t.filter(w => w.money !== null && !w.pct);
+      const unitIdx = t.findIndex(w => /^(ตัว|ชิ้น|อัน|ชุด|คู่|ลิตร|เส้น|ใบ|ลูก)$/.test(w.text));
+      const qtyTok = unitIdx > 0 ? t[unitIdx - 1] : null;
+      const qty = qtyTok && /^\d{1,3}$/.test(qtyTok.text) ? parseInt(qtyTok.text, 10) : 1;
+      const amount = money.length ? money[money.length - 1].money : null;
+      const nameEnd = qtyTok ? t.indexOf(qtyTok) : (money.length ? t.indexOf(money[0]) : t.length);
+      let name = t.slice(0, nameEnd).map(w => w.text).join(' ');
+      name = name.replace(/^\s*\d{1,3}\s+/, '').replace(/^[\w\-\/\s]*?(?=[฀-๿\[])/, '').replace(/\[[^\]]*\]/g, '').replace(/[|]/g,' ').trim();
+      if(name && amount) out.push(`${name} ใช้ ${qty} อันละ ${Math.round(amount / qty * 100) / 100}`);
+      continue;
+    }
+    const firstMoney = t.findIndex(w => w.money !== null && w.money >= 20 && (/[.,]\d{2}$/.test(w.text) || w.text.length >= 3));
+    if(firstMoney < 0){ out.push(text); continue; }
+    const name = t.slice(0, firstMoney).map(w => w.text).join(' ').replace(/[|]/g,' ').trim();
+    const money = [], note = [];
+    for(const w of t.slice(firstMoney)){
+      if(w.money !== null && w.money >= 20 && money.length < 2 && !note.length) money.push(w); else note.push(w.text);
+    }
+    let gen = '', rep = '';
+    if(money.length === 2){ gen = money[0].money; rep = money[1].money; }
+    else if(money.length === 1){
+      const cx = (money[0].x0 + money[0].x1) / 2;
+      if(colA !== null && Math.abs(cx - colB) < Math.abs(cx - colA)) rep = money[0].money; else gen = money[0].money;
+    }
+    out.push([name, gen === '' ? '' : gen.toFixed(2), rep === '' ? '' : rep.toFixed(2), note.join(' ')].join('\t').replace(/\t+$/,''));
+  }
+  return out.join('\n');
+}
+async function ocrImage(file, progress){
+  const img = await fileToImage(file);
+  const w = await ocrWorker(progress);
+  const { data } = await w.recognize(ocrPrepare(img));
+  const lines = (data.lines || []).map(l => (l.words || []).map(wd => ({ text: wd.text, x0: wd.bbox.x0, x1: wd.bbox.x1 })));
+  return ocrRebuild(lines);
+}
+async function ocrPdf(file, progress){
+  await loadScriptOnce(ocrUrl('pdf.min.js'));
+  const lib = window.pdfjsLib;
+  lib.GlobalWorkerOptions.workerSrc = ocrUrl('pdf.worker.min.js');
+  const doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const lines = [];
+  for(let n = 1; n <= Math.min(doc.numPages, 5); n++){
+    progress && progress({ status:'pdf', progress: n / doc.numPages });
+    const tc = await (await doc.getPage(n)).getTextContent();
+    const rows = [];
+    for(const it of tc.items){
+      if(!it.str || !it.str.trim()) continue;
+      const x = it.transform[4], y = it.transform[5], w = it.width || it.str.length * 4;
+      let row = rows.find(r => Math.abs(r.y - y) < 3);
+      if(!row){ row = { y, words: [] }; rows.push(row); }
+      // pdf text runs can hold several words: keep their spacing as separate tokens
+      let cx = x; for(const part of it.str.split(/(\s+)/)){ const pw = w * part.length / Math.max(1, it.str.length); if(part.trim()) row.words.push({ text: part, x0: cx, x1: cx + pw }); cx += pw; }
+    }
+    rows.sort((a,b) => b.y - a.y).forEach(r => lines.push(r.words));
+  }
+  return thaiFix(ocrRebuild(lines));
+}
+async function aiReadFile(input){
+  const file = input.files && input.files[0]; input.value = '';
+  if(!file) return;
+  const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name);
+  const t = document.getElementById('aiToast');
+  const say = msg => { t.innerHTML = `<span>${escapeHtml(msg)}</span>`; t.hidden = false; clearTimeout(aiToast.t); };
+  say(isPdf ? '📄 กำลังอ่าน PDF…' : '📷 กำลังเตรียม AI อ่านรูป (ครั้งแรกโหลดประมาณ 5 MB)…');
+  const progress = m => {
+    if(m.status === 'recognizing text') say(`📷 AI กำลังอ่านรูป… ${Math.round((m.progress || 0) * 100)}%`);
+    else if(/loading/.test(m.status || '')) say(`📷 กำลังโหลดโมเดล AI… ${Math.round((m.progress || 0) * 100)}%`);
+  };
+  try{
+    const text = isPdf ? await ocrPdf(file, progress) : await ocrImage(file, progress);
+    t.hidden = true;
+    if(!text.trim()){ flashCopyNote('อ่านไม่พบตัวอักษร ลองถ่ายรูปให้ตรงและสว่างขึ้น'); return; }
+    const box = document.getElementById('pasteBox');
+    box.value = text;
+    aiOpen(text, { ocr: true });
+    flashCopyNote('อ่านแล้ว ✓ ตรวจรายการในหน้าต่าง (แก้ข้อความในช่องวางได้ ถ้าอ่านผิด)');
+  }catch(e){
+    say('อ่านไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง หรือคัดลอกข้อความมาวางแทน');
+    aiToast.t = setTimeout(() => { t.hidden = true; }, 6000);
+  }
+}
+
 function mountAi(){
   // the dialog and the toast live on <body>: inside .wrap they would sit under the phone tab bar
   ['aiDialog','aiToast'].forEach(id => { const el = document.getElementById(id); if(el) document.body.appendChild(el); });
