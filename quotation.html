@@ -2793,11 +2793,16 @@ html.intro body{overflow:hidden}
   table.ps-items .c{text-align:center}
   table.ps-items .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   table.ps-items .ps-code{font-size:10px;white-space:nowrap;color:#222;font-variant-numeric:tabular-nums}
-  table.ps-totals tr.ps-secsum th,table.ps-totals tr.ps-secsum td{font-weight:500;color:#333;font-size:11px}
+
   table.ps-items tr.ps-sec td{font-weight:700;background:#f6f6f6;border-top:1px solid #333;border-bottom:1px solid #999;font-size:11px}
   table.ps-items tr.ps-subt td{font-weight:700;border-top:1px solid #999;border-bottom:1px solid #333}
   table.ps-items tr.ps-sec{break-after:avoid;page-break-after:avoid}
   html[data-numlong] table.ps-items .n{font-size:10.5px}
+  /* a long job list (sets add a total row each): tighter rows so totals and signatures stay on page 1 */
+  .ps-dense table.ps-items{font-size:10.5px}
+  .ps-dense table.ps-items td{padding:1.6px 5px;line-height:1.3}
+  .ps-dense .ps-parties{margin-bottom:6px}
+  .ps-dense .ps-sign{padding-top:18px}
   .ps-end{break-inside:avoid;page-break-inside:avoid;padding-top:8px}
   .ps-sumrow{display:grid;grid-template-columns:1fr 78mm;gap:10px;align-items:start}
   .ps-terms{border:1px solid #444;border-radius:4px;padding:6px 10px;font-size:10.8px;min-width:0}
@@ -4751,7 +4756,7 @@ function aiBuildRows(read, opts = {}){
       else if(r && r.pair) qty = 2;
       else qty = 1;
     }
-    const g = r ? AI_GROUPS[r.g] : 'อื่นๆ';
+    const g = aiSetOf(r);
     if(r && r.isAlign){ hasAlign = true; }
     // the part (rules without a part SKU are labour-only jobs)
     if(!r || r.sku || cost !== ''){
@@ -4777,17 +4782,45 @@ function aiBuildRows(read, opts = {}){
       const q = lb.per === 'side' ? jobQty[r.id] : (r.laborQty || 1);
       if(laborSeen[k]){ if(lb.per === 'side') laborSeen[k].qty += q; continue; }
       const row = { type:'labor', typeAuto:false, sku: lb.sku, name: lb.name, qty: q, unit:'งาน', cost:'', price: String(lb.price), direct:true, cat:'std',
-        disc: lb.disc || '', discType:'pct', discAuto: !!lb.disc, skuAuto:false, grp: AI_GROUPS[r.g], aiLabor: true };
+        disc: lb.disc || '', discType:'pct', discAuto: !!lb.disc, skuAuto:false, grp: aiSetOf(r), aiLabor: true };
       laborSeen[k] = row; rows.push(row);
     }
   }
   if(needAlign && !hasAlign && opts.align !== false){
     rows.push({ type:'labor', typeAuto:false, sku: ALIGN_LABOR.sku, name: ALIGN_LABOR.name, qty:1, unit:'งาน', cost:'', price:String(ALIGN_LABOR.price), direct:true,
-      cat:'std', disc:'', skuAuto:false, grp: AI_GROUPS[AIG.SUS], aiLabor: true, aiAlign: true });
+      cat:'std', disc:'', skuAuto:false, grp: 'ตั้งศูนย์ล้อ', aiLabor: true, aiAlign: true });
   }
-  // category order, parts before labour inside each category
-  const order = g => { const i = AI_GROUPS.indexOf(g); return i < 0 ? 99 : i; };
+  // set order, parts first and the service fee under them inside each set
+  const order = aiSetOrder;
   return rows.map((r,i) => ({ r, i })).sort((a,b) => order(a.r.grp) - order(b.r.grp) || (a.r.aiLabor?1:0) - (b.r.aiLabor?1:0) || a.i - b.i).map(x => x.r);
+}
+
+/* ── job sets: how the shop's own quotation is laid out. Each job is a set — its parts, then its service
+   fee hanging under them, then "= set total" (front shocks with their mounts/bearings/boots, rear shocks,
+   lower arms with ball joints/links/wheel bearings, brakes…). Fluids are a set each; alignment comes last. ── */
+const AI_SETS = [
+  ['ชุดโช้คอัพหน้า', ['shockF','mountF','mountBrg','mountRub','shockBoot','bumpF','springSeat']],
+  ['ชุดโช้คอัพหลัง', ['shockR','mountR','bumpR']],
+  ['ชุดปีกนก / ลูกหมากช่วงล่าง', ['armL','armU','bjL','bjU','stabF','stabR','stabBush','stabScrew','armBush','leafBush','tieOut','rackEnd','rackBoot','whlF','whlR','hubR']],
+  ['ชุดแร็คพวงมาลัย', ['rack','psPump']],
+];
+function aiSetOf(r){
+  if(!r) return 'อื่นๆ';
+  if(r.isAlign || r.id === 'align') return 'ตั้งศูนย์ล้อ';
+  const hit = AI_SETS.find(x => x[1].includes(r.id));
+  if(hit) return hit[0];
+  if(r.g === AIG.BRK) return 'ชุดระบบเบรค';
+  if(r.g === AIG.FLU) return 'ชุด' + r.keys[0];
+  return 'ชุด' + AI_GROUPS[r.g];
+}
+function aiSetOrder(name){
+  const i = AI_SETS.findIndex(x => x[0] === name);
+  if(i >= 0) return i;
+  if(name === 'ชุดระบบเบรค') return 10;
+  if(name === 'ตั้งศูนย์ล้อ') return 90;
+  if(name === 'อื่นๆ') return 80;
+  const g = AI_GROUPS.findIndex(x => 'ชุด' + x === name);
+  return g >= 0 ? 20 + g : 60;
 }
 
 /* ── AI quotation: the pick-list dialog, the job menu, two price sheets, undo ── */
@@ -5206,16 +5239,6 @@ function syncQuoteExtras(){
   if(tp && typeof items !== 'undefined') tp.textContent = 'บนใบพิมพ์: ' + termsLines(computeTotals().grand).map(([k,v]) => k + ' ' + v).join(' · ');
 }
 
-// Printed sections, in the order a dealer service centre uses. Fluids and consumables are parts
-// whose name (or AI system) says oil, coolant, grease…; the item types themselves stay part/labor/other.
-const PS_SECTIONS = [['labor','ค่าแรง / LABOUR','รวมค่าแรง'], ['part','ค่าอะไหล่ / PARTS','รวมค่าอะไหล่'],
-  ['fluid','วัสดุสิ้นเปลือง / น้ำมันและของเหลว','รวมวัสดุสิ้นเปลือง'], ['other','อื่นๆ / OTHERS','รวมอื่นๆ']];
-const PS_FLUID = /(น้ำมัน|น้ํามัน|น้ำยา|น้ํายา|จาระบี|จารบี|น้ำกลั่น|สารหล่อเย็น|coolant|\boil\b|atf|cvtf|dot\s?[345]|สเปรย์|น้ำมันเบรค)/i;
-function psSectionOf(it){
-  const t = itemTypeOf(it);
-  if(t === 'labor' || t === 'other') return t;
-  return (it.grp === 'ระบบของเหลว' || PS_FLUID.test(it.name || '')) && !/กรอง|ไส้กรอง|ฟิลเตอร์|filter/i.test(it.name || '') ? 'fluid' : 'part';
-}
 function buildPrintSheet(){
   const host = document.getElementById('printSheet');
   if(!host || typeof items === 'undefined') return;
@@ -5274,15 +5297,16 @@ function buildPrintSheet(){
     ['เลขตัวถัง / VIN', fval('carVin').toUpperCase()],
   ]);
 
-  // item rows in dealer order (ค่าแรง · ค่าอะไหล่ · วัสดุสิ้นเปลือง/ของเหลว · อื่นๆ), numbered straight through
+  // like the shop's own form: an AI quotation prints job sets (parts, the service fee under them, "= set total");
+  // anything else prints as one list in the order it was entered, numbered straight through
   const used = items.filter(it => (it.name || '').trim() || hasPrice(it));
   let no = 0, body = '';
-  const secSums = [];
-  PS_SECTIONS.forEach(([key, label, subLabel]) => {
-    const rows = used.filter(it => psSectionOf(it) === key);
+  const sets = used.some(it => it.grp) ? [...new Set(used.map(it => it.grp || 'อื่นๆ'))] : [null];
+  sets.forEach(setName => {
+    const rows = setName === null ? used : used.filter(it => (it.grp || 'อื่นๆ') === setName);
     if(!rows.length) return;
     let sub = 0;
-    body += `<tbody><tr class="ps-sec"><td colspan="8">${E(label)}</td></tr>`;
+    body += '<tbody>';
     rows.forEach(it => {
       no++;
       const net = lineNet(it); sub = roundMoney(sub + net);
@@ -5296,14 +5320,13 @@ function buildPrintSheet(){
         <td class="n">${E(discLabel(it)) || '-'}</td>
         <td class="n">${hasPrice(it) ? fmt(net) : ''}</td></tr>`;
     });
-    body += `<tr class="ps-subt"><td colspan="7" class="n">${E(subLabel)}</td><td class="n">${fmt(sub)}</td></tr></tbody>`;
-    secSums.push([subLabel, sub]);
+    body += (setName ? `<tr class="ps-subt"><td></td><td colspan="6">รวม${E(setName)} =</td><td class="n">${fmt(sub)}</td></tr>` : '') + '</tbody>';
   });
   if(!no) body = '<tbody><tr><td class="c">-</td><td colspan="7">&nbsp;</td></tr></tbody>';
   const table = `
     <table class="ps-items">
       <colgroup><col style="width:5%"><col style="width:12%"><col><col style="width:6%"><col style="width:6%"><col style="width:12%"><col style="width:8%"><col style="width:13%"></colgroup>
-      <thead><tr><th>ลำดับ</th><th>รหัส / เลขอะไหล่</th><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>ส่วนลด</th><th>จำนวนเงิน</th></tr></thead>
+      <thead><tr><th>ลำดับ</th><th>รหัสสินค้า (SKU)</th><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>ส่วนลด</th><th>จำนวนเงิน</th></tr></thead>
       ${body}
     </table>`;
 
@@ -5311,8 +5334,7 @@ function buildPrintSheet(){
   const tr = (k, v, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th>${k}</th><td>${v}</td></tr>`;
   let totals = '';
   if(showTotal){
-    // dealer style: each section's total first, then the money rows
-    totals = '<table class="ps-totals">' + (secSums.length > 1 ? secSums.map(([k, v]) => tr(k, fmt(v), 'ps-secsum')).join('') : '') + tr('รวมเป็นเงิน', fmt(T.subtotal));
+    totals = '<table class="ps-totals">' + tr('รวมเป็นเงิน', fmt(T.subtotal));
     if(T.totalDisc > 0){
       totals += tr('ส่วนลด' + (T.discountOn && T.discountType === 'pct' && T.extraDisc > 0 && T.lineDisc <= 0 ? ` ${T.discountRaw}%` : ''), '-' + fmt(T.totalDisc));
     }
@@ -5322,7 +5344,7 @@ function buildPrintSheet(){
     else if(T.vatOn) totals += tr('ราคายังไม่รวมภาษีมูลค่าเพิ่ม', fmt(T.afterDiscount));
     if(T.vatOn) totals += tr('ภาษีมูลค่าเพิ่ม 7%', fmt(T.vat));
     totals += tr('จำนวนเงินรวมทั้งสิ้น', fmt(T.grand), 'ps-grand') + '</table>';
-    if(!T.vatOn) totals += '<div class="ps-novat">ราคานี้ยังไม่รวมภาษีมูลค่าเพิ่ม</div>';
+    if(!T.vatOn) totals += '<div class="ps-novat">ราคารวมภาษีมูลค่าเพิ่ม 7% แล้ว</div>';
   }
   const terms = `
     <div class="ps-terms">
@@ -5347,7 +5369,7 @@ function buildPrintSheet(){
   const foot = `<div class="ps-foot"><span>${E(fval('docNo'))} · ราคาอาจเปลี่ยนแปลงหลังพ้นกำหนดยืนราคา</span><span>${E(legal)}${phone ? ' · โทร ' + E(phone) : ''}</span></div>`;
 
   host.innerHTML = `
-    <div class="ps-page${used.length <= 14 ? ' ps-fill' : ''}">
+    <div class="ps-page${used.length <= 14 ? ' ps-fill' : ''}${used.length + (sets[0] ? sets.length : 0) > 18 ? ' ps-dense' : ''}">
       <header class="ps-head">${seller}${meta}</header>
       <section class="ps-parties">
         <div class="ps-box"><div class="ps-box-h">ลูกค้า / CUSTOMER</div>${cust}</div>
@@ -5506,7 +5528,7 @@ function genDocNo(){ return nextDocNo(new Date()); }
 const TERMS_DEFAULTS = { payMethod: 'เงินสด / โอนเงิน', depositPct: '0', warranty: '3 เดือน หรือ 5,000 กม. แล้วแต่ระยะใดถึงก่อน' };
 const TERMS_KEYS = Object.keys(TERMS_DEFAULTS);
 // VAT: on for a new quotation unless the user's last choice was off
-let vatPref = true;
+let vatPref = false;   // the shop's prices already include VAT (its paper form says so); tick VAT to add 7% on top
 function rememberVat(on){ vatPref = !!on; }
 const CUST_FIELDS = ['custName','custPhone','custAddress','custTaxId','custBranchType','custBranchNo','custCar','carPlate','carProvince','carMileage','carVin'];
 // "Toyota Vios กข 1234 ปทุมธานี": one line for history, customers and the copy-text
@@ -5558,7 +5580,7 @@ function collectState(){
     payMethod: document.getElementById('payMethod').value,
     depositPct: document.getElementById('depositPct').value,
     warranty: document.getElementById('warranty').value,
-    vatPref,
+    vatPref, vatInc: 1,
     appraiserName: document.getElementById('appraiserName').value,
     approverName: document.getElementById('approverName').value,
     photoDataUrl,
@@ -5640,7 +5662,8 @@ function load(){
   document.getElementById('docValid').value = (s && s.docValid) || '7';
   TERMS_KEYS.forEach(k => { document.getElementById(k).value = (s && typeof s[k] === 'string') ? s[k] : TERMS_DEFAULTS[k]; });
   // only the newer vatPref counts: older drafts saved vat:false simply because that used to be the default
-  vatPref = (s && typeof s.vatPref === 'boolean') ? s.vatPref : true;
+  // vatInc marks a choice made after prices became VAT-inclusive; anything older starts with VAT off
+  vatPref = (s && s.vatInc === 1 && typeof s.vatPref === 'boolean') ? s.vatPref : false;
   document.getElementById('showTotalToggle').checked = !(s && s.showTotal === false);
   setFont((s && s.font) || 'IBM Plex Sans Thai');
   if(s && s.logoDataUrl){

@@ -302,7 +302,7 @@ var FIELDS = ['sBrand','sTag','sLegal','sAddr','sTax','sBranch','sPhone','cName'
 // customer / vehicle fields cleared for a new quotation; payment terms and warranty are kept (shop-wide defaults)
 var CUST_IDS = ['cName','cPhone','cCar','cAddr','cTax','cBrType','cBrNo','cPlate','cProv','cMile','cVin','discVal','apr','apv','notes'];
 var TERMS_DEFAULTS = { payMethod:'เงินสด / โอนเงิน', depPct:'0', warranty:'3 เดือน หรือ 5,000 กม. แล้วแต่ระยะใดถึงก่อน' };
-var vatPref = true;   // VAT is on for a new quotation unless the last choice was off
+var vatPref = false;  // prices already include VAT (the shop's form says so); VAT on only if chosen
 
 /* SHARED-HELPERS:START — this block is identical in quotation.html and lite.html (plain ES5 so old
    phones run it). tests/bahttext.test.js extracts it from both files and checks they match. */
@@ -752,7 +752,7 @@ function buildSheet(){
     if(hasD || hasV) tw += '<tr><td>' + (hasD ? 'ราคาหลังหักส่วนลด' + (hasV ? '<br><small>(ราคายังไม่รวมภาษีมูลค่าเพิ่ม)</small>' : '') : 'ราคายังไม่รวมภาษีมูลค่าเพิ่ม') + '</td><td class="n">' + fmt(T.after) + '</td></tr>';
     if(hasV) tw += '<tr><td>ภาษีมูลค่าเพิ่ม 7%</td><td class="n">' + fmt(T.vat) + '</td></tr>';
     tw += '<tr class="g"><td>จำนวนเงินรวมทั้งสิ้น</td><td class="n">' + fmt(T.grand) + '</td></tr></table>';
-    if(!$('vatOn').checked) tw += '<div class="nv">ราคานี้ยังไม่รวมภาษีมูลค่าเพิ่ม</div>';
+    if(!$('vatOn').checked) tw += '<div class="nv">ราคารวมภาษีมูลค่าเพิ่ม 7% แล้ว</div>';
   }
   var dep = num($('depPct').value);
   var terms = '<b>เงื่อนไขการชำระเงินและการรับประกัน</b>' + kvRows([
@@ -787,7 +787,7 @@ if(window.addEventListener) window.addEventListener('beforeprint', buildSheet);
 
 /* ---- saving (localStorage may be missing or blocked on old phones; everything still works without it) ---- */
 function collect(){
-  var s = { items: items, discOn: $('discOn').checked, discType: $('discType').value, vatOn: $('vatOn').checked, vatPref: vatPref, showTot: $('showTot').checked };
+  var s = { items: items, discOn: $('discOn').checked, discType: $('discType').value, vatOn: $('vatOn').checked, vatPref: vatPref, vatInc: 1, showTot: $('showTot').checked };
   for(var i = 0; i < FIELDS.length; i++) s[FIELDS[i]] = $(FIELDS[i]).value;
   return s;
 }
@@ -834,13 +834,13 @@ function load(){
   var s = null;
   try{ s = JSON.parse(localStorage.getItem(DRAFT_KEY)); }catch(e){}
   // VAT: only the newer vatPref counts; older drafts saved vatOn:false because off used to be the default
-  if(s && typeof s === 'object' && typeof s.vatPref === 'boolean') vatPref = s.vatPref;
+  if(s && typeof s === 'object' && s.vatInc === 1 && typeof s.vatPref === 'boolean') vatPref = s.vatPref;
   fresh(false);
   if(s && typeof s === 'object'){
     // older drafts: "รุ่นรถ / ทะเบียน" was one field (cCar); it loads into ยี่ห้อ / รุ่น unchanged, nothing is lost.
     // Missing newer fields (address, tax ID, vehicle, terms) simply keep their blank / default value.
     for(var i = 0; i < FIELDS.length; i++) if(s[FIELDS[i]] !== undefined && s[FIELDS[i]] !== null) $(FIELDS[i]).value = s[FIELDS[i]];
-    $('discOn').checked = !!s.discOn; $('vatOn').checked = typeof s.vatPref === 'boolean' ? !!s.vatOn : true; $('showTot').checked = s.showTot !== false;
+    $('discOn').checked = !!s.discOn; $('vatOn').checked = s.vatInc === 1 ? !!s.vatOn : false; $('showTot').checked = s.showTot !== false;
     if(s.discType) $('discType').value = s.discType;
     if(s.items && s.items.length !== undefined){
       for(var j = 0; j < s.items.length; j++){
