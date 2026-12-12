@@ -2338,6 +2338,70 @@ body[data-view="quote"] .lb-cine{opacity:.45}
     #view-quote table.items td.price-cell .price-hint{flex:1 1 100%;padding-left:92px;text-align:left;margin-top:0}
     #view-quote table.items td.sell-price{display:none!important}   /* the hint under the price box says it */
   }
+  /* ── AI quotation ── */
+  .ai-actions{display:flex;flex-direction:column;gap:8px}
+  .ai-go{white-space:nowrap}
+  .ai-menu-wrap{margin-top:10px}
+  .ai-menu-wrap>summary{cursor:pointer;font-size:13.5px;color:var(--sub);padding:4px 0}
+  .ai-menu{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+  .ai-mgrp b{display:block;font-size:12.5px;color:var(--sub);margin-bottom:5px;font-weight:600}
+  .ai-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .ai-chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .ai-chip:hover{border-color:var(--blue2)}
+  .ai-sheetbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px}
+  .ai-sheetbar[hidden]{display:none}
+  .ai-sheetbar button[data-sheet]{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .ai-sheetbar button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .ai-sheetbar small{color:var(--sub)}
+  .ai-sheet-off{margin-left:auto;border:0;background:transparent;color:var(--sub);cursor:pointer;font-size:15px}
+  .sheet-label{display:block;font-size:12px;letter-spacing:.5px;color:var(--sub)}
+  .sheet-label:empty{display:none}
+  table.items tr.grp-row td{padding:9px 10px!important;font-weight:600;font-size:13.5px;background:rgba(127,127,127,.08)!important;border-top:1px solid var(--line)}
+  table.items tr.grp-row .grp-sum{float:right;font-variant-numeric:tabular-nums}
+  @media (max-width:760px){
+    #view-quote table.items tr.grp-row{display:block;margin:14px 0 6px;padding:0;background:transparent!important;border:0!important}
+    #view-quote table.items tr.grp-row td{display:flex!important;justify-content:space-between;padding:6px 4px!important;background:transparent!important}
+    #view-quote table.items tr.grp-row td::before{content:none!important}
+  }
+  .ai-dialog{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,10,20,.55)}
+  .ai-dialog[hidden]{display:none}
+  .ai-panel{width:min(860px,100%);max-height:92vh;display:flex;flex-direction:column;background:var(--card-solid,#0f1d38);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.4);overflow:hidden}
+  html[data-theme="light"] .ai-panel{background:#fffdf9}
+  .ai-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 4px;font-size:17px}
+  .ai-x{border:0;background:transparent;color:var(--sub);font-size:20px;cursor:pointer;min-width:40px;min-height:40px}
+  .ai-sub{margin:0 18px 8px;font-size:13px;color:var(--sub)}
+  .ai-opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:0 18px 10px;font-size:13.5px}
+  .ai-opts input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+  .ai-car input{width:130px;margin-left:6px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+  .ai-two{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .ai-two[hidden]{display:none}
+  .ai-two .btn{padding:6px 10px;font-size:12.5px}
+  .ai-list{overflow:auto;padding:4px 12px;flex:1;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .ai-item{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line2,rgba(127,127,127,.15))}
+  .ai-item.skip{opacity:.45}
+  .ai-chk input{width:22px;height:22px}
+  .ai-name{font-size:14.5px}
+  .ai-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+  .ai-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(46,107,255,.12);color:var(--blue2)}
+  html[data-theme="light"] .ai-tag{background:#f3e9d2;color:#7a5410}
+  .ai-tag.ai-unknown{background:rgba(224,51,79,.12);color:#e0334f}
+  .ai-prices{display:flex;flex-direction:column;gap:4px;align-items:flex-end;font-size:13px;font-variant-numeric:tabular-nums}
+  .ai-pr{display:flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--line);border-radius:9px;cursor:pointer;white-space:nowrap}
+  .ai-pr.on{border-color:var(--blue2);background:rgba(46,107,255,.10)}
+  .ai-pr.off{opacity:.4;cursor:default}
+  .ai-pr.one{border:0;color:var(--sub)}
+  .ai-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;padding:12px 18px}
+  .ai-foot span{margin-right:auto;font-size:13px;color:var(--sub)}
+  .ai-toast{position:fixed;left:50%;bottom:88px;translate:-50% 0;z-index:190;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:#0f1e33;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px;max-width:calc(100vw - 32px)}
+  .ai-toast[hidden]{display:none}
+  .ai-toast button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer;white-space:nowrap}
+  body.ai-open{overflow:hidden}
+  @media (max-width:640px){
+    .ai-dialog{padding:0;align-items:stretch}
+    .ai-panel{max-height:none;height:100%;border-radius:0}
+    .ai-item{grid-template-columns:30px 1fr}
+    .ai-prices{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  }
   /* backup panel + home nudge */
   .backup-card{margin-top:22px}
   .backup-what{margin:10px 0 14px;font-size:14px;line-height:1.75;color:var(--sub)}
@@ -2509,6 +2573,14 @@ html.intro #cineIntro{display:flex}
   table.items td.num,table.items td.row-total{padding-left:4px!important;padding-right:4px!important}
   html[data-numlong] table.items td.num,html[data-numlong] table.items td.row-total{font-size:12px!important;letter-spacing:-.15px}
   #doc{min-height:236mm!important}
+}
+
+/* AI quotation on paper: category headings with their subtotal, the sheet name under the title */
+@media print{
+  table.items tr.grp-row td{padding:4px 6px!important;font-weight:700;font-size:11px;border-top:1.5px solid #0f2a4a!important;border-bottom:1px solid #c9d3e0!important;background:#fff!important;color:#0f2a4a!important}
+  table.items tr.grp-row .grp-sum{float:right;font-variant-numeric:tabular-nums}
+  .sheet-label{display:block;font-size:11px;color:#0f2a4a;letter-spacing:.5px;margin-top:2px}
+  .sheet-label:empty{display:none}
 }
 </style>
 </head>
@@ -2926,7 +2998,7 @@ html.intro #cineIntro{display:flex}
           <span id="shopBranch" contenteditable="true" data-ph="ชื่อสาขา"></span> ·
           โทร <span id="shopBranchPhone" contenteditable="true" data-ph="เบอร์โทรสาขา"></span>
         </div>
-        <div class="doc-title">ใบเสนอราคา<small>QUOTATION</small></div>
+        <div class="doc-title">ใบเสนอราคา<small>QUOTATION</small><span class="sheet-label" id="sheetLabel"></span></div>
         <div class="doc-fields">
           <div class="dfrow">เลขที่ <input id="docNo" placeholder="QT-00000000-001"></div>
           <div class="dfrow">วันที่ <input id="docDate" type="date"></div>
@@ -2974,9 +3046,20 @@ html.intro #cineIntro{display:flex}
       <div class="paste-bar no-print">
         <label class="paste-label">📥 วางข้อความราคาที่ได้มา (เช่น "โช๊คอัพหน้า อันละ 1480 TOKICO") แล้วกดปุ่มเพื่อแปลงเป็นรายการอัตโนมัติ</label>
         <div class="paste-row">
-          <textarea id="pasteBox" rows="3" placeholder="วางข้อความที่นี่ บรรทัดละ 1 รายการ"></textarea>
-          <button class="btn btn-ghost btn-parse" onclick="parsePasteText()">➕ แปลงเป็นรายการ</button>
+          <textarea id="pasteBox" rows="3" placeholder="วางข้อความที่นี่ บรรทัดละ 1 รายการ (ข้อความจาก LINE หรือคัดลอกตารางราคาจาก Excel ได้เลย)"></textarea>
+          <div class="ai-actions">
+            <button class="btn btn-print ai-go" type="button" onclick="aiOpen()">🤖 จัดใบอัตโนมัติ</button>
+            <button class="btn btn-ghost btn-parse" onclick="parsePasteText()">➕ แปลงเป็นรายการ</button>
+          </div>
         </div>
+        <details class="ai-menu-wrap"><summary>🧰 เลือกงานจากเมนู (แตะเพื่อเพิ่ม แล้วกด 🤖 จัดใบอัตโนมัติ)</summary><div id="aiMenu" class="ai-menu"></div></details>
+      </div>
+      <div class="ai-sheetbar no-print" id="aiSheetBar" hidden>
+        <span>ใบเสนอราคา 2 ใบ:</span>
+        <button type="button" data-sheet="0" onclick="aiShowSheet(0)">ใบที่ 1 · ราคาแท้</button>
+        <button type="button" data-sheet="1" onclick="aiShowSheet(1)">ใบที่ 2 · ราคาทดแทน</button>
+        <small>สลับใบแล้วกดพิมพ์ทีละใบ</small>
+        <button type="button" class="ai-sheet-off" onclick="aiSheetsOff()" title="เลิกทำ 2 ใบ ใช้ใบที่เปิดอยู่">✕</button>
       </div>
 
       <details class="sku-bar no-print">
@@ -3092,6 +3175,24 @@ html.intro #cineIntro{display:flex}
   </div>
 
   </section>
+  <div class="ai-dialog no-print" id="aiDialog" hidden role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+    <div class="ai-panel">
+      <div class="ai-head"><b id="aiTitle">🤖 AI จัดใบเสนอราคา</b><button type="button" class="ai-x" onclick="aiClose()" aria-label="ปิด">✕</button></div>
+      <p class="ai-sub">ติ๊กรายการที่ลูกค้าเอา เลือกราคาแท้หรือทดแทน ระบบใส่ SKU จำนวน ค่าแรง และจัดหมวดให้ ราคาอะไหล่ = ทุน × 1.5</p>
+      <div class="ai-opts">
+        <label class="ai-car">รุ่นรถ <input id="aiCar" placeholder="เช่น T32 / BR-V"></label>
+        <label><input type="checkbox" id="aiAlign" checked onchange="aiPreview()"> ใส่ค่าตั้งศูนย์ 450 เมื่อมีงานช่วงล่าง</label>
+        <span id="aiTwoWrap" class="ai-two" hidden>
+          <button type="button" class="btn btn-ghost" onclick="aiPickAll(0)">ใช้ราคาแท้ทั้งหมด</button>
+          <button type="button" class="btn btn-ghost" onclick="aiPickAll(1)">ใช้ราคาทดแทนทั้งหมด</button>
+          <label><input type="checkbox" id="aiTwo" checked> ทำ 2 ใบ (ราคาแท้ + ราคาทดแทน)</label>
+        </span>
+      </div>
+      <div class="ai-list" id="aiList"></div>
+      <div class="ai-foot"><span id="aiSummary"></span><button type="button" class="btn btn-ghost" onclick="aiClose()">ยกเลิก</button><button type="button" class="btn btn-print" onclick="aiApply()">✅ ใส่ใบเสนอราคา</button></div>
+    </div>
+  </div>
+  <div class="ai-toast no-print" id="aiToast" hidden role="status"></div>
   <!-- ═══════════ /QUOTATION TOOL ═══════════ -->
 
   <section id="view-services" class="view" hidden>
@@ -3536,8 +3637,15 @@ function resetSkuCatalog(){
 const SKU_MAX_LEN = 20;
 function digitsOnly(s){ return (s||'').replace(/\D/g,'').slice(0,SKU_MAX_LEN); }
 
+// Item rows carry data-i; category header rows (AI quotes) sit between them, so never index tbody children.
+function rowEl(i){ return document.querySelector(`#itemsBody tr[data-i="${i}"]`); }
+function groupTotal(g){ return items.filter(x => (x.grp || '') === (g || '')).reduce((s,x)=>s+lineNet(x),0); }
+function refreshGroupSums(){
+  document.querySelectorAll('#itemsBody .grp-sum').forEach(el => { el.textContent = fmt(groupTotal(el.dataset.grp)); });
+}
 function renderItems(){
   const body = document.getElementById('itemsBody');
+  const useGroups = items.some(x => x.grp);
   body.innerHTML = items.map((it,i)=>{
     // A row with no price yet is left visually blank instead of showing 0.00,
     // so untouched rows read as empty lines ready to be written on by hand.
@@ -3551,8 +3659,11 @@ function renderItems(){
           </select>
         </div><div class="price-hint"${mode !== 'direct' && priced ? '' : ' hidden'}>ขาย ${priced ? fmt(sellPrice(it)) : ''} / หน่วย</div></td>`;
     const sellLabeled = `<td data-label="ราคาขาย" class="num sell-price"><span class="sell-val">${priced ? fmt(sellPrice(it)) : ''}</span></td>`;
-    return `
-    <tr>
+    const grpHead = useGroups && it.grp !== (items[i-1] || {}).grp
+      ? `<tr class="grp-row"><td colspan="11"><span class="grp-name">▸ ${escapeHtml(it.grp || 'อื่นๆ')}</span><span class="grp-sum" data-grp="${escapeHtml(it.grp || '')}">${fmt(groupTotal(it.grp))}</span></td></tr>`
+      : '';
+    return `${grpHead}
+    <tr data-i="${i}">
       <td class="center" data-label="#">${i+1}</td>
       <td data-label="SKU" class="center${it.skuAuto !== false && it.sku ? ' sku-auto' : ''}"><input class="cell-in" type="text" inputmode="numeric" maxlength="${SKU_MAX_LEN}" placeholder="รหัสสินค้า (ตัวเลข)" value="${escapeHtml(it.sku)}" oninput="updateSku(${i},this)"><span class="cell-print">${escapeHtml(it.sku)}</span></td>
       <td class="is-name" data-label="รายการ"><input class="cell-in" type="text" placeholder="ระบุชื่อสินค้า/อะไหล่" value="${escapeHtml(it.name)}" oninput="updateItem(${i},'name',this.value)"><span class="cell-print">${escapeHtml(it.name)}</span></td>
@@ -3579,10 +3690,11 @@ function updateItem(i,field,val){
     const raw = String(val).trim();
     if(/(บาท|บ\.?|฿)$/.test(raw)) items[i].discType = 'baht';
     else if(/%$/.test(raw)) items[i].discType = 'pct';
-    const sel = document.getElementById('itemsBody').children[i]?.querySelector('.disc-type');
+    const sel = rowEl(i)?.querySelector('.disc-type');
     if(sel) sel.value = items[i].discType === 'baht' ? 'baht' : 'pct';
   }
   if(field === 'name') autoFillSku(i);
+  if(field === 'qty' && items[i].aiKey) aiLearnFrom(items[i]);   // the AI remembers the shop's quantity for this wording
   renderRowValuesOnly(i);
   recalc();                                          // recalc() saves
 }
@@ -3594,7 +3706,7 @@ function setDiscType(i,type){
   it.discType = type === 'baht' ? 'baht' : 'pct';
   it.discAuto = false;
   it.disc = String(it.disc ?? '').replace(/\s*(บาท|บ\.?|฿|%)\s*$/,'');
-  const row = document.getElementById('itemsBody').children[i];
+  const row = rowEl(i);
   const inp = row && row.querySelector('.cell-in.num[placeholder="0"]');
   if(inp) inp.value = it.disc;
   renderRowValuesOnly(i);
@@ -3626,7 +3738,7 @@ function autoFillSku(i){
   if(found === it.sku) return;
   it.sku = found;
   it.skuAuto = true;
-  const row = document.getElementById('itemsBody').children[i];
+  const row = rowEl(i);
   if(row){
     const inp = row.children[1].querySelector('input');
     if(inp) inp.value = found;
@@ -3638,6 +3750,7 @@ function updateSku(i,el){
   el.value = clean;
   items[i].sku = clean;
   items[i].skuAuto = false;          // typed by hand from here on
+  if(items[i].aiKey) aiLearnFrom(items[i]);   // and its SKU
   const td = el.closest('td');
   if(td) td.classList.remove('sku-auto');
   const txt = td && td.querySelector('.cell-print');
@@ -3649,7 +3762,7 @@ function updateSku(i,el){
 // table is drawn, so they must be refreshed on every keystroke too - otherwise
 // a row typed after it was drawn prints the values it had when it was drawn.
 function renderRowValuesOnly(i){
-  const row = document.getElementById('itemsBody').children[i];
+  const row = rowEl(i);
   if(!row) return;
   const it = items[i], td = row.children, priced = hasPrice(it);
   const put = (cell, text)=>{
@@ -3702,7 +3815,7 @@ function insertRowAfter(i){
   recalc();
   save();
   document.getElementById('rowCountInput').value = items.length;
-  const row = document.getElementById('itemsBody').children[i+1];
+  const row = rowEl(i+1);
   if(row) row.querySelectorAll('input')[1].focus();
 }
 function removeRow(i){
@@ -3801,7 +3914,462 @@ function parsePasteText(){
   flashCopyNote(added ? `เพิ่ม ${added} รายการจากข้อความแล้ว` : 'ไม่พบรายการที่แยกได้ ลองตรวจข้อความอีกครั้ง');
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   AI QUOTATION — the shop's own knowledge (SKU AUTO1.xlsx) turned into rules.
+   Supplier text (LINE messages, an Excel price list, or the words the photo
+   reader finds) → parts with SKU, the right quantity (pairs), the labour that
+   goes with each job, wheel alignment after suspension work, and a category
+   for every line. Learns from the shop's corrections (auto1AiLearn).
+   ═══════════════════════════════════════════════════════════════ */
+const AI_GROUPS = ['ช่วงล่างและบังคับเลี้ยว','ระบบเบรค','ลูกปืนล้อ','ส่งกำลังและคลัทช์','ระบบเครื่องยนต์','สายพานและไดร์',
+  'ระบบน้ำและพัดลม','ระบบแอร์','ระบบไฟ','ระบบของเหลว','ล้อและยาง / บริการ','อื่นๆ'];
+const AIG = { SUS:0, BRK:1, BRG:2, DRV:3, ENG:4, BLT:5, COOL:6, AIR:7, ELEC:8, FLU:9, WHL:10, OTH:11 };
+const ALIGN_LABOR = { sku:'60301102', name:'ค่าบริการ-ตั้งศูนย์ล้อ', price:450 };
+// per: 'job' = once per job, 'side' = once per part fitted
+const AIL = (sku, name, price, per='job', disc='') => ({ sku, name, price, per, disc });
+const AI_RULES = [
+  // ── suspension & steering ──
+  { id:'shockF', g:AIG.SUS, keys:['โช๊คอัพหน้า','โช้คอัพหน้า','โชคอัพหน้า','โช๊คหน้า','โช้คหน้า','โชคหน้า'], sku:'60317713', pair:1, align:1, labor:[AIL('60301269','ค่าบริการ-เปลี่ยนโช๊คอัพหน้า คู่ละ',600)] },
+  { id:'shockR', g:AIG.SUS, keys:['โช๊คอัพหลัง','โช้คอัพหลัง','โชคอัพหลัง','โช๊คหลัง','โช้คหลัง','โชคหลัง'], sku:'60317714', pair:1, labor:[AIL('60301270','ค่าบริการ-เปลี่ยนโช๊คอัพหลัง ข้างละ',200,'side')] },
+  { id:'mountF', g:AIG.SUS, keys:['เบ้าโช๊คหน้า','เบ้าโช้คหน้า','เบ้าโช๊คอัพหน้า','เบ้าโช้คอัพหน้า','เบ้าหัวโช๊ค'], sku:'60317715', pair:1, labor:[AIL('60301271','ค่าบริการ-เปลี่ยนเป้าหัวโช๊คอัพ',600)], skipLaborIf:['shockF'] },
+  { id:'mountR', g:AIG.SUS, keys:['เบ้าโช๊คหลัง','เบ้าโช้คหลัง','เบ้าโช๊คอัพหลัง','ยางรองเบ้าโช๊คหลัง','ยางรองเบ้าโช้คหลัง'], sku:'60317716', pair:1 },
+  { id:'mountBrg', g:AIG.SUS, keys:['ลูกปืนเบ้าโช๊ค','ลูกปืนเบ้าโช้ค','ลูกปืนเบ้า'], sku:'60317719', pair:1 },
+  { id:'mountRub', g:AIG.SUS, keys:['ยางรองเบ้าโช๊คหน้า','ยางรองเบ้าโช้คหน้า','ยางยึดเบ้า','ยางรองเบ้า'], sku:'60371369', pair:1 },
+  { id:'shockBoot', g:AIG.SUS, keys:['ยางกันฝุ่นโช๊ค','ยางกันฝุ่นโช้ค','กันฝุ่นโช๊ค','กันฝุ่นโช้ค'], sku:'60317720', pair:1 },
+  { id:'bumpF', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหน้า','ยางกันกระแทกโช้คหน้า','กันกระแทกโช๊คหน้า','กันกระแทกโช้คหน้า','ยางกันกระแทกโช๊ค','กันกระแทกโช้ค'], sku:'60317717', pair:1 },
+  { id:'bumpR', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหลัง','ยางกันกระแทกโช้คหลัง','กันกระแทกโช๊คหลัง','กันกระแทกโช้คหลัง'], sku:'60317718', pair:1 },
+  { id:'springSeat', g:AIG.SUS, keys:['ยางรองสปริง'], sku:'60317721', pair:1 },
+  { id:'armL', g:AIG.SUS, keys:['ปีกนกล่าง'], sku:'60301064', pair:1, align:1, labor:[AIL('','ค่าบริการ-เปลี่ยนปีกนกล่าง ข้างละ',800,'side','50')] },
+  { id:'armU', g:AIG.SUS, keys:['ปีกนกบน'], sku:'60301062', pair:1, align:1, labor:[AIL('60301245','ค่าบริการเปลี่ยนปีกนกคู่บน',400)] },
+  { id:'bjL', g:AIG.SUS, keys:['ลูกหมากปีกนกล่าง','ลูกหมากล่าง'], sku:'60301067', pair:1, align:1, labor:[AIL('60301249','ค่าบริการเปลี่ยนลูกหมากปีกนกล่าง (คู่)',400)] },
+  { id:'bjU', g:AIG.SUS, keys:['ลูกหมากปีกนกบน','ลูกหมากบน'], sku:'60301066', pair:1, align:1, labor:[AIL('60301247','ค่าบริการเปลี่ยนลูกหมากปีกนกบน (คู่)',400)] },
+  { id:'stabF', g:AIG.SUS, keys:['ลูกหมากกันโคลงหน้า','ลูกหมากกันโครงหน้า','ลูกหมากกันโคงหน้า','กันโคลงหน้า','ลูกหมากกันโคลง'], sku:'60301072', pair:1, align:1, labor:[AIL('60301255','ค่าบริการเปลี่ยนลูกหมากกันโคลงคู่หน้า',200)] },
+  { id:'stabR', g:AIG.SUS, keys:['ลูกหมากกันโคลงหลัง','ลูกหมากกันโครงหลัง','กันโคลงหลัง'], sku:'60346645', pair:1, align:1 },
+  { id:'stabBush', g:AIG.SUS, keys:['ยางประกับกันโคลงหน้า','ยางประกับกันโคลงหลัง','ยางประกับกันโคลง','ยางกันโคลงหน้า','ยางกันโคลงหลัง','ยางกันโคลง','ยางประกับ','บูชกันโคลง'], sku:'60301069', pair:1 },
+  { id:'stabScrew', g:AIG.SUS, keys:['สกรูกันโคลง'], sku:'60371362', pair:1 },
+  { id:'tieOut', g:AIG.SUS, keys:['ลูกหมากคันชักนอก','คันชักนอก','คันชักสั้น','ลูกหมากคันชัก'], sku:'60301077', pair:1, align:1, labor:[AIL('60301258','ค่าบริการเปลี่ยนลูกหมากคันชักนอก',200)] },
+  { id:'rackEnd', g:AIG.SUS, keys:['ลูกหมากแร็ค','คันชักยาว','ลูกหมากแร๊ค'], sku:'60301086', pair:1, align:1, labor:[AIL('60301264','ค่าบริการเปลี่ยนลูกหมากแร็ค',400)] },
+  { id:'rackBoot', g:AIG.SUS, keys:['ยางกันฝุ่นแร็ค','กันฝุ่นแร็ค','ยางหุ้มแร็ค','กันฝุ่นแร๊ค'], sku:'60301042', pair:1 },
+  { id:'rack', g:AIG.SUS, keys:['แร็คพวงมาลัย','แร็คเพาเวอร์','แร็ค'], sku:'60301083', align:1, labor:[AIL('60301263','ค่าบริการเปลี่ยนแร็คทั้งเส้น',2500)] },
+  { id:'psPump', g:AIG.SUS, keys:['ปั้มเพาเวอร์','ปั๊มเพาเวอร์'], sku:'60407288', labor:[AIL('60301226','ค่าบริการ-เปลี่ยนปั้มน้ำมันเพาเวอร์',400)] },
+  { id:'armBush', g:AIG.SUS, keys:['ยางกันกระแทกปีกนก','บูชปีกนก','บู๊ชปีกนก','ยางปีกนก'], sku:'60407297', pair:1 },
+  { id:'leafBush', g:AIG.SUS, keys:['ยางหูแหนบ','บูทหูแหนบ','บู๊ชหูแหนบ'], sku:'60371398', labor:[AIL('60301254','ค่าบริการเปลี่ยนบูทหูแหนบ 4 ตัว',600)] },
+  // ── brakes ──
+  { id:'padF', g:AIG.BRK, keys:['ผ้าเบรคหน้า','ผ้าดิสเบรคหน้า','ผ้าดิสหน้า'], sku:'60317693', unit:'ชุด', labor:[AIL('60301124','ค่าบริการเปลี่ยนชุดซ่อมเบรคหน้า',400)] },
+  { id:'padR', g:AIG.BRK, keys:['ผ้าเบรคหลัง','ผ้าดิสเบรคหลัง','ผ้าดิสหลัง'], sku:'60317698', unit:'ชุด', labor:[AIL('60301125','ค่าบริการเปลี่ยนชุดซ่อมเบรคหลัง',400)] },
+  { id:'shoeR', g:AIG.BRK, keys:['ก้ามเบรคหลัง','ก้ามเบรค','ผ้าดรัมเบรค'], sku:'60317700', unit:'ชุด', labor:[AIL('60301125','ค่าบริการเปลี่ยนชุดซ่อมเบรคหลัง',400)] },
+  { id:'discF', g:AIG.BRK, keys:['จานดิสเบรคหน้า','จานเบรคหน้า','จานดิสหน้า','จานดิสเบรค','จานเบรค'], sku:'60317701', pair:1 },
+  { id:'discR', g:AIG.BRK, keys:['จานดิสเบรคหลัง','จานเบรคหลัง','จานดิสหลัง'], sku:'60317702', pair:1 },
+  { id:'drumR', g:AIG.BRK, keys:['จานดรัมเบรคหลัง','จานดรัมหลัง','จานดั้มหลัง','จานดั้ม','ดรัมเบรค'], sku:'60317704', pair:1 },
+  { id:'wcyl', g:AIG.BRK, keys:['กระบอกเบรคหลัง','กระบอกเบรค'], sku:'60301030', pair:1, labor:[AIL('60301127','ค่าบริการเปลี่ยนกระบอกเบรคหลัง',300)] },
+  { id:'hoseF', g:AIG.BRK, keys:['สายอ่อนเบรคหน้า'], sku:'60301025', pair:1, labor:[AIL('60301122','ค่าบริการเปลี่ยนสายอ่อนเบรคหน้า',200)] },
+  { id:'hoseR', g:AIG.BRK, keys:['สายอ่อนเบรคหลัง','สายอ่อนเบรค'], sku:'60301025', pair:1, labor:[AIL('60301123','ค่าบริการเปลี่ยนสายอ่อนเบรคหลัง',200)] },
+  { id:'master', g:AIG.BRK, keys:['แม่ปั้มเบรค','แม่ปั๊มเบรค'], sku:'60301015' },
+  { id:'booster', g:AIG.BRK, keys:['หม้อลมเบรค'], sku:'60301008' },
+  { id:'caliperKit', g:AIG.BRK, keys:['ชุดซ่อมคาลิปเปอร์','ชุดซ่อมดิสเบรค','ลูกสูบดิสเบรค'], sku:'60301027' },
+  { id:'handCable', g:AIG.BRK, keys:['สายเบรคมือ'], sku:'60301032' },
+  { id:'abs', g:AIG.BRK, keys:['เซ็นเซอร์abs','สายเซ็นเซอร์เบรค','เซนเซอร์abs'], sku:'60407267' },
+  { id:'pcv', g:AIG.BRK, keys:['pcvวาล์ว','วาล์วแรงดันเบรค'], sku:'60301022', labor:[AIL('60301121','ค่าบริการ-เปลี่ยน PCV วาล์วแรงดันเบรค',300)] },
+  { id:'grind', g:AIG.BRK, keys:['เจียร์จาน','เจียรจาน','เจียจาน'], labor:[AIL('60301140','ค่าบริการเจียร์จานเบรกแบบแท่น ต่อข้าง',250)], laborQty:2 },
+  // ── wheel bearings ──
+  { id:'whlF', g:AIG.BRG, keys:['ลูกปืนล้อหน้า','ลูกปืนล้อคู่หน้า'], sku:'60301047', pair:1, labor:[AIL('60301234','ค่าบริการ-เปลี่ยนลูกปืนล้อคู่หน้า (แบบอัด)',600)] },
+  { id:'whlR', g:AIG.BRG, keys:['ลูกปืนล้อหลัง','ลูกปืนล้อคู่หลัง'], sku:'60301054', pair:1, labor:[AIL('60301236','ค่าบริการ-เปลี่ยนลูกปืนล้อคู่หลัง (แบบอัด)',800)] },
+  { id:'hubR', g:AIG.BRG, keys:['ดุมล้อหลัง','ดุมล้อ'], sku:'60301056', pair:1, labor:[AIL('60301236','ค่าบริการ-เปลี่ยนลูกปืนล้อคู่หลัง (แบบอัด)',800)] },
+  // ── driveline & clutch ──
+  { id:'cv', g:AIG.DRV, keys:['เพลาขับ'], sku:'60301043', pair:1, labor:[AIL('60301230','ค่าบริการ-เปลี่ยนเพลาขับ ซ้าย-ขวา',400)] },
+  { id:'cvBoot', g:AIG.DRV, keys:['ยางกันฝุ่นเพลาขับ','กันฝุ่นเพลาขับ','ยางหุ้มเพลา'], sku:'60301044', labor:[AIL('60301231','ค่าบริการ-เปลี่ยนยางกันฝุ่นเพลาขับ 1 ข้าง',400,'side')] },
+  { id:'cvSeal', g:AIG.DRV, keys:['ซีลเพลาขับ'], sku:'60301045' },
+  { id:'clutch', g:AIG.DRV, keys:['ชุดคลัทช์','ผ้าคลัทช์','จานคลัทช์'], sku:'60301033', labor:[AIL('60301212','ค่าบริการเปลี่ยนชุดคลัทช์ (กระบะ)',1200)] },
+  { id:'cmU', g:AIG.DRV, keys:['แม่ปั้มคลัทช์บน','แม่ปั้มคลัทช์ตัวบน'], sku:'60301036', labor:[AIL('60301215','ค่าบริการ-เปลี่ยนแม่ปั้มคลัทช์ ตัวบน',300)] },
+  { id:'cmL', g:AIG.DRV, keys:['แม่ปั้มคลัทช์ล่าง','แม่ปั้มคลัทช์ตัวล่าง'], sku:'60301037', labor:[AIL('60301216','ค่าบริการ-เปลี่ยนแม่ปั้มคลัทช์ ตัวล่าง',200)] },
+  { id:'centerBrg', g:AIG.DRV, keys:['ลูกปืนเพลากลาง','ตุ๊กตาเพลากลาง','ตุ๊กตา'], sku:'60301061', labor:[AIL('60301244','ค่าบริการ-เปลี่ยนลูกปืนเพลากลาง (ตุ๊กตา)',600)] },
+  // ── engine ──
+  { id:'engMountF', g:AIG.ENG, keys:['ยางแท่นเครื่องตัวหน้า','ยางแท่นเครื่องหน้า'], sku:'60301088', labor:[AIL('60301265','ค่าบริการ-เปลี่ยนแท่นเครื่องตัวหน้า',300)] },
+  { id:'engMountS', g:AIG.ENG, keys:['ยางแท่นเครื่องตัวข้าง','ยางแท่นเครื่องขวา','ยางแท่นเครื่องข้าง'], sku:'60301089', labor:[AIL('60301266','ค่าบริการ-เปลี่ยนแท่นเครื่องตัวข้าง',300)] },
+  { id:'engMountR', g:AIG.ENG, keys:['ยางแท่นเครื่องหลัง','ยางแท่นเครื่องตัวหลัง'], sku:'60407304', labor:[AIL('60301265','ค่าบริการ-เปลี่ยนแท่นเครื่องตัวหน้า',300)] },
+  { id:'gearMount', g:AIG.ENG, keys:['ยางแท่นเกียร์','แท่นเกียร์','ยางแท่นเครื่องซ้าย'], sku:'60301092', labor:[AIL('60301267','ค่าบริการ-เปลี่ยนยางแท่นเกียร์',300)] },
+  { id:'engMount', g:AIG.ENG, keys:['ยางแท่นเครื่อง','แท่นเครื่อง'], sku:'60407301', labor:[AIL('60301266','ค่าบริการ-เปลี่ยนแท่นเครื่องตัวข้าง',300)] },
+  { id:'valveGasket', g:AIG.ENG, keys:['ปะเก็นฝาครอบวาล์ว','ประเก็นฝาครอบวาล์ว','ยางฝาวาล์ว','ปะเก็นฝาวาล์ว','ประเก็นฝาวาล์ว'], sku:'60300979', labor:[AIL('60301028','ค่าบริการ-เปลี่ยนปะเก็นฝาครอบวาล์ว',400)] },
+  { id:'panGasket', g:AIG.ENG, keys:['ปะเก็นอ่างน้ำมันเครื่อง','ประเก็นอ่าง'], sku:'60300980', labor:[AIL('60301029','ค่าบริการ-เปลี่ยนปะเก็นอ่างน้ำมันเครื่อง',600)] },
+  { id:'coil', g:AIG.ENG, keys:['คอยล์จุดระเบิด','คอล์ยจุดระเบิด','คอยจุดระเบิด','คอยล์'], sku:'60301005', labor:[AIL('60301082','ค่าบริการ-เปลี่ยนคอล์ยจุดระเบิด',600)] },
+  { id:'plug', g:AIG.ENG, keys:['หัวเทียน'], sku:'60317707', qty:4, labor:[AIL('60301087','ค่าบริการ-เปลี่ยนหัวเทียน แบบ 4 หัว',200)] },
+  { id:'injector', g:AIG.ENG, keys:['หัวฉีด'], sku:'60371350' },
+  { id:'oilFilter', g:AIG.ENG, keys:['ไส้กรองน้ำมันเครื่อง','กรองน้ำมันเครื่อง'], sku:'60317706' },
+  { id:'airFilter', g:AIG.ENG, keys:['ไส้กรองอากาศ','กรองอากาศ'], sku:'60300978' },
+  { id:'fuelFilter', g:AIG.ENG, keys:['กรองน้ำมันเชื้อเพลิง','กรองเชื้อเพลิง','กรองโซล่า','กรองดีเซล'], sku:'60300981', labor:[AIL('60301031','ค่าบริการ-เปลี่ยนกรองน้ำเชื้อเพลิง',400)] },
+  { id:'rearSeal', g:AIG.ENG, keys:['ซีลท้ายเครื่อง'], labor:[AIL('60301053','ค่าบริการ-เปลี่ยนซีลท้ายเครื่อง',1500)] },
+  { id:'frontSeal', g:AIG.ENG, keys:['ซีลหน้าเครื่อง'], labor:[AIL('60301055','ค่าบริการ-เปลี่ยนซีลหน้าเครื่อง',1300)] },
+  // ── belts, starter, alternator ──
+  { id:'timing', g:AIG.BLT, keys:['สายพานไทมิ่ง','สายพานไทม์มิ่ง','สายพานราวลิ้น'], sku:'60301000', labor:[AIL('60301070','ค่าบริการ-เปลี่ยนสายพานไทมิ่ง',1200)] },
+  { id:'beltAir', g:AIG.BLT, keys:['สายพานแอร์'], sku:'60317708', labor:[AIL('60301073','ค่าบริการ-เปลี่ยนสายพานหน้าเครื่อง',300)] },
+  { id:'beltAlt', g:AIG.BLT, keys:['สายพานไดชาร์จ','สายพานไดชาร์ท'], sku:'60317709', labor:[AIL('60301073','ค่าบริการ-เปลี่ยนสายพานหน้าเครื่อง',300)] },
+  { id:'belt', g:AIG.BLT, keys:['สายพานหน้าเครื่อง','สายพานเครื่อง','สายพาน'], sku:'60301001', labor:[AIL('60301073','ค่าบริการ-เปลี่ยนสายพานหน้าเครื่อง',300)] },
+  { id:'idler', g:AIG.BLT, keys:['ลูกรอกสายพาน','ลูกรอกราวลิ้น','ลูกรอก'], sku:'60317711' },
+  { id:'tensioner', g:AIG.BLT, keys:['โช้คตั้งสายพาน','ตัวตั้งสายพาน'], sku:'60317712' },
+  { id:'starter', g:AIG.BLT, keys:['ไดสตาร์ท','ไดร์สตาร์ท','ไดสตาร์ต'], sku:'60300998', labor:[AIL('60301068','ค่าบริการ-เปลี่ยนไดร์สตาร์ท',600)] },
+  { id:'alt', g:AIG.BLT, keys:['ไดชาร์จ','ไดชาร์ท','อัลเทอร์เนเตอร์'], sku:'60317710', labor:[AIL('60301063','ค่าบริการ-เปลี่ยนอัลเทอร์เนเตอร์ (ไดชาร์จ)',600)] },
+  // ── cooling ──
+  { id:'radiator', g:AIG.COOL, keys:['หม้อน้ำ'], sku:'60300984', labor:[AIL('60301051','ค่าบริการเปลี่ยนหม้อน้ำ',600)] },
+  { id:'wpump', g:AIG.COOL, keys:['ปั้มน้ำ','ปั๊มน้ำ'], sku:'60300982', labor:[AIL('60301048','ค่าบริการเปลี่ยนปั้มน้ำ',1200)] },
+  { id:'hoseUp', g:AIG.COOL, keys:['ท่อน้ำบน'], sku:'60300983', labor:[AIL('60301050','ค่าบริการเปลี่ยนท่อน้ำ',200)] },
+  { id:'hoseLo', g:AIG.COOL, keys:['ท่อน้ำล่าง','ท่อน้ำ'], sku:'60346639', labor:[AIL('60301050','ค่าบริการเปลี่ยนท่อน้ำ',200)] },
+  { id:'radCap', g:AIG.COOL, keys:['ฝาหม้อน้ำ'], sku:'60346640' },
+  { id:'thermo', g:AIG.COOL, keys:['วาล์วน้ำ'], sku:'60407319' },
+  { id:'fanMotor', g:AIG.COOL, keys:['มอเตอร์พัดลม','พัดลมหม้อน้ำ','พัดลมไฟฟ้า'], sku:'60300995', labor:[AIL('60301060','ค่าบริการเปลี่ยนพัดลมแอร์/หม้อน้ำ',300)] },
+  { id:'reservoir', g:AIG.COOL, keys:['หม้อพักน้ำ'], sku:'60371399' },
+  // ── air conditioning ──
+  { id:'evap', g:AIG.AIR, keys:['ตู้แอร์'], sku:'60317723', labor:[AIL('60301293','ค่าบริการเปลี่ยนตู้แอร์(ไม่ถอดคอนโซน)',500)] },
+  { id:'cond', g:AIG.AIR, keys:['แผงคอนเดนเซอร์','แผงคอยล์ร้อน','แผงคอล์ยร้อน','แผงคอน','แผงแอร์','คอนเดนเซอร์'], sku:'60317724', labor:[AIL('60301294','ค่าบริการเปลี่ยนแผงคอล์ยร้อน',500)] },
+  { id:'acClutch', g:AIG.AIR, keys:['หน้าคลัทช์คอมแอร์','หน้าครัชคอมแอร์','หน้าคลัทช์แอร์','หน้าครัช'], sku:'60317725', labor:[AIL('60301292','ค่าบริการเปลี่ยนหน้าคลัทช์แอร์',800)] },
+  { id:'comp', g:AIG.AIR, keys:['คอมแอร์/หน้าครัช/คอยล์','คอมแอร์/หน้าครัช','คอมเพรสเซอร์แอร์','คอมเพรสเซอร์','คอมแอร์'], sku:'60301097', labor:[AIL('60301275','ค่าบริการเปลี่ยนคอมแอร์',1500)] },
+  { id:'blower', g:AIG.AIR, keys:['พัดลมโบลเวอร์','โบลเวอร์','โบเวอร์','โบล์เวอร์'], sku:'60301099', labor:[AIL('60301277','ค่าบริการ-เปลี่ยนโบล์เวอร์แอร์',400)] },
+  { id:'acValve', g:AIG.AIR, keys:['วาล์วแอร์','วาล์วบล็อก'], sku:'60301098' },
+  { id:'dryer', g:AIG.AIR, keys:['ไดเออร์แอร์','ไดเออร์','ไดเออ'], sku:'60346646' },
+  { id:'acPipe', g:AIG.AIR, keys:['ท่อแอร์'], sku:'60346647' },
+  { id:'cabin', g:AIG.AIR, keys:['กรองแอร์'], sku:'60301101' },
+  { id:'resistor', g:AIG.AIR, keys:['รีซิสแตนซ์','รีซิสแตน'], sku:'60301103' },
+  { id:'acThermo', g:AIG.AIR, keys:['เทอร์โมแอร์','เทอร์โมสตัดแอร์'], sku:'60301106' },
+  { id:'acClean', g:AIG.AIR, keys:['ล้างตู้แอร์'], labor:[AIL('60383573','ล้างตู้แอร์',1290)] },
+  { id:'acFlush', g:AIG.AIR, keys:['flushing','ฟลัชชิ่ง','ล้างระบบแอร์'], labor:[AIL('60301272','Flushingระบบแอร์',2190)] },
+  { id:'acVac', g:AIG.AIR, keys:['แว็คเติมน้ำยาแอร์','แวคเติมน้ำยาแอร์','แว็คแอร์','แวคแอร์'], labor:[AIL('60301280','แว็คเติมน้ำยาแอร์',950)] },
+  { id:'acGas', g:AIG.AIR, keys:['เติมน้ำยาแอร์'], labor:[AIL('60301282','เติมน้ำยาแอร์',500)] },
+  // ── lights ──
+  { id:'bulb', g:AIG.ELEC, keys:['หลอดไฟ'], sku:'60301003', labor:[AIL('60301078','ค่าบริการ-เปลี่ยนหลอดไฟ',100)] },
+  { id:'headlamp', g:AIG.ELEC, keys:['โคมไฟหน้า','ไฟหน้า'], sku:'60407257' },
+  { id:'taillamp', g:AIG.ELEC, keys:['โคมไฟท้าย','ไฟท้าย'], sku:'60407256' },
+  // ── fluids (labour only; the oil itself is a part line from the supplier) ──
+  { id:'brakeFluid', g:AIG.FLU, keys:['น้ำมันเบรค'], labor:[AIL('60301017','ค่าบริการ-เปลี่ยนน้ำมันเบรค',200)] },
+  { id:'gearOil', g:AIG.FLU, keys:['น้ำมันเกียร์'], labor:[AIL('60301014','ค่าบริการ-เปลี่ยนน้ำมันเกียร์',200)] },
+  { id:'psFluid', g:AIG.FLU, keys:['น้ำมันเพาเวอร์'], labor:[AIL('60301228','ค่าบริการ-เปลี่ยนน้ำมันเพาเวอร์',200)] },
+  { id:'clutchFluid', g:AIG.FLU, keys:['น้ำมันคลัทช์'], labor:[AIL('60301018','ค่าบริการ-เปลี่ยนน้ำมันคลัทช์',200)] },
+  { id:'diffOil', g:AIG.FLU, keys:['น้ำมันเฟืองท้าย'], labor:[AIL('60301016','ค่าบริการ-เปลี่ยนน้ำมันเฟืองท้าย',200)] },
+  { id:'coolant', g:AIG.FLU, keys:['น้ำยาหม้อน้ำ','น้ำยาหล่อเย็น','น้ำยาเติมหม้อน้ำ'], labor:[AIL('60301023','ค่าบริการเปลี่ยนน้ำยาหม้อน้ำ',200)] },
+  // ── wheels & services ──
+  { id:'align', g:AIG.SUS, keys:['ตั้งศูนย์ล้อ','ตั้งศูนย์'], labor:[AIL('60301102','ค่าบริการ-ตั้งศูนย์ล้อ',450)], isAlign:1 },
+  { id:'rotBal', g:AIG.WHL, keys:['สลับยางถ่วงล้อ','สลับยาง-ถ่วงล้อ'], labor:[AIL('60301100','ค่าบริการ-สลับยาง-ถ่วงล้อ 4ล้อ',300)] },
+  { id:'balance', g:AIG.WHL, keys:['ถ่วงล้อ'], labor:[AIL('60301096','ค่าบริการ-ถ่วงล้อ',150)] },
+  { id:'rotate', g:AIG.WHL, keys:['สลับยาง'], labor:[AIL('60301093','ค่าบริการ-สลับยาง',150)] },
+  { id:'nitro', g:AIG.WHL, keys:['ไนโตรเจน','เติมลมไนโตรเจน'], labor:[AIL('60301109','ค่าบริการ-เติมลมยาง Nitrogen 4ล้อ',100)] },
+  { id:'patch', g:AIG.WHL, keys:['ปะยาง'], labor:[AIL('60301105','ค่าบริการ-ปะยางแบบตัวหนอน',100)] },
+  { id:'valveStem', g:AIG.WHL, keys:['จุ๊บยาง','จุ๊บลม'], labor:[AIL('60301104','ค่าบริการ-เปลี่ยนจุ๊บยาง 1ตัว',100,'side')] },
+];
+const AI_RULE_BY_ID = Object.fromEntries(AI_RULES.map(r => [r.id, r]));
+let AI_INDEX = null;   // [{key, rule}] longest key first
+function aiIndex(){
+  if(!AI_INDEX){
+    AI_INDEX = [];
+    for(const r of AI_RULES) for(const k of r.keys) AI_INDEX.push({ key: normThai(k), rule: r });
+    AI_INDEX.sort((a,b) => b.key.length - a.key.length);
+  }
+  return AI_INDEX;
+}
+
+/* ── learning: corrections the shop makes are remembered on this device (and in the backup file) ── */
+const AI_LEARN_KEY = 'auto1AiLearn';
+function aiLearned(){ try{ return JSON.parse(localStorage.getItem(AI_LEARN_KEY)) || {}; }catch(e){ return {}; } }
+function aiLearnSave(L){ try{ localStorage.setItem(AI_LEARN_KEY, JSON.stringify(L)); }catch(e){} }
+// called when the shop edits a row the AI made: remember SKU and quantity for that wording
+function aiLearnFrom(it){
+  if(!it || !it.aiKey) return;
+  const Lr = aiLearned(); Lr.names = Lr.names || {};
+  const e = Lr.names[it.aiKey] || {};
+  if(it.sku && it.sku !== it.aiSku) e.sku = String(it.sku);
+  const q = parseFloat(it.qty);
+  if(it.aiPart && q > 0 && q !== it.aiQty) e.qty = q;
+  Lr.names[it.aiKey] = e; aiLearnSave(Lr);
+}
+
+/* ── reading supplier text ── */
+const AI_NUM = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/g;
+const CAR_HINT = /^(?:รุ่นรถ|รถรุ่น|รุ่น|ทะเบียน|เลขทะเบียน|car)\s*[:：]?\s*/i;
+const CAR_WORDS = /\b(?:vios|yaris|altis|camry|fortuner|hilux|revo|vigo|innova|avanza|sienta|chr|c-hr|cross|city|jazz|civic|accord|hrv|hr-v|brv|br-v|crv|cr-v|brio|mobilio|amaze|freed|almera|march|note|sylphy|teana|navara|xtrail|x-trail|terra|kicks|mazda\s?\d|cx-?\d|bt-?50|dmax|d-max|mu-x|mux|triton|pajero|mirage|attrage|xpander|swift|ciaz|ertiga|ranger|everest|focus|fiesta|captiva|colorado|trailblazer|mg\s?\w+|t32|t31|ct14|ct09|gm\d|ge\d)\b/i;
+function aiCleanName(t){
+  return t.replace(/[()\[\]]/g,' ').replace(/(ค่ะ|คะ|ครับ|นะคะ|นะครับ)\s*$/,'').replace(/\s+/g,' ').trim();
+}
+function aiSide(t){
+  const L = /(ซ้าย|\bLH\b|\bL\b(?=\s|$))/i.test(t), R = /(ขวา|\bRH\b|\bR\b(?=\s|$))/i.test(t);
+  return L && R ? 'both' : L ? 'L' : R ? 'R' : '';
+}
+// One supplier line → { name, brand, prices:[a,b], unitWord, perPair, qty, side } or a car / header
+const AI_MONEY_CELL = /^\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*$/;
+function aiParseLine(raw){
+  raw = String(raw).replace(/ /g,' ').replace(/ค[ุู]่?ละ/g,'คู่ละ');   // "คุ่ละ" typed in a hurry
+  // a row copied from a spreadsheet (or rebuilt from a photo): name ⇥ genuine ⇥ replacement ⇥ note; columns keep their place
+  if(/\t/.test(raw) && raw.trim()){
+    const cells = raw.split('\t').map(c => c.trim());
+    const name0 = cells[0] || '';
+    if(!name0) return null;
+    const moneyAt = cells.slice(1).map(c => AI_MONEY_CELL.test(c) ? parseFloat(c.replace(/,/g,'')) : null);
+    const note = cells.slice(1).filter(c => c && !AI_MONEY_CELL.test(c)).join(' ');
+    if(CAR_HINT.test(name0)){ const car = (name0.replace(CAR_HINT,'') || note).trim(); return car ? { car } : null; }
+    if(/[:：]\s*$/.test(name0) && !moneyAt.some(v => v !== null)) return { header: name0.replace(/[:：]\s*$/,'') };
+    if(!moneyAt.some(v => v !== null)) return aiParseLine(cells.filter(Boolean).join('  '));
+    const gen = moneyAt[0] ?? null, rep = moneyAt[1] ?? null;
+    let prices = rep === null ? [gen] : [gen, rep];
+    if(prices.length === 1 && prices[0] === null) prices = [moneyAt.find(v => v !== null)];
+    const name = aiCleanName(name0 + (note ? ' ' + note : ''));
+    return name ? { name, prices, unitWord:'', perPair:false, qty:0, side: aiSide(name0) } : null;
+  }
+  let line = raw.trim();
+  if(!line) return null;
+  if(CAR_HINT.test(line)){ const car = line.replace(CAR_HINT,'').trim(); return car ? { car } : null; }
+  if(/[:：]\s*$/.test(line)) return { header: line.replace(/[:：]\s*$/,'') };
+  // explicit quantity: "x2", "2 ตัว", "ใช้ 2", "จำนวน 2"
+  let qty = 0;
+  const qm = line.match(/(?:\bx\s*(\d+)\b|(?:ใช้|จำนวน)\s*(\d+)|(\d+)\s*(?:ตัว|ชิ้น|ข้าง|อัน)(?!ละ))/i);
+  // a price keyword decides how the number is read
+  const km = line.match(/(อันละ|ตัวละ|ชิ้นละ|ชุดละ|คู่ละ|ข้างละ|ลิตรละ|ราคา)\s*(\d[\d,]*(?:\.\d+)?)/);
+  let prices = [], unitWord = '', perPair = false, rest = line;
+  if(km){
+    prices = [parseFloat(km[2].replace(/,/g,''))];
+    unitWord = km[1]; perPair = km[1] === 'คู่ละ';
+    rest = line.replace(km[0], ' ');
+  }else{
+    // a price-list line: name, then one or two money columns (genuine / replacement), then a note
+    const nums = [...line.matchAll(AI_NUM)].filter(m => {
+      const v = parseFloat(m[1].replace(/,/g,''));
+      const before = line.slice(Math.max(0, m.index - 1), m.index);
+      // keep money-looking numbers: ≥ 50, or written with decimals; skip part numbers glued to letters
+      return (v >= 50 || /\./.test(m[1])) && !/[A-Za-z\/]/.test(before);
+    });
+    // the first money number marks the end of the name; everything after is prices + note
+    if(nums.length){
+      const first = nums[0];
+      const tail = line.slice(first.index);
+      // written with decimals (500.00) → only decimals are money, so "555 JAPAN" or "CT14" stay in the note
+      const MONEY = /\d\.\d{2}\b/.test(tail) ? /(\d{1,3}(?:,\d{3})+\.\d{2}|\d+\.\d{2})(?![\d\/%])/g : /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{3,6})(?![\d\/%])/g;
+      const money = [...tail.matchAll(MONEY)].slice(0,2);
+      prices = money.map(m => parseFloat(m[1].replace(/,/g,'')));
+      let cut = 0;
+      rest = line.slice(0, first.index) + ' ' + tail.replace(MONEY, m => (cut++ < 2 ? ' ' : m));
+    }
+  }
+  if(qm) { qty = parseInt(qm[1] || qm[2] || qm[3], 10) || 0; rest = rest.replace(qm[0], ' '); }
+  rest = aiCleanName(rest);
+  if(!prices.length){
+    // no price: a car model line, or a job written without a price ("เปลี่ยนโช๊คหน้า")
+    if(!aiMatch(rest) && (CAR_WORDS.test(rest) || /^[A-Za-z]{1,3}\s?-?\d{2,3}[A-Za-z]?$/.test(rest)) && rest.length <= 24) return { car: rest };
+    if(!rest) return null;
+  }
+  // the brand / note: latin words or "ตอง3", "แท้" after the part words
+  const name = rest;
+  return { name, prices, unitWord, perPair, qty, side: aiSide(line) };
+}
+function aiMatch(name){
+  const k = normThai(String(name).replace(/^(เปลี่ยน|ค่าเปลี่ยน|ค่าแรงเปลี่ยน|ค่าบริการเปลี่ยน|ค่าบริการ-?)/,''));
+  if(!k) return null;
+  for(const e of aiIndex()) if(k.includes(e.key)) return e.rule;
+  return null;
+}
+function aiReadText(text){
+  const out = { car:'', lines:[] };
+  for(const raw of String(text || '').split(/\r?\n/)){
+    const p = aiParseLine(raw);
+    if(!p) continue;
+    if(p.car){ if(!out.car) out.car = p.car; continue; }
+    if(p.header) continue;
+    const rule = aiMatch(p.name);
+    out.lines.push(Object.assign(p, { rule, key: normThai(p.name) }));
+  }
+  return out;
+}
+
+/* ── turning read lines into quotation rows ── */
+// choice: 0 = first price column (genuine / only price), 1 = second (replacement)
+function aiBuildRows(read, opts = {}){
+  const learned = (aiLearned().names) || {};
+  const rows = [], laborSeen = {}, jobQty = {};
+  let needAlign = false, hasAlign = false;
+  const picked = read.lines.filter(l => l.pick !== false);
+  const ids = new Set(picked.map(l => l.rule && l.rule.id).filter(Boolean));
+  for(const l of picked){
+    const r = l.rule, lrn = learned[l.key] || {};
+    const col = l.prices.length > 1 ? (l.choice ?? opts.choice ?? 0) : 0;
+    let cost = l.prices.length ? (l.prices[col] ?? l.prices[1 - col] ?? l.prices[0]) : '';
+    if(cost === null || cost === undefined) cost = '';
+    let qty = l.qty || 0;
+    if(l.perPair && cost !== ''){ cost = cost / 2; qty = qty ? qty * 2 : 2; }
+    if(!qty){
+      if(l.side === 'L' || l.side === 'R') qty = 1;
+      else if(lrn.qty) qty = lrn.qty;
+      else if(r && r.qty) qty = r.qty;
+      else if(r && r.pair) qty = 2;
+      else qty = 1;
+    }
+    const g = r ? AI_GROUPS[r.g] : 'อื่นๆ';
+    if(r && r.isAlign){ hasAlign = true; }
+    // the part (rules without a part SKU are labour-only jobs)
+    if(!r || r.sku || cost !== ''){
+      const nm = l.name;
+      const sku = lrn.sku || (r && r.sku) || lookupSku(nm) || '';
+      if(!(r && !r.sku && cost === '')){
+        rows.push({ sku, name: nm, qty, unit: (r && r.unit) || (l.unitWord === 'ชุดละ' ? 'ชุด' : 'ตัว'),
+          cost: cost === '' ? '' : String(Math.round(cost*100)/100), price:'', direct:false, cat:'std', disc:'',
+          skuAuto:false, grp: g, aiKey: l.key, aiSku: sku, aiQty: qty, aiPart: true });
+      }
+    }
+    if(r){
+      jobQty[r.id] = (jobQty[r.id] || 0) + qty;
+      if(r.align) needAlign = true;
+    }
+  }
+  // labour, once per job (or per part fitted for 'side' jobs); skipped when a bigger job already covers it
+  for(const r of AI_RULES){
+    if(!jobQty[r.id] || !r.labor) continue;
+    if(r.skipLaborIf && r.skipLaborIf.some(x => ids.has(x))) continue;
+    for(const lb of r.labor){
+      const k = lb.sku || lb.name;
+      const q = lb.per === 'side' ? jobQty[r.id] : (r.laborQty || 1);
+      if(laborSeen[k]){ if(lb.per === 'side') laborSeen[k].qty += q; continue; }
+      const row = { sku: lb.sku, name: lb.name, qty: q, unit:'งาน', cost:'', price: String(lb.price), direct:true, cat:'std',
+        disc: lb.disc || '', discType:'pct', discAuto: !!lb.disc, skuAuto:false, grp: AI_GROUPS[r.g], aiLabor: true };
+      laborSeen[k] = row; rows.push(row);
+    }
+  }
+  if(needAlign && !hasAlign && opts.align !== false){
+    rows.push({ sku: ALIGN_LABOR.sku, name: ALIGN_LABOR.name, qty:1, unit:'งาน', cost:'', price:String(ALIGN_LABOR.price), direct:true,
+      cat:'std', disc:'', skuAuto:false, grp: AI_GROUPS[AIG.SUS], aiLabor: true, aiAlign: true });
+  }
+  // category order, parts before labour inside each category
+  const order = g => { const i = AI_GROUPS.indexOf(g); return i < 0 ? 99 : i; };
+  return rows.map((r,i) => ({ r, i })).sort((a,b) => order(a.r.grp) - order(b.r.grp) || (a.r.aiLabor?1:0) - (b.r.aiLabor?1:0) || a.i - b.i).map(x => x.r);
+}
+
+/* ── AI quotation: the pick-list dialog, the job menu, two price sheets, undo ── */
+let aiRead = null, aiUndo = null;
+const AI_SHEETS = { on:false, active:0, rows:[[],[]], labels:['ราคาแท้','ราคาทดแทน'] };
+function aiOpen(text){
+  const src = text ?? document.getElementById('pasteBox').value;
+  const read = aiReadText(src);
+  if(!read.lines.length){ flashCopyNote('ยังไม่พบรายการ ลองวางข้อความราคา หรือเลือกงานจากเมนู'); return; }
+  read.lines.forEach(l => { l.pick = true; l.choice = l.prices.length > 1 ? 0 : 0; });
+  aiRead = read;
+  aiRenderPicker();
+  document.getElementById('aiDialog').hidden = false;
+  document.body.classList.add('ai-open');
+}
+function aiClose(){ document.getElementById('aiDialog').hidden = true; document.body.classList.remove('ai-open'); }
+function aiHasTwo(){ return aiRead && aiRead.lines.some(l => l.prices.length > 1); }
+function aiRenderPicker(){
+  const r = aiRead, two = aiHasTwo();
+  document.getElementById('aiCar').value = r.car || document.getElementById('custCar').value || '';
+  document.getElementById('aiTwoWrap').hidden = !two;
+  const box = document.getElementById('aiList');
+  box.innerHTML = r.lines.map((l,i) => {
+    const tag = l.rule ? `<span class="ai-tag">${escapeHtml(AI_GROUPS[l.rule.g])}</span>` : `<span class="ai-tag ai-unknown">ไม่รู้จัก · ใส่เป็นรายการทั่วไป</span>`;
+    const p = l.prices;
+    const priceUi = p.length > 1
+      ? `<label class="ai-pr${l.choice===0?' on':''}${p[0]==null?' off':''}"><input type="radio" name="aip${i}" ${l.choice===0?'checked':''} ${p[0]==null?'disabled':''} onchange="aiSet(${i},'choice',0)">แท้ ${p[0]==null?'—':fmt(p[0])}</label>
+         <label class="ai-pr${l.choice===1?' on':''}${p[1]==null?' off':''}"><input type="radio" name="aip${i}" ${l.choice===1?'checked':''} ${p[1]==null?'disabled':''} onchange="aiSet(${i},'choice',1)">ทดแทน ${p[1]==null?'—':fmt(p[1])}</label>`
+      : `<span class="ai-pr one">${p.length ? 'ทุน ' + fmt(l.perPair ? p[0]/2 : p[0]) + (l.perPair ? ' /ตัว (คู่ละ ' + fmt(p[0]) + ')' : '') : 'ยังไม่มีราคา'}</span>`;
+    return `<div class="ai-item${l.pick?'':' skip'}">
+      <label class="ai-chk"><input type="checkbox" ${l.pick?'checked':''} onchange="aiSet(${i},'pick',this.checked)"></label>
+      <div class="ai-main"><div class="ai-name">${escapeHtml(l.name)}</div><div class="ai-meta">${tag}${l.side ? `<span class="ai-tag">${l.side==='L'?'ซ้าย':l.side==='R'?'ขวา':'ซ้าย+ขวา'}</span>` : ''}</div></div>
+      <div class="ai-prices">${priceUi}</div>
+    </div>`;
+  }).join('');
+  aiPreview();
+}
+function aiSet(i,k,v){
+  aiRead.lines[i][k] = v;
+  if(k === 'choice'){ document.getElementsByName('aip'+i).forEach((el,j)=>el.parentElement.classList.toggle('on', j===v)); }
+  if(k === 'pick'){ document.querySelectorAll('#aiList .ai-item')[i].classList.toggle('skip', !v); }
+  aiPreview();
+}
+function aiPickAll(col){
+  aiRead.lines.forEach(l => { if(l.prices.length > 1 && l.prices[col] != null) l.choice = col; });
+  aiRenderPicker();
+}
+function aiPreview(){
+  const rows = aiBuildRows(aiRead, { align: document.getElementById('aiAlign').checked });
+  const parts = rows.filter(r => !r.aiLabor).length, labor = rows.length - parts;
+  const total = rows.reduce((s,r)=>s+lineNet(r),0);
+  document.getElementById('aiSummary').textContent = `จะใส่ ${parts} อะไหล่ + ${labor} ค่าบริการ · รวมประมาณ ${fmt(total)} บาท (ก่อนส่วนลดท้ายใบ/VAT)`;
+}
+function aiApply(){
+  const align = document.getElementById('aiAlign').checked;
+  const two = aiHasTwo() && document.getElementById('aiTwo').checked;
+  aiUndo = { items: JSON.parse(JSON.stringify(items)), car: document.getElementById('custCar').value, sheets: JSON.parse(JSON.stringify(AI_SHEETS)) };
+  const keep = items.filter(it => (it.name || '').trim() || hasPrice(it));   // drop untouched blank rows
+  if(two){
+    const mk = col => aiBuildRows({ car: aiRead.car, lines: aiRead.lines.map(l => Object.assign({}, l, { choice: l.prices.length > 1 ? col : 0 })) }, { align });
+    AI_SHEETS.on = true; AI_SHEETS.active = 0;
+    AI_SHEETS.rows = [keep.concat(mk(0)), JSON.parse(JSON.stringify(keep)).concat(mk(1))];
+    items = AI_SHEETS.rows[0];
+  }else{
+    AI_SHEETS.on = false;
+    items = keep.concat(aiBuildRows(aiRead, { align }));
+  }
+  const car = document.getElementById('aiCar').value.trim();
+  if(car && !document.getElementById('custCar').value.trim()){ document.getElementById('custCar').value = car; }
+  document.getElementById('pasteBox').value = '';
+  aiClose(); renderItems(); recalc(); save(); aiSheetBar();
+  if(typeof syncPrintMirrors === 'function') syncPrintMirrors();
+  document.getElementById('rowCountInput').value = items.length;
+  const n = items.length - keep.length;
+  aiToast(`🤖 จัดใบแล้ว ${n} รายการ${two ? ' · ทำ 2 ใบ (แท้ / ทดแทน)' : ''}`);
+  document.getElementById('sec-items').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block:'start' });
+}
+function aiToast(msg){
+  const t = document.getElementById('aiToast');
+  t.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" onclick="aiDoUndo()">↩ ย้อนกลับ</button>`;
+  t.hidden = false; clearTimeout(aiToast.t); aiToast.t = setTimeout(()=>{ t.hidden = true; }, 9000);
+}
+function aiDoUndo(){
+  if(!aiUndo) return;
+  items = aiUndo.items; document.getElementById('custCar').value = aiUndo.car;
+  Object.assign(AI_SHEETS, aiUndo.sheets); aiUndo = null;
+  renderItems(); recalc(); save(); aiSheetBar();
+  document.getElementById('aiToast').hidden = true;
+  flashCopyNote('ย้อนกลับแล้ว');
+}
+/* two sheets: the same job priced with genuine parts and with replacement parts */
+function aiSheetBar(){
+  const bar = document.getElementById('aiSheetBar');
+  if(!bar) return;
+  bar.hidden = !AI_SHEETS.on;
+  bar.querySelectorAll('button[data-sheet]').forEach(b => b.classList.toggle('on', +b.dataset.sheet === AI_SHEETS.active));
+  document.documentElement.dataset.sheet = AI_SHEETS.on ? AI_SHEETS.labels[AI_SHEETS.active] : '';
+  const lab = document.getElementById('sheetLabel');
+  if(lab) lab.textContent = AI_SHEETS.on ? '(' + AI_SHEETS.labels[AI_SHEETS.active] + ')' : '';
+}
+function aiShowSheet(k){
+  if(!AI_SHEETS.on || k === AI_SHEETS.active) return;
+  AI_SHEETS.rows[AI_SHEETS.active] = items;
+  AI_SHEETS.active = k; items = AI_SHEETS.rows[k];
+  renderItems(); recalc(); save(); aiSheetBar(); if(typeof syncPrintMirrors === 'function') syncPrintMirrors();
+}
+function aiSheetsOff(){ AI_SHEETS.rows[AI_SHEETS.active] = items; AI_SHEETS.on = false; aiSheetBar(); }
+/* job menu: tap a job to add its line to the box (price can follow, or stay empty) */
+const AI_MENU = [
+  ['ช่วงล่างและบังคับเลี้ยว', ['โช๊คอัพหน้า','โช๊คอัพหลัง','เบ้าโช๊คหน้า','ปีกนกล่าง','ปีกนกบน','ลูกหมากปีกนกล่าง','ลูกหมากกันโคลงหน้า','ลูกหมากคันชักนอก','ลูกหมากแร็ค','ยางกันฝุ่นแร็ค','ยางกันโคลง','ตั้งศูนย์ล้อ']],
+  ['ระบบเบรค', ['ผ้าเบรคหน้า','ผ้าเบรคหลัง','ก้ามเบรคหลัง','จานดิสเบรคหน้า','เจียร์จาน','กระบอกเบรคหลัง','สายอ่อนเบรคหน้า']],
+  ['ระบบของเหลว', ['น้ำมันเบรค','น้ำมันเกียร์','น้ำมันเพาเวอร์','น้ำมันคลัทช์','น้ำมันเฟืองท้าย','น้ำยาหม้อน้ำ']],
+  ['ลูกปืนล้อ / ส่งกำลัง', ['ลูกปืนล้อหน้า','ลูกปืนล้อหลัง','เพลาขับ','ยางกันฝุ่นเพลาขับ','ชุดคลัทช์']],
+  ['เครื่องยนต์ / สายพาน', ['ยางแท่นเครื่อง','ยางแท่นเกียร์','ปะเก็นฝาครอบวาล์ว','หัวเทียน','คอยล์จุดระเบิด','สายพานหน้าเครื่อง','สายพานไทมิ่ง','ไดสตาร์ท','ไดชาร์จ']],
+  ['ระบบน้ำ / แอร์', ['หม้อน้ำ','ปั้มน้ำ','ท่อน้ำบน','พัดลมหม้อน้ำ','คอมแอร์','ตู้แอร์','แผงคอนเดนเซอร์','ล้างตู้แอร์','เติมน้ำยาแอร์']],
+  ['ล้อและยาง', ['ถ่วงล้อ','สลับยาง','สลับยางถ่วงล้อ','ไนโตรเจน']],
+];
+function aiMenuHtml(){
+  return AI_MENU.map(([g, jobs]) => `<div class="ai-mgrp"><b>${escapeHtml(g)}</b><div class="ai-chips">${jobs.map(j => `<button type="button" class="ai-chip" onclick="aiAddJob(this.textContent)">${escapeHtml(j)}</button>`).join('')}</div></div>`).join('');
+}
+function aiAddJob(job){
+  const box = document.getElementById('pasteBox');
+  box.value = (box.value.trim() ? box.value.replace(/\s+$/,'') + '\n' : '') + job + ' ';
+  box.focus(); box.setSelectionRange(box.value.length, box.value.length);
+  flashCopyNote(`เพิ่ม "${job}" แล้ว ใส่ราคาต่อท้ายได้ (เว้นว่างก็ได้) แล้วกด 🤖 จัดใบอัตโนมัติ`);
+}
+function mountAi(){
+  // the dialog and the toast live on <body>: inside .wrap they would sit under the phone tab bar
+  ['aiDialog','aiToast'].forEach(id => { const el = document.getElementById(id); if(el) document.body.appendChild(el); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.getElementById('aiDialog').hidden) aiClose(); });
+  const m = document.getElementById('aiMenu');
+  if(m) m.innerHTML = aiMenuHtml();
+  aiSheetBar();
+}
+
 function recalc(){
+  if(typeof refreshGroupSums === 'function') refreshGroupSums();
   const subtotal = items.reduce((s,it)=>s+lineGross(it),0);
   const lineDisc = items.reduce((s,it)=>s+lineDiscount(it),0);
   const discountOn = document.getElementById('discountToggle').checked;
@@ -4061,7 +4629,7 @@ function syncPrintMirrors(){
     sm.replaceChildren(...lines.map(t => { const d = document.createElement('div'); d.textContent = t; return d; }));
   }
   // letters on paper are sized to the number of rows, so a short quotation fills the sheet
-  const n = typeof items !== 'undefined' ? items.length : 0;
+  const n = typeof items !== 'undefined' ? items.length + Math.ceil(new Set(items.filter(x=>x.grp).map(x=>x.grp)).size * 0.6) : 0;
   document.documentElement.dataset.psize = n <= 5 ? 'xl' : n <= 7 ? 'lg' : n <= 9 ? 'md' : 'sm';
   // six-figure line amounts (100,000.00+) print a size smaller so they never crowd the description
   if(items.some(it => hasPrice(it) && lineGross(it) >= 100000)) document.documentElement.dataset.numlong = '1';
@@ -5185,7 +5753,7 @@ function exportBackup(){
     history: loadHistory(),
     sku: readJSON(SKU_STORE_KEY),
     draft: readJSON(STORAGE_KEY),
-    prefs: { liveBg: readJSON(LB_KEY) }
+    prefs: { liveBg: readJSON(LB_KEY), aiLearn: readJSON(AI_LEARN_KEY) }
   };
   const blob = new Blob([JSON.stringify(data)], { type:'application/json' });
   const name = `AUTO1-backup-${new Date().toISOString().slice(0,10)}.json`;
@@ -5241,6 +5809,12 @@ function mergeBackup(data){
     if(changed){ localStorage.setItem(STORAGE_KEY, JSON.stringify(cur)); out.draft = true; }
   }
   if(data.prefs && data.prefs.liveBg && !readJSON(LB_KEY)){ try{ localStorage.setItem(LB_KEY, JSON.stringify(data.prefs.liveBg)); }catch(e){} }
+  // what the AI learned on the other device: names this device has not learned yet
+  if(data.prefs && data.prefs.aiLearn && data.prefs.aiLearn.names){
+    const mine = aiLearned(); mine.names = mine.names || {};
+    for(const [k,v] of Object.entries(data.prefs.aiLearn.names)) if(!mine.names[k] && v && typeof v === 'object') mine.names[k] = v;
+    aiLearnSave(mine);
+  }
   return out;
 }
 
@@ -5360,6 +5934,7 @@ function mountNav(){
   });
 
   mountBackup();
+  mountAi();
   window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
   showView(location.hash.slice(1) || 'home');
 }
