@@ -2388,6 +2388,7 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   .ai-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
   .ai-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(46,107,255,.12);color:var(--blue2)}
   html[data-theme="light"] .ai-tag{background:#f3e9d2;color:#7a5410}
+  .ai-tag.ai-calc{background:rgba(15,169,104,.12);color:#0b7a4b}
   .ai-tag.ai-unknown{background:rgba(224,51,79,.12);color:#e0334f}
   .ai-prices{display:flex;flex-direction:column;gap:4px;align-items:flex-end;font-size:13px;font-variant-numeric:tabular-nums}
   .ai-pr{display:flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--line);border-radius:9px;cursor:pointer;white-space:nowrap}
@@ -2791,7 +2792,8 @@ html.intro body{overflow:hidden}
   table.ps-items tbody:last-of-type tr:last-child td{border-bottom:1px solid #333}
   table.ps-items .c{text-align:center}
   table.ps-items .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-  table.ps-items .ps-sku{color:#666;font-size:9.5px;margin-left:5px}
+  table.ps-items .ps-code{font-size:10px;white-space:nowrap;color:#222;font-variant-numeric:tabular-nums}
+  table.ps-totals tr.ps-secsum th,table.ps-totals tr.ps-secsum td{font-weight:500;color:#333;font-size:11px}
   table.ps-items tr.ps-sec td{font-weight:700;background:#f6f6f6;border-top:1px solid #333;border-bottom:1px solid #999;font-size:11px}
   table.ps-items tr.ps-subt td{font-weight:700;border-top:1px solid #999;border-bottom:1px solid #333}
   table.ps-items tr.ps-sec{break-after:avoid;page-break-after:avoid}
@@ -4532,6 +4534,39 @@ const CAR_WORDS = /\b(?:vios|yaris|altis|camry|fortuner|hilux|revo|vigo|innova|a
 function aiCleanName(t){
   return t.replace(/[()\[\]]/g,' ').replace(/(ค่ะ|คะ|ครับ|นะคะ|นะครับ)\s*$/,'').replace(/\s+/g,' ').trim();
 }
+// car models written inside a part line ("ผ้าเบรคหน้า VIOS 14-17", "แท่นเครื่อง CT09,brio"): they belong in
+// the vehicle box, not in the printed item name
+const CAR_MODELS_EN = 'vios|vois|vos|yaris|ativ|altis|camry|fortuner|hilux|revo|vigo|innova|avanza|veloz|sienta|c-?hr|corolla|cross|city|jazz|civic|accord|hr-?v|br-?v|cr-?v|brio|mobilio|amaze|freed|almera|march|sylphy|teana|navara|x-?trail|terra|kicks|mazda\\s?\\d|cx-?\\d|bt-?50|d-?max|mu-?x|triton|pajero|mirage|attrage|xpander|swift|ciaz|ertiga|ranger|everest|focus|fiesta|captiva|colorado|trailblazer|t3[12]|ct\\d{2}|gm\\d|ge\\d';
+const CAR_MODEL_RE = new RegExp('(?:^|(?<=[^A-Za-z]))(?:' + CAR_MODELS_EN + ')(?:\\s?(?:ปี\\s?)?\\d{2,4}(?:\\s?-\\s?\\d{2,4})?)?(?![A-Za-z])', 'ig');
+const CAR_MODEL_TH = /(วีออส|ยาริส|เอทีฟ|อัลติส|แคมรี่|ฟอร์จูนเนอร์|ไฮลักซ์|รีโว่|วีโก้|อินโนว่า|อแวนซ่า|เซียนต้า|ซิตี้|แจ๊ส|แจ๊ซ|ซีวิค|แอคคอร์ด|บริโอ้|โมบิลิโอ้|อเมซ|ฟรีด|อัลเมร่า|มาร์ช|ซิลฟี่|เทียน่า|นาวาร่า|เทอร์ร่า|ดีแม็กซ์|ดีแม็ก|ดีแมก|ดีแมค|มิวเอ็กซ์|ไทรทัน|ปาเจโร่|มิราจ|แอททราจ|เอ็กซ์แพนเดอร์|สวิฟ|เซียส|เออร์ติก้า|เรนเจอร์|เอเวอเรสต์|โฟกัส|เฟียสต้า|แคปติว่า|โคโลราโด้|เทรลเบลเซอร์)(?:\s?(?:ปี\s?)?\d{2,4}(?:\s?-\s?\d{2,4})?)?/g;
+function aiStripCar(name){
+  const cars = [];
+  let n = String(name).replace(CAR_MODEL_RE, m => { cars.push(m.trim()); return ' '; }).replace(CAR_MODEL_TH, m => { cars.push(m.trim()); return ' '; });
+  n = n.replace(/\s*[,\/]\s*(?=[,\/]|\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  return n.length >= 2 ? { name: n, car: cars.join(' ') } : { name: String(name), car: '' };
+}
+// arithmetic written in a line: "650x2" / "2x650" (2 pieces at 650), "1,200/2" (650 each), "500+150",
+// and a supplier discount after a price ("3720 tokico-20%", "1620 ลด 43%") → the price after it
+function aiCalc(line){
+  const N = '(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)';
+  const num = t => parseFloat(t.replace(/,/g, ''));
+  const out = { line, qty: 0, notes: [] };
+  out.line = out.line.replace(new RegExp('(?<![\\dA-Za-z×*.,])' + N + '\\s*[x×*]\\s*(\\d{1,2})(?![\\d.,A-Za-z×*])', 'gi'), (m, a, n) => {
+    if(num(a) < 20) return m; out.qty = parseInt(n, 10); out.notes.push(m.trim()); return ' ' + a + ' ';
+  });
+  out.line = out.line.replace(new RegExp('(?<![\\dA-Za-z×*.,])(\\d{1,2})\\s*[x×*]\\s*' + N + '(?![\\d.,A-Za-z×*])', 'gi'), (m, n, a) => {
+    if(num(a) < 20) return m; out.qty = parseInt(n, 10); out.notes.push(m.trim()); return ' ' + a + ' ';
+  });
+  out.line = out.line.replace(new RegExp('(?<![A-Za-z\\d.,\\/])' + N + '\\s*\\/\\s*(\\d{1,2})(?![\\d.,\\/])', 'g'), (m, a, n) => {
+    if(num(a) < 50 || +n < 2) return m; out.notes.push(m.trim()); return ' ' + (Math.round(num(a) / +n * 100) / 100).toFixed(2) + ' ';
+  });
+  out.line = out.line.replace(new RegExp('(?<![\\d.,])' + N + '\\s*\\+\\s*' + N + '(?![\\d.,])', 'g'), (m, a, b) => {
+    if(num(a) < 20 || num(b) < 20) return m; out.notes.push(m.trim()); return ' ' + (num(a) + num(b)).toFixed(2) + ' ';
+  });
+  const d = out.line.match(/(?:-|ลด\s*|ส่วนลด\s*)(\d{1,2}(?:\.\d+)?)\s*%/);
+  if(d){ out.disc = parseFloat(d[1]); out.notes.push('ลด ' + d[1] + '%'); out.line = out.line.replace(d[0], ' '); }
+  return out;
+}
 function aiSide(t){
   const L = /(ซ้าย|\bLH\b|\bL\b(?=\s|$))/i.test(t), R = /(ขวา|\bRH\b|\bR\b(?=\s|$))/i.test(t);
   return L && R ? 'both' : L ? 'L' : R ? 'R' : '';
@@ -4539,6 +4574,19 @@ function aiSide(t){
 // One supplier line → { name, brand, prices:[a,b], unitWord, perPair, qty, side } or a car / header
 const AI_MONEY_CELL = /^\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*$/;
 function aiParseLine(raw){
+  const c = aiCalc(String(raw).replace(/\u00a0/g, ' '));
+  const p = aiParseLine0(c.line);
+  if(!p || p.car || p.header) return p;
+  if(c.qty && !p.qty){ p.qty = c.qty; p.perPair = false; }
+  if(c.disc && p.prices.length){
+    // the discount belongs to the last price on the line (in a genuine | replacement list: the brand's column)
+    const i = p.prices.length - 1 - [...p.prices].reverse().findIndex(v => v !== null && v !== undefined);
+    if(p.prices[i] != null) p.prices[i] = Math.round(p.prices[i] * (100 - c.disc)) / 100;
+  }
+  if(c.notes.length) p.calc = c.notes.join(' · ');
+  return p;
+}
+function aiParseLine0(raw){
   raw = String(raw).replace(/ /g,' ').replace(/ค[ุู]่?ละ/g,'คู่ละ');   // "คุ่ละ" typed in a hurry
   // a row copied from a spreadsheet (or rebuilt from a photo): name ⇥ genuine ⇥ replacement ⇥ note; columns keep their place
   if(/\t/.test(raw) && raw.trim()){
@@ -4562,9 +4610,9 @@ function aiParseLine(raw){
   if(/[:：]\s*$/.test(line)) return { header: line.replace(/[:：]\s*$/,'') };
   // explicit quantity: "x2", "2 ตัว", "ใช้ 2", "จำนวน 2"
   let qty = 0;
-  const qm = line.match(/(?:\bx\s*(\d+)\b|(?:ใช้|จำนวน)\s*(\d+)|(\d+)\s*(?:ตัว|ชิ้น|ข้าง|อัน)(?!ละ))/i);
+  const qm = line.match(/(?:\bx\s*(\d+)\b|(?:ใช้|จำนวน)\s*(\d+)|(\d+)\s*(ตัว|ชิ้น|ข้าง|อัน|ลิตร|เส้น|ใบ|ลูก|ชุด|ขวด|กระป๋อง)(?!ละ))/i);
   // a price keyword decides how the number is read
-  const km = line.match(/(อันละ|ตัวละ|ชิ้นละ|ชุดละ|คู่ละ|ข้างละ|ลิตรละ|ราคา)\s*(\d[\d,]*(?:\.\d+)?)/);
+  const km = line.match(/(อันละ|ตัวละ|ชิ้นละ|ชุดละ|คู่ละ|ข้างละ|ลิตรละ|เส้นละ|ใบละ|ลูกละ|ขวดละ|กระป๋องละ|ราคา)\s*(\d[\d,]*(?:\.\d+)?)/);
   let prices = [], unitWord = '', perPair = false, rest = line;
   if(km){
     prices = [parseFloat(km[2].replace(/,/g,''))];
@@ -4599,7 +4647,9 @@ function aiParseLine(raw){
   }
   // the brand / note: latin words or "ตอง3", "แท้" after the part words
   const name = rest;
-  return { name, prices, unitWord, perPair, qty, side: aiSide(line) };
+  // the unit the shop counts in: "ลิตรละ" / "4 ลิตร" → ลิตร
+  const unit = (/^(ลิตร|เส้น|ใบ|ลูก|ชุด|ขวด|กระป๋อง)/.exec(unitWord) || [])[1] || (qm && /^(ลิตร|เส้น|ใบ|ลูก|ชุด|ขวด|กระป๋อง)$/.test(qm[4] || '') ? qm[4] : '');
+  return { name, prices, unitWord, perPair, qty, unit, side: aiSide(line) };
 }
 function aiMatch(name){
   const k = normThai(String(name).replace(/^(เปลี่ยน|ค่าเปลี่ยน|ค่าแรงเปลี่ยน|ค่าบริการเปลี่ยน|ค่าบริการ-?)/,''));
@@ -4609,6 +4659,40 @@ function aiMatch(name){
   const sk = aiSkel(k);
   for(const e of aiIndex()) if(e.skel.length >= 3 && sk.includes(e.skel)) return e.rule;
   return null;
+}
+// approximate match: smallest edit distance between a job word and any stretch of the line (both without marks)
+function aiNear(pat, txt){
+  let prev = new Array(txt.length + 1).fill(0), best = Infinity, end = 0;
+  for(let i = 1; i <= pat.length; i++){
+    const cur = [i];
+    for(let j = 1; j <= txt.length; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (pat[i-1] === txt[j-1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  for(let j = 0; j <= txt.length; j++) if(prev[j] < best){ best = prev[j]; end = j; }
+  return { d: best, end };
+}
+function aiFuzzy(name){
+  const sk = aiSkel(normThai(name));
+  if(sk.length < 4) return null;
+  let hit = null;
+  for(const e of aiIndex()){
+    if(e.skel.length < 5) continue;
+    const allow = e.skel.length >= 9 ? 2 : 1;
+    const r = aiNear(e.skel, sk);
+    if(r.d <= allow && (!hit || r.d < hit.d || (r.d === hit.d && e.skel.length > hit.e.skel.length))) hit = { d: r.d, e };
+  }
+  return hit && hit.d > 0 ? { rule: hit.e.rule, word: hit.e.key, d: hit.d } : null;
+}
+// print the shop's own spelling: the catalogue name of the job's SKU (else its first key) + the brand/notes kept
+function aiFixName(name, fz){
+  const r = fz.rule;
+  const cat = r.sku && (typeof skuPairs !== 'undefined') ? (skuPairs.find(x => x[0] === r.sku) || [])[1] : '';
+  const base = cat || r.keys[0];
+  const extra = String(name).split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w) && !/[\u0E00-\u0E7F]/.test(w)).join(' ');
+  const side = aiSide(name) === 'L' ? ' ซ้าย' : aiSide(name) === 'R' ? ' ขวา' : '';
+  return (base + side + (extra ? ' ' + extra : '')).trim();
 }
 function aiSkel(k){ return String(k).replace(/\u0E4D\u0E32/g,'ำ').replace(/ำ/g,'า').replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,''); }
 // header, footer and letterhead lines of a supplier document: never items
@@ -4631,7 +4715,14 @@ function aiReadText(text){
       continue;
     }
     if(p.header) continue;
-    const rule = aiMatch(p.name);
+    const sc = aiStripCar(p.name);
+    if(sc.car){ p.name = sc.name; if(!out.car) out.car = sc.car.toUpperCase(); }
+    let rule = aiMatch(p.name);
+    if(!rule){
+      // a misread word (OCR, typo): the closest job by spelling, when it is close enough
+      const fz = aiFuzzy(p.name);
+      if(fz){ rule = fz.rule; p.fixed = fz.word; p.name = aiFixName(p.name, fz); }
+    }
     if(!rule && AI_JUNK.test(p.name)) continue;
     out.lines.push(Object.assign(p, { rule, key: normThai(p.name) }));
   }
@@ -4667,7 +4758,7 @@ function aiBuildRows(read, opts = {}){
       const nm = l.name;
       const sku = lrn.sku || (r && r.sku) || lookupSku(nm) || '';
       if(!(r && !r.sku && cost === '')){
-        rows.push({ type:'part', typeAuto:false, sku, name: nm, qty, unit: (r && r.unit) || (l.unitWord === 'ชุดละ' ? 'ชุด' : 'ตัว'),
+        rows.push({ type:'part', typeAuto:false, sku, name: nm, qty, unit: l.unit || (r && r.unit) || 'ตัว',
           cost: cost === '' ? '' : String(Math.round(cost*100)/100), price:'', direct:false, cat:'std', disc:'',
           skuAuto:false, grp: g, aiKey: l.key, aiSku: sku, aiQty: qty, aiPart: true });
       }
@@ -4728,7 +4819,7 @@ function aiRenderPicker(){
       : `<span class="ai-pr one">${p.length ? 'ทุน ' + fmt(l.perPair ? p[0]/2 : p[0]) + (l.perPair ? ' /ตัว (คู่ละ ' + fmt(p[0]) + ')' : '') : 'ยังไม่มีราคา'}</span>`;
     return `<div class="ai-item${l.pick?'':' skip'}">
       <label class="ai-chk"><input type="checkbox" ${l.pick?'checked':''} onchange="aiSet(${i},'pick',this.checked)"></label>
-      <div class="ai-main"><div class="ai-name">${escapeHtml(l.name)}</div><div class="ai-meta">${tag}${l.side ? `<span class="ai-tag">${l.side==='L'?'ซ้าย':l.side==='R'?'ขวา':'ซ้าย+ขวา'}</span>` : ''}</div></div>
+      <div class="ai-main"><div class="ai-name">${escapeHtml(l.name)}</div><div class="ai-meta">${tag}${l.side ? `<span class="ai-tag">${l.side==='L'?'ซ้าย':l.side==='R'?'ขวา':'ซ้าย+ขวา'}</span>` : ''}${l.calc ? `<span class="ai-tag ai-calc">คำนวณ ${escapeHtml(l.calc)}</span>` : ''}${l.fixed ? `<span class="ai-tag ai-calc">แก้คำที่อ่านผิด</span>` : ''}</div></div>
       <div class="ai-prices">${priceUi}</div>
     </div>`;
   }).join('');
@@ -4936,8 +5027,13 @@ function ocrRebuild(lines){
     if(firstMoney < 0){ out.push(text); continue; }
     const name = t.slice(0, firstMoney).map(w => w.text).join(' ').replace(/[|]/g,' ').trim();
     const money = [], note = [];
+    const dec = t.some(w => w.money !== null && /[.,]\d{2}$/.test(w.text));
+    const tol = colA !== null ? Math.max(40, Math.abs(colB - colA) * 0.6) : Infinity;
+    const inCol = w => { const cx = (w.x0 + w.x1) / 2; return colA === null || Math.min(Math.abs(cx - colA), Math.abs(cx - colB)) < tol; };
     for(const w of t.slice(firstMoney)){
-      if(w.money !== null && w.money >= 20 && money.length < 2 && !note.length) money.push(w); else note.push(w.text);
+      // with decimals on the line only decimals are prices ("555 JAPAN" is a note), and only inside a price column
+      const isMoney = w.money !== null && w.money >= 20 && (!dec || /[.,]\d{2}$/.test(w.text)) && inCol(w);
+      if(isMoney && money.length < 2 && !note.length) money.push(w); else note.push(w.text);
     }
     let gen = '', rep = '';
     if(money.length === 2){ gen = money[0].money; rep = money[1].money; }
@@ -5110,6 +5206,16 @@ function syncQuoteExtras(){
   if(tp && typeof items !== 'undefined') tp.textContent = 'บนใบพิมพ์: ' + termsLines(computeTotals().grand).map(([k,v]) => k + ' ' + v).join(' · ');
 }
 
+// Printed sections, in the order a dealer service centre uses. Fluids and consumables are parts
+// whose name (or AI system) says oil, coolant, grease…; the item types themselves stay part/labor/other.
+const PS_SECTIONS = [['labor','ค่าแรง / LABOUR','รวมค่าแรง'], ['part','ค่าอะไหล่ / PARTS','รวมค่าอะไหล่'],
+  ['fluid','วัสดุสิ้นเปลือง / น้ำมันและของเหลว','รวมวัสดุสิ้นเปลือง'], ['other','อื่นๆ / OTHERS','รวมอื่นๆ']];
+const PS_FLUID = /(น้ำมัน|น้ํามัน|น้ำยา|น้ํายา|จาระบี|จารบี|น้ำกลั่น|สารหล่อเย็น|coolant|\boil\b|atf|cvtf|dot\s?[345]|สเปรย์|น้ำมันเบรค)/i;
+function psSectionOf(it){
+  const t = itemTypeOf(it);
+  if(t === 'labor' || t === 'other') return t;
+  return (it.grp === 'ระบบของเหลว' || PS_FLUID.test(it.name || '')) && !/กรอง|ไส้กรอง|ฟิลเตอร์|filter/i.test(it.name || '') ? 'fluid' : 'part';
+}
 function buildPrintSheet(){
   const host = document.getElementById('printSheet');
   if(!host || typeof items === 'undefined') return;
@@ -5168,36 +5274,36 @@ function buildPrintSheet(){
     ['เลขตัวถัง / VIN', fval('carVin').toUpperCase()],
   ]);
 
-  // item rows grouped by type, numbered straight through; an AI quotation groups by system (ช่วงล่าง, เบรค…) instead
+  // item rows in dealer order (ค่าแรง · ค่าอะไหล่ · วัสดุสิ้นเปลือง/ของเหลว · อื่นๆ), numbered straight through
   const used = items.filter(it => (it.name || '').trim() || hasPrice(it));
   let no = 0, body = '';
-  const groups = used.some(it => it.grp)
-    ? [...new Set(used.map(it => it.grp || 'อื่นๆ'))].map(g => [g, g, 'รวม' + g, it => (it.grp || 'อื่นๆ') === g])
-    : ITEM_TYPES.map(([key, label, subLabel]) => [key, label, subLabel, it => itemTypeOf(it) === key]);
-  groups.forEach(([key, label, subLabel, inGroup]) => {
-    const rows = used.filter(inGroup);
+  const secSums = [];
+  PS_SECTIONS.forEach(([key, label, subLabel]) => {
+    const rows = used.filter(it => psSectionOf(it) === key);
     if(!rows.length) return;
     let sub = 0;
-    body += `<tbody><tr class="ps-sec"><td colspan="7">${E(label)}</td></tr>`;
+    body += `<tbody><tr class="ps-sec"><td colspan="8">${E(label)}</td></tr>`;
     rows.forEach(it => {
       no++;
       const net = lineNet(it); sub = roundMoney(sub + net);
       body += `<tr>
         <td class="c">${no}</td>
-        <td>${E(it.name)}${it.sku ? `<span class="ps-sku">(${E(it.sku)})</span>` : ''}</td>
+        <td class="ps-code">${E(it.sku) || '-'}</td>
+        <td>${E(it.name)}</td>
         <td class="c">${E(it.qty)}</td>
         <td class="c">${E(it.unit)}</td>
         <td class="n">${hasPrice(it) ? fmt(sellPrice(it)) : ''}</td>
         <td class="n">${E(discLabel(it)) || '-'}</td>
         <td class="n">${hasPrice(it) ? fmt(net) : ''}</td></tr>`;
     });
-    body += `<tr class="ps-subt"><td colspan="6" class="n">${E(subLabel)}</td><td class="n">${fmt(sub)}</td></tr></tbody>`;
+    body += `<tr class="ps-subt"><td colspan="7" class="n">${E(subLabel)}</td><td class="n">${fmt(sub)}</td></tr></tbody>`;
+    secSums.push([subLabel, sub]);
   });
-  if(!no) body = '<tbody><tr><td class="c">-</td><td colspan="6">&nbsp;</td></tr></tbody>';
+  if(!no) body = '<tbody><tr><td class="c">-</td><td colspan="7">&nbsp;</td></tr></tbody>';
   const table = `
     <table class="ps-items">
-      <colgroup><col style="width:6%"><col><col style="width:7%"><col style="width:7%"><col style="width:13%"><col style="width:9%"><col style="width:14%"></colgroup>
-      <thead><tr><th>ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>ส่วนลด</th><th>จำนวนเงิน</th></tr></thead>
+      <colgroup><col style="width:5%"><col style="width:12%"><col><col style="width:6%"><col style="width:6%"><col style="width:12%"><col style="width:8%"><col style="width:13%"></colgroup>
+      <thead><tr><th>ลำดับ</th><th>รหัส / เลขอะไหล่</th><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>ส่วนลด</th><th>จำนวนเงิน</th></tr></thead>
       ${body}
     </table>`;
 
@@ -5205,7 +5311,8 @@ function buildPrintSheet(){
   const tr = (k, v, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th>${k}</th><td>${v}</td></tr>`;
   let totals = '';
   if(showTotal){
-    totals = '<table class="ps-totals">' + tr('รวมเป็นเงิน', fmt(T.subtotal));
+    // dealer style: each section's total first, then the money rows
+    totals = '<table class="ps-totals">' + (secSums.length > 1 ? secSums.map(([k, v]) => tr(k, fmt(v), 'ps-secsum')).join('') : '') + tr('รวมเป็นเงิน', fmt(T.subtotal));
     if(T.totalDisc > 0){
       totals += tr('ส่วนลด' + (T.discountOn && T.discountType === 'pct' && T.extraDisc > 0 && T.lineDisc <= 0 ? ` ${T.discountRaw}%` : ''), '-' + fmt(T.totalDisc));
     }
