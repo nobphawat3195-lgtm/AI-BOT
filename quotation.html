@@ -3291,7 +3291,7 @@ html.intro body{overflow:hidden}
       </div>
       <div class="party-card">
         <div class="party-label">เสนอราคาถึง (ลูกค้า)</div>
-        <div class="field"><label>ชื่อลูกค้า</label><input id="custName" class="pmirrored" placeholder="ชื่อ-นามสกุล / ชื่อร้าน" autocomplete="name"><div class="pmirror" data-for="custName"></div><p class="field-hint" id="hintCust" hidden></p></div>
+        <div class="field"><label>ชื่อลูกค้า</label><input id="custName" class="pmirrored" placeholder="ไม่ใส่ก็ได้ · ชื่อ-นามสกุล / ชื่อร้าน" autocomplete="name"><div class="pmirror" data-for="custName"></div><p class="field-hint" id="hintCust" hidden></p></div>
         <div class="field"><label>ที่อยู่ลูกค้า</label><textarea id="custAddress" rows="2" placeholder="เลขที่ / ถนน / ตำบล / อำเภอ / จังหวัด / รหัสไปรษณีย์ (ถ้ามี)"></textarea></div>
         <div class="field-row2">
           <div class="field"><label>เบอร์โทร</label><input id="custPhone" placeholder="08x-xxx-xxxx" inputmode="tel" autocomplete="tel"><p class="field-hint" id="hintPhone" hidden></p></div>
@@ -5410,7 +5410,7 @@ function buildPrintSheet(){
   const kv = rows => `<dl class="ps-kv">${rows.filter(r => r[1]).map(([k,v]) => `<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>`;
   const custBr = fval('custTaxId') || fval('custBranchType') ? branchLabel(fval('custBranchType'), fval('custBranchNo')) : '';
   const cust = kv([
-    ['ชื่อ', fval('custName') || '-'],
+    ['ชื่อ', fval('custName')],
     ['ที่อยู่', fval('custAddress').replace(/\s*\n\s*/g,' ')],
     ['เลขประจำตัวผู้เสียภาษี', [fval('custTaxId') ? fmtTaxId(fval('custTaxId')) : '', custBr].filter(Boolean).join(' · ')],
     ['โทร', fval('custPhone')],
@@ -5498,7 +5498,7 @@ function buildPrintSheet(){
     <div class="ps-page${used.length <= 14 ? ' ps-fill' : ''}${used.length + (sets[0] ? sets.length : 0) > 18 ? ' ps-dense' : ''}">
       <header class="ps-head">${seller}${meta}</header>
       <section class="ps-parties">
-        <div class="ps-box"><div class="ps-box-h">ลูกค้า / CUSTOMER</div>${cust}</div>
+        <div class="ps-box"><div class="ps-box-h">ลูกค้า / CUSTOMER</div>${/<dt>/.test(cust) ? cust : '<dl class="ps-kv"><dt>ชื่อ</dt><dd>&nbsp;</dd></dl>'}</div>
         <div class="ps-box"><div class="ps-box-h">ข้อมูลรถ / VEHICLE</div><div class="ps-veh">${veh}${photoDataUrl ? `<img class="ps-photo" src="${E(photoDataUrl)}" alt="">` : ''}</div></div>
       </section>
       ${table}
@@ -5512,16 +5512,7 @@ function buildPrintSheet(){
 }
 
 function printQuote(){
-  const name = document.getElementById('custName');
-  if(name && !name.value.trim()){
-    name.dataset.touched = '1';
-    validateFields();
-    const alert = document.getElementById('formAlert');
-    if(alert){
-      alert.hidden = false;
-      alert.textContent = 'ยังไม่ได้ใส่ชื่อลูกค้า — พิมพ์ได้ตามปกติ แต่ประวัติจะบันทึกว่าไม่ระบุชื่อ';
-    }
-  }
+  // the customer's name is optional (the shop often quotes walk-ins by car only): no warning for a blank name
   const probs = sellerProblems();
   const custTax = taxIdProblem(document.getElementById('custTaxId').value);
   if(custTax) probs.push('เลขประจำตัวผู้เสียภาษีของลูกค้าไม่ถูกต้อง');
@@ -5555,12 +5546,9 @@ function validateFields(){
   const hint = document.getElementById('hintCust');
   const alert = document.getElementById('formAlert');
   if(name && hint){
-    const empty = !name.value.trim();
-    const show = empty && name.dataset.touched === '1';
-    name.classList.toggle('is-invalid', show);
-    hint.hidden = !show;
-    if(show) hint.textContent = 'ใส่ชื่อลูกค้า เพื่อให้ใบเสนอราคาและประวัติระบุตัวได้';
-    if(alert && !empty) alert.hidden = true;
+    name.classList.remove('is-invalid');
+    hint.hidden = true;
+    if(alert) alert.hidden = true;
   }
   // 13 digits + mod-11 check digit, for the shop and the customer
   [['shopTaxId','hintTax'], ['custTaxId','hintCustTax']].forEach(([id, hid]) => {
