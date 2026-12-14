@@ -4387,6 +4387,9 @@ function parsePasteText(){
 const AI_GROUPS = ['ช่วงล่างและบังคับเลี้ยว','ระบบเบรค','ลูกปืนล้อ','ส่งกำลังและคลัทช์','ระบบเครื่องยนต์','สายพานและไดร์',
   'ระบบน้ำและพัดลม','ระบบแอร์','ระบบไฟ','ระบบของเหลว','ล้อและยาง / บริการ','อื่นๆ'];
 const AIG = { SUS:0, BRK:1, BRG:2, DRV:3, ENG:4, BLT:5, COOL:6, AIR:7, ELEC:8, FLU:9, WHL:10, OTH:11 };
+const GRIND_LABOR = { sku:'60301209', name:'ค่าบริการเจียร์จานเบรก-แบบประชิด ข้างละ', price:400 };
+// pads → grind that axle's discs (2 sides), unless new discs for that axle are on the same quotation
+const GRIND_FOR = [['padF', 'discF'], ['padR', 'discR']];
 const ALIGN_LABOR = { sku:'60301102', name:'ค่าบริการ-ตั้งศูนย์ล้อ', price:450 };
 // per: 'job' = once per job, 'side' = once per part fitted
 const AIL = (sku, name, price, per='job', disc='') => ({ sku, name, price, per, disc });
@@ -4398,7 +4401,9 @@ const AI_RULES = [
   { id:'mountR', g:AIG.SUS, keys:['เบ้าโช๊คหลัง','เบ้าโช้คหลัง','เบ้าโช๊คอัพหลัง','ยางรองเบ้าโช๊คหลัง','ยางรองเบ้าโช้คหลัง'], sku:'60317716', pair:1 },
   { id:'mountBrg', g:AIG.SUS, keys:['ลูกปืนเบ้าโช๊ค','ลูกปืนเบ้าโช้ค','ลูกปืนเบ้า'], sku:'60317719', pair:1 },
   { id:'mountRub', g:AIG.SUS, keys:['ยางรองเบ้าโช๊คหน้า','ยางรองเบ้าโช้คหน้า','ยางยึดเบ้า','ยางรองเบ้า'], sku:'60371369', pair:1 },
-  { id:'shockBoot', g:AIG.SUS, keys:['ยางกันฝุ่นโช๊ค','ยางกันฝุ่นโช้ค','ยางกันฝุ่นติดกันกระแทก','กันฝุ่นติดกันกระแทก','ยางกันฝุ่นหน้า','ยางกันฝุ่นหลัง','กันฝุ่นโช๊ค','กันฝุ่นโช้ค'], sku:'60317720', pair:1 },
+  // dust boots: the shop puts them with the REAR shocks; only a line that says หน้า belongs to the front set
+  { id:'shockBoot', g:AIG.SUS, keys:['ยางกันฝุ่นหน้า','ยางกันฝุ่นโช๊คหน้า','ยางกันฝุ่นโช้คหน้า','กันฝุ่นโช๊คหน้า','กันฝุ่นโช้คหน้า','ปลอกกันฝุ่นหน้า','ปอกกันฝุ่นหน้า','กันฝุ่นหน้า'], sku:'60317720', pair:1 },
+  { id:'shockBootR', g:AIG.SUS, keys:['ปลอกกันฝุ่น','ปอกกันฝุ่น','ยางกันฝุ่นโช๊ค','ยางกันฝุ่นโช้ค','ยางกันฝุ่นติดกันกระแทก','กันฝุ่นติดกันกระแทก','ยางกันฝุ่นหลัง','กันฝุ่นหลัง','กันฝุ่นโช๊ค','กันฝุ่นโช้ค'], sku:'60317720', pair:1 },
   { id:'bumpF', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหน้า','ยางกันกระแทกโช้คหน้า','กันกระแทกโช๊คหน้า','กันกระแทกโช้คหน้า','ยางกันกระแทกโช๊ค','กันกระแทกโช้ค'], sku:'60317717', pair:1 },
   { id:'bumpR', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหลัง','ยางกันกระแทกโช้คหลัง','กันกระแทกโช๊คหลัง','กันกระแทกโช้คหลัง'], sku:'60317718', pair:1 },
   { id:'springSeat', g:AIG.SUS, keys:['ยางรองสปริง'], sku:'60317721', pair:1 },
@@ -4433,7 +4438,8 @@ const AI_RULES = [
   { id:'handCable', g:AIG.BRK, keys:['สายเบรคมือ'], sku:'60301032' },
   { id:'abs', g:AIG.BRK, keys:['เซ็นเซอร์abs','สายเซ็นเซอร์เบรค','เซนเซอร์abs'], sku:'60407267' },
   { id:'pcv', g:AIG.BRK, keys:['pcvวาล์ว','วาล์วแรงดันเบรค'], sku:'60301022', labor:[AIL('60301121','ค่าบริการ-เปลี่ยน PCV วาล์วแรงดันเบรค',300)] },
-  { id:'grind', g:AIG.BRK, keys:['เจียร์จาน','เจียรจาน','เจียจาน'], labor:[AIL('60301140','ค่าบริการเจียร์จานเบรกแบบแท่น ต่อข้าง',250)], laborQty:2 },
+  // the shop grinds the discs on the car (แบบประชิด) whenever pads are changed: 400 per side, 2 sides per axle
+  { id:'grind', g:AIG.BRK, keys:['เจียร์จาน','เจียรจาน','เจียจาน'], labor:[AIL(GRIND_LABOR.sku, GRIND_LABOR.name, GRIND_LABOR.price)], laborQty:2 },
   // ── wheel bearings ──
   { id:'whlF', g:AIG.BRG, keys:['ลูกปืนล้อหน้า','ลูกปืนล้อคู่หน้า'], sku:'60301047', pair:1, labor:[AIL('60301234','ค่าบริการ-เปลี่ยนลูกปืนล้อคู่หน้า (แบบอัด)',600)] },
   { id:'whlR', g:AIG.BRG, keys:['ลูกปืนล้อหลัง','ลูกปืนล้อคู่หลัง'], sku:'60301054', pair:1, labor:[AIL('60301236','ค่าบริการ-เปลี่ยนลูกปืนล้อคู่หลัง (แบบอัด)',800)] },
@@ -4797,6 +4803,11 @@ function aiBuildRows(read, opts = {}){
       laborSeen[k] = row; rows.push(row);
     }
   }
+  // brake pads: grind the discs on the car, in the brake set, unless the shop already wrote it or fits new discs
+  if(!ids.has('grind')){
+    const sides = GRIND_FOR.filter(([pad, disc]) => ids.has(pad) && !ids.has(disc)).length * 2;
+    if(sides) rows.push(aiLaborRow(GRIND_LABOR, sides, 'ชุดระบบเบรค'));
+  }
   if(needAlign && !hasAlign && opts.align !== false){
     rows.push(Object.assign(aiLaborRow(ALIGN_LABOR, 1, 'ตั้งศูนย์ล้อ'), { aiAlign: true }));
   }
@@ -4819,7 +4830,7 @@ function aiLaborRow(lb, qty, grp){
    lower arms with ball joints/links/wheel bearings, brakes…). Fluids are a set each; alignment comes last. ── */
 const AI_SETS = [
   ['ชุดโช้คอัพหน้า', ['shockF','mountF','mountBrg','mountRub','shockBoot','bumpF','springSeat']],
-  ['ชุดโช้คอัพหลัง', ['shockR','mountR','bumpR']],
+  ['ชุดโช้คอัพหลัง', ['shockR','mountR','bumpR','shockBootR']],
   ['ชุดปีกนก / ลูกหมากช่วงล่าง', ['armL','armU','bjL','bjU','stabF','stabR','stabBush','stabScrew','armBush','leafBush','tieOut','rackEnd','rackBoot','whlF','whlR','hubR']],
   ['ชุดแร็คพวงมาลัย', ['rack','psPump']],
 ];
@@ -5228,6 +5239,14 @@ function aiCheck(){
         } });
     }
   }
+  // brake pads without disc grinding (and no new discs for that axle)
+  const grindSides = GRIND_FOR.filter(([pad, disc]) => ruleIds.has(pad) && !ruleIds.has(disc)).length * 2;
+  if(grindSides && !ruleIds.has('grind') && !has(x => x.sku === GRIND_LABOR.sku || /เจีย/.test(x.name || '')))
+    out.push({ lvl:'warn', msg:'เปลี่ยนผ้าเบรคแล้ว ยังไม่มีค่าเจียร์จานเบรก', fix:'เพิ่มเจียร์จานแบบประชิด', fn: () => {
+      const g = items.some(x => x.grp) ? 'ชุดระบบเบรค' : '';
+      let at = items.length - 1; items.forEach((x, j) => { if(g && x.grp === g) at = j; });
+      items.splice(at + 1, 0, aiLaborRow(GRIND_LABOR, grindSides, g));
+    } });
   // alignment after suspension / steering work
   if(alignAt >= 0 && !has(x => x.sku === ALIGN_LABOR.sku || /ตั้งศูนย์/.test(x.name || '')))
     out.push({ lvl:'warn', msg:'มีงานช่วงล่าง/ลูกหมาก แต่ยังไม่มีค่าตั้งศูนย์ล้อ', fix:'เพิ่มตั้งศูนย์ล้อ', fn: () => {
