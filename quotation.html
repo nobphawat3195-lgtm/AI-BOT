@@ -4756,7 +4756,7 @@ function aiReadText(text){
 // choice: 0 = first price column (genuine / only price), 1 = second (replacement)
 function aiBuildRows(read, opts = {}){
   const learned = (aiLearned().names) || {};
-  const rows = [], laborSeen = {}, jobQty = {};
+  const rows = [], laborSeen = {}, jobQty = {}, typedService = new Set();
   let needAlign = false, hasAlign = false;
   const picked = read.lines.filter(l => l.pick !== false);
   const ids = new Set(picked.map(l => l.rule && l.rule.id).filter(Boolean));
@@ -4776,6 +4776,20 @@ function aiBuildRows(read, opts = {}){
     }
     const g = aiSetOf(r);
     if(r && r.isAlign){ hasAlign = true; }
+    // a service written by the shop ("ค่าบริการเปลี่ยนปีกนกล่าง 800", "เจียรจานแบบประชิด 800"): never a part
+    // with ×1.5 on it. With a price, that price is the full fee shown, less 50%, and the job's automatic fee is
+    // not added again; without one, the job's own fee comes in below as usual.
+    if(AI_SERVICE_RE.test(l.name) || (r && AI_SERVICE_JOBS.has(r.id))){
+      if(r){ jobQty[r.id] = (jobQty[r.id] || 0) + qty; if(r.align) needAlign = true; }
+      if(cost !== ''){
+        const lb0 = r && r.labor && r.labor[0];
+        rows.push({ type:'labor', typeAuto:false, sku: (lb0 && lb0.sku) || lookupSku(l.name) || '', name: l.name,
+          qty: l.qty || (l.perPair ? 2 : 1), unit:'งาน', cost:'', price: String(Math.round(cost * 100) / 100), direct:true,
+          cat:'std', disc:'50', discType:'pct', discAuto:true, skuAuto:false, grp: g, aiLabor: true, aiKey: l.key });
+        if(r) typedService.add(r.id);
+      }
+      continue;
+    }
     // the part (rules without a part SKU are labour-only jobs)
     if(!r || r.sku || cost !== ''){
       const nm = l.name;
@@ -4793,7 +4807,7 @@ function aiBuildRows(read, opts = {}){
   }
   // labour, once per job (or per part fitted for 'side' jobs); skipped when a bigger job already covers it
   for(const r of AI_RULES){
-    if(!jobQty[r.id] || !r.labor) continue;
+    if(!jobQty[r.id] || !r.labor || typedService.has(r.id)) continue;
     if(r.skipLaborIf && r.skipLaborIf.some(x => ids.has(x))) continue;
     for(const lb of r.labor){
       const k = lb.sku || lb.name;
@@ -4818,6 +4832,9 @@ function aiBuildRows(read, opts = {}){
 
 // A service-fee row as the shop writes it: the full price (the SKU price × 2) less 50%, so the customer pays the
 // SKU price and sees the discount (ค่าบริการลูกปืนล้อ 1,200 −50% = 600). Lower arms carry their own 800/side −50%.
+const AI_SERVICE_RE = /^\s*(ค่าบริการ|ค่าแรง|ค่าเปลี่ยน|บริการ)/;
+// jobs that are pure work (no part changes hands); fluids and parts without a SKU are still parts
+const AI_SERVICE_JOBS = new Set(['grind','align','rotBal','balance','rotate','nitro','patch','acClean','acFlush','acVac','acGas']);
 function aiLaborRow(lb, qty, grp){
   const own = !!lb.disc;
   // perSide jobs (lower arms, disc grinding): the side price is shown as is and the 50% halves it,
