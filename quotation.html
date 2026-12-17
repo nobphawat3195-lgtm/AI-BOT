@@ -4402,8 +4402,8 @@ const AI_RULES = [
   { id:'mountBrg', g:AIG.SUS, keys:['ลูกปืนเบ้าโช๊ค','ลูกปืนเบ้าโช้ค','ลูกปืนเบ้า'], sku:'60317719', pair:1 },
   { id:'mountRub', g:AIG.SUS, keys:['ยางรองเบ้าโช๊คหน้า','ยางรองเบ้าโช้คหน้า','ยางยึดเบ้า','ยางรองเบ้า'], sku:'60371369', pair:1 },
   // dust boots: the shop puts them with the REAR shocks; only a line that says หน้า belongs to the front set
-  { id:'shockBoot', g:AIG.SUS, keys:['ยางกันฝุ่นหน้า','ยางกันฝุ่นโช๊คหน้า','ยางกันฝุ่นโช้คหน้า','กันฝุ่นโช๊คหน้า','กันฝุ่นโช้คหน้า','ปลอกกันฝุ่นหน้า','ปอกกันฝุ่นหน้า','กันฝุ่นหน้า'], sku:'60317720', pair:1 },
-  { id:'shockBootR', g:AIG.SUS, keys:['ปลอกกันฝุ่น','ปอกกันฝุ่น','ยางกันฝุ่นโช๊ค','ยางกันฝุ่นโช้ค','ยางกันฝุ่นติดกันกระแทก','กันฝุ่นติดกันกระแทก','ยางกันฝุ่นหลัง','กันฝุ่นหลัง','กันฝุ่นโช๊ค','กันฝุ่นโช้ค'], sku:'60317720', pair:1 },
+  { id:'shockBoot', g:AIG.SUS, keys:['ยางกันฝุ่นหน้า','ยางกันฝุ่นโช๊คอัพหน้า','ยางกันฝุ่นโช้คอัพหน้า','กันฝุ่นโช๊คอัพหน้า','กันฝุ่นโช้คอัพหน้า','ยางกันฝุ่นโช๊คหน้า','ยางกันฝุ่นโช้คหน้า','กันฝุ่นโช๊คหน้า','กันฝุ่นโช้คหน้า','ปลอกกันฝุ่นหน้า','ปอกกันฝุ่นหน้า','กันฝุ่นหน้า'], sku:'60317720', pair:1 },
+  { id:'shockBootR', g:AIG.SUS, keys:['ปลอกกันฝุ่น','ปอกกันฝุ่น','ยางกันฝุ่นโช๊คอัพ','ยางกันฝุ่นโช้คอัพ','กันฝุ่นโช๊คอัพ','กันฝุ่นโช้คอัพ','ยางกันฝุ่นโช๊ค','ยางกันฝุ่นโช้ค','ยางกันฝุ่นติดกันกระแทก','กันฝุ่นติดกันกระแทก','ยางกันฝุ่นหลัง','กันฝุ่นหลัง','กันฝุ่นโช๊ค','กันฝุ่นโช้ค'], sku:'60317720', pair:1 },
   { id:'bumpF', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหน้า','ยางกันกระแทกโช้คหน้า','กันกระแทกโช๊คหน้า','กันกระแทกโช้คหน้า','ยางกันกระแทกโช๊ค','กันกระแทกโช้ค'], sku:'60317717', pair:1 },
   { id:'bumpR', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหลัง','ยางกันกระแทกโช้คหลัง','กันกระแทกโช๊คหลัง','กันกระแทกโช้คหลัง'], sku:'60317718', pair:1 },
   { id:'springSeat', g:AIG.SUS, keys:['ยางรองสปริง'], sku:'60317721', pair:1 },
@@ -4673,9 +4673,25 @@ function aiParseLine0(raw){
   const unit = (/^(ลิตร|เส้น|ใบ|ลูก|ชุด|ขวด|กระป๋อง)/.exec(unitWord) || [])[1] || (qm && /^(ลิตร|เส้น|ใบ|ลูก|ชุด|ขวด|กระป๋อง)$/.test(qm[4] || '') ? qm[4] : '');
   return { name, prices, unitWord, perPair, qty, unit, side: aiSide(line) };
 }
+// front / rear twins: a key like "ยางกันฝุ่นโช้ค" also sits inside "ยางกันฝุ่นโช้คอัพหน้า", so the word หน้า / หลัง
+// anywhere in the line decides which of the pair it is
+const AI_FRONT_REAR = { shockBoot:'shockBootR', bumpF:'bumpR', mountF:'mountR', shockF:'shockR' };
+function aiFrontRear(rule, k){
+  if(!rule) return rule;
+  const front = /หน้?า/.test(k), rear = /หลัง/.test(k);   // k is normThai'd: หน้า arrives as หนา
+  if(front === rear) return rule;
+  for(const [f, r] of Object.entries(AI_FRONT_REAR)){
+    const want = front ? f : r, other = front ? r : f;
+    if(rule.id === other) return AI_RULES.find(x => x.id === want) || rule;
+  }
+  return rule;
+}
 function aiMatch(name){
   const k = normThai(String(name).replace(/^(เปลี่ยน|ค่าเปลี่ยน|ค่าแรงเปลี่ยน|ค่าบริการเปลี่ยน|ค่าบริการ-?)/,''));
   if(!k) return null;
+  return aiFrontRear(aiMatch0(k), k);
+}
+function aiMatch0(k){
   for(const e of aiIndex()) if(k.includes(e.key)) return e.rule;
   // PDFs and photos often lose Thai vowel/tone marks (โชคอัพหนา): match again on the bare consonants
   const sk = aiSkel(k);
