@@ -4388,6 +4388,14 @@ const AI_GROUPS = ['ช่วงล่างและบังคับเลี
   'ระบบน้ำและพัดลม','ระบบแอร์','ระบบไฟ','ระบบของเหลว','ล้อและยาง / บริการ','อื่นๆ'];
 const AIG = { SUS:0, BRK:1, BRG:2, DRV:3, ENG:4, BLT:5, COOL:6, AIR:7, ELEC:8, FLU:9, WHL:10, OTH:11 };
 const GRIND_LABOR = { sku:'60301209', name:'ค่าบริการเจียร์จานเบรก-แบบประชิด ข้างละ', price:400, perSide:true };
+// brake cleaner used on every pad / shoe change: 2 cans per axle, sold at 390 a can (the price is the selling price,
+// no ×1.5). SKU: the shop will send it; put it in BRAKE_SPRAY.sku.
+const BRAKE_SPRAY = { sku:'', name:'สเปรย์ทำความสะอาดเบรค Liquid Moly', price:390, unit:'กระป๋อง', perAxle:2 };
+function brakeSprayRow(qty, grp){
+  return { type:'part', typeAuto:false, sku: BRAKE_SPRAY.sku, name: BRAKE_SPRAY.name, qty, unit: BRAKE_SPRAY.unit, cost:'',
+    price: String(BRAKE_SPRAY.price), direct:true, cat:'std', disc:'', skuAuto:false, grp, aiSpray: true };
+}
+function brakeAxles(has){ return (has('padF') ? 1 : 0) + (has('padR') || has('shoeR') ? 1 : 0); }
 // pads → grind that axle's discs (2 sides), unless new discs for that axle are on the same quotation
 const GRIND_FOR = [['padF', 'discF'], ['padR', 'discR']];
 const ALIGN_LABOR = { sku:'60301102', name:'ค่าบริการ-ตั้งศูนย์ล้อ', price:450 };
@@ -4438,6 +4446,7 @@ const AI_RULES = [
   { id:'handCable', g:AIG.BRK, keys:['สายเบรคมือ'], sku:'60301032' },
   { id:'abs', g:AIG.BRK, keys:['เซ็นเซอร์abs','สายเซ็นเซอร์เบรค','เซนเซอร์abs'], sku:'60407267' },
   { id:'pcv', g:AIG.BRK, keys:['pcvวาล์ว','วาล์วแรงดันเบรค'], sku:'60301022', labor:[AIL('60301121','ค่าบริการ-เปลี่ยน PCV วาล์วแรงดันเบรค',300)] },
+  { id:'brakeSpray', g:AIG.BRK, keys:['สเปรย์ทำความสะอาดเบรค','สเปรย์ล้างเบรค','สเปรย์เบรค','สเปรย์เบรก','น้ำยาล้างเบรค','brake cleaner'], unit:'กระป๋อง' },
   // the shop grinds the discs on the car (แบบประชิด) whenever pads are changed: 400 per side, 2 sides per axle
   { id:'grind', g:AIG.BRK, keys:['เจียร์จาน','เจียรจาน','เจียจาน'], labor:[Object.assign(AIL(GRIND_LABOR.sku, GRIND_LABOR.name, GRIND_LABOR.price), { perSide:true })], laborQty:2 },
   // ── wheel bearings ──
@@ -4837,6 +4846,11 @@ function aiBuildRows(read, opts = {}){
   if(!ids.has('grind')){
     const sides = GRIND_FOR.filter(([pad, disc]) => ids.has(pad) && !ids.has(disc)).length * 2;
     if(sides) rows.push(aiLaborRow(GRIND_LABOR, sides, 'ชุดระบบเบรค'));
+  }
+  // brake pads / shoes: brake cleaner, 2 cans per axle, unless the shop already wrote it
+  if(!ids.has('brakeSpray')){
+    const axles = brakeAxles(x => ids.has(x));
+    if(axles) rows.push(brakeSprayRow(axles * BRAKE_SPRAY.perAxle, 'ชุดระบบเบรค'));
   }
   if(needAlign && !hasAlign && opts.align !== false){
     rows.push(Object.assign(aiLaborRow(ALIGN_LABOR, 1, 'ตั้งศูนย์ล้อ'), { aiAlign: true }));
@@ -5281,6 +5295,14 @@ function aiCheck(){
       const g = items.some(x => x.grp) ? 'ชุดระบบเบรค' : '';
       let at = items.length - 1; items.forEach((x, j) => { if(g && x.grp === g) at = j; });
       items.splice(at + 1, 0, aiLaborRow(GRIND_LABOR, grindSides, g));
+    } });
+  // brake pads without brake cleaner
+  const sprayCans = brakeAxles(x => ruleIds.has(x)) * BRAKE_SPRAY.perAxle;
+  if(sprayCans && !ruleIds.has('brakeSpray') && !has(x => x.aiSpray || /สเปรย์|น้ำยาล้างเบรค/.test(x.name || '')))
+    out.push({ lvl:'warn', msg:`เปลี่ยนผ้าเบรคแล้ว ยังไม่มีสเปรย์เบรค (${sprayCans} กระป๋อง)`, fix:'เพิ่มสเปรย์เบรค', fn: () => {
+      const g = items.some(x => x.grp) ? 'ชุดระบบเบรค' : '';
+      let at = items.length - 1; items.forEach((x, j) => { if(g && x.grp === g) at = j; });
+      items.splice(at + 1, 0, brakeSprayRow(sprayCans, g));
     } });
   // alignment after suspension / steering work
   if(alignAt >= 0 && !has(x => x.sku === ALIGN_LABOR.sku || /ตั้งศูนย์/.test(x.name || '')))
