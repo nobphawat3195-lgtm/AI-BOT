@@ -164,6 +164,7 @@ Size comes from the parent (`.btn .ico{width:17px;height:17px}`, `.tn-bell .ico`
 ## 10. Before you ship
 
 - Console clean: no `pageerror`; the only acceptable failed request in a sandbox is Google Fonts.
+- **`node tests/ai-rules.test.js`** (Playwright, opens quotation.html from disk): every AI/pricing rule the shop agreed in chat, as paste-text → expected rows (qty, net, set), plus VAT-off default and optional customer name. Run it before shipping any change to pricing, `AI_RULES`, sets or service fees, and **add a case for every bug the shop reports**, so a fixed bug cannot come back.
 - Quote regression: paste `โช๊คอัพหน้า TOKICO ราคา 1480` + `ผ้าเบรคหน้า ราคา 650`, confirm 2,220.00 / 975.00, discount/VAT totals as in §8.
 - Print to PDF (A4): exactly 1 page, no background, no cost column.
 - Views: home, quote, services, settings render and are readable over the background; nav still switches views.
