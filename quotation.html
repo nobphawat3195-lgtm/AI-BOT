@@ -4387,7 +4387,7 @@ function parsePasteText(){
 const AI_GROUPS = ['ช่วงล่างและบังคับเลี้ยว','ระบบเบรค','ลูกปืนล้อ','ส่งกำลังและคลัทช์','ระบบเครื่องยนต์','สายพานและไดร์',
   'ระบบน้ำและพัดลม','ระบบแอร์','ระบบไฟ','ระบบของเหลว','ล้อและยาง / บริการ','อื่นๆ'];
 const AIG = { SUS:0, BRK:1, BRG:2, DRV:3, ENG:4, BLT:5, COOL:6, AIR:7, ELEC:8, FLU:9, WHL:10, OTH:11 };
-const GRIND_LABOR = { sku:'60301209', name:'ค่าบริการเจียร์จานเบรก-แบบประชิด ข้างละ', price:400 };
+const GRIND_LABOR = { sku:'60301209', name:'ค่าบริการเจียร์จานเบรก-แบบประชิด ข้างละ', price:400, perSide:true };
 // pads → grind that axle's discs (2 sides), unless new discs for that axle are on the same quotation
 const GRIND_FOR = [['padF', 'discF'], ['padR', 'discR']];
 const ALIGN_LABOR = { sku:'60301102', name:'ค่าบริการ-ตั้งศูนย์ล้อ', price:450 };
@@ -4407,7 +4407,7 @@ const AI_RULES = [
   { id:'bumpF', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหน้า','ยางกันกระแทกโช้คหน้า','กันกระแทกโช๊คหน้า','กันกระแทกโช้คหน้า','ยางกันกระแทกโช๊ค','กันกระแทกโช้ค'], sku:'60317717', pair:1 },
   { id:'bumpR', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหลัง','ยางกันกระแทกโช้คหลัง','กันกระแทกโช๊คหลัง','กันกระแทกโช้คหลัง'], sku:'60317718', pair:1 },
   { id:'springSeat', g:AIG.SUS, keys:['ยางรองสปริง'], sku:'60317721', pair:1 },
-  { id:'armL', g:AIG.SUS, keys:['ปีกนกล่าง'], sku:'60301064', pair:1, align:1, labor:[AIL('','ค่าบริการ-เปลี่ยนปีกนกล่าง ข้างละ',800,'side','50')] },
+  { id:'armL', g:AIG.SUS, keys:['ปีกนกล่าง'], sku:'60301064', pair:1, align:1, labor:[Object.assign(AIL('','ค่าบริการ-เปลี่ยนปีกนกล่าง ข้างละ',400,'side'), { perSide:true })] },
   { id:'armU', g:AIG.SUS, keys:['ปีกนกบน'], sku:'60301062', pair:1, align:1, labor:[AIL('60301245','ค่าบริการเปลี่ยนปีกนกคู่บน',400)] },
   { id:'bjL', g:AIG.SUS, keys:['ลูกหมากปีกนกล่าง','ลูกหมากล่าง'], sku:'60301067', pair:1, align:1, labor:[AIL('60301249','ค่าบริการเปลี่ยนลูกหมากปีกนกล่าง (คู่)',400)] },
   { id:'bjU', g:AIG.SUS, keys:['ลูกหมากปีกนกบน','ลูกหมากบน'], sku:'60301066', pair:1, align:1, labor:[AIL('60301247','ค่าบริการเปลี่ยนลูกหมากปีกนกบน (คู่)',400)] },
@@ -4423,9 +4423,9 @@ const AI_RULES = [
   { id:'armBush', g:AIG.SUS, keys:['ยางกันกระแทกปีกนก','บูชปีกนก','บู๊ชปีกนก','ยางปีกนก'], sku:'60407297', pair:1 },
   { id:'leafBush', g:AIG.SUS, keys:['ยางหูแหนบ','บูทหูแหนบ','บู๊ชหูแหนบ'], sku:'60371398', labor:[AIL('60301254','ค่าบริการเปลี่ยนบูทหูแหนบ 4 ตัว',600)] },
   // ── brakes ──
-  { id:'padF', g:AIG.BRK, keys:['ผ้าเบรคหน้า','ผ้าดิสเบรคหน้า','ผ้าดิสหน้า'], sku:'60317693', unit:'ชุด', labor:[AIL('60301124','ค่าบริการเปลี่ยนชุดซ่อมเบรคหน้า',400)] },
-  { id:'padR', g:AIG.BRK, keys:['ผ้าเบรคหลัง','ผ้าดิสเบรคหลัง','ผ้าดิสหลัง'], sku:'60317698', unit:'ชุด', labor:[AIL('60301125','ค่าบริการเปลี่ยนชุดซ่อมเบรคหลัง',400)] },
-  { id:'shoeR', g:AIG.BRK, keys:['ก้ามเบรคหลัง','ก้ามเบรค','ผ้าดรัมเบรค'], sku:'60317700', unit:'ชุด', labor:[AIL('60301125','ค่าบริการเปลี่ยนชุดซ่อมเบรคหลัง',400)] },
+  { id:'padF', g:AIG.BRK, keys:['ผ้าเบรคหน้า','ผ้าดิสเบรคหน้า','ผ้าดิสหน้า'], sku:'60317693', unit:'ชุด' },
+  { id:'padR', g:AIG.BRK, keys:['ผ้าเบรคหลัง','ผ้าดิสเบรคหลัง','ผ้าดิสหลัง'], sku:'60317698', unit:'ชุด' },
+  { id:'shoeR', g:AIG.BRK, keys:['ก้ามเบรคหลัง','ก้ามเบรค','ผ้าดรัมเบรค'], sku:'60317700', unit:'ชุด' },
   { id:'discF', g:AIG.BRK, keys:['จานดิสเบรคหน้า','จานเบรคหน้า','จานดิสหน้า','จานดิสเบรค','จานเบรค'], sku:'60317701', pair:1 },
   { id:'discR', g:AIG.BRK, keys:['จานดิสเบรคหลัง','จานเบรคหลัง','จานดิสหลัง'], sku:'60317702', pair:1 },
   { id:'drumR', g:AIG.BRK, keys:['จานดรัมเบรคหลัง','จานดรัมหลัง','จานดั้มหลัง','จานดั้ม','ดรัมเบรค'], sku:'60317704', pair:1 },
@@ -4439,7 +4439,7 @@ const AI_RULES = [
   { id:'abs', g:AIG.BRK, keys:['เซ็นเซอร์abs','สายเซ็นเซอร์เบรค','เซนเซอร์abs'], sku:'60407267' },
   { id:'pcv', g:AIG.BRK, keys:['pcvวาล์ว','วาล์วแรงดันเบรค'], sku:'60301022', labor:[AIL('60301121','ค่าบริการ-เปลี่ยน PCV วาล์วแรงดันเบรค',300)] },
   // the shop grinds the discs on the car (แบบประชิด) whenever pads are changed: 400 per side, 2 sides per axle
-  { id:'grind', g:AIG.BRK, keys:['เจียร์จาน','เจียรจาน','เจียจาน'], labor:[AIL(GRIND_LABOR.sku, GRIND_LABOR.name, GRIND_LABOR.price)], laborQty:2 },
+  { id:'grind', g:AIG.BRK, keys:['เจียร์จาน','เจียรจาน','เจียจาน'], labor:[Object.assign(AIL(GRIND_LABOR.sku, GRIND_LABOR.name, GRIND_LABOR.price), { perSide:true })], laborQty:2 },
   // ── wheel bearings ──
   { id:'whlF', g:AIG.BRG, keys:['ลูกปืนล้อหน้า','ลูกปืนล้อคู่หน้า'], sku:'60301047', pair:1, labor:[AIL('60301234','ค่าบริการ-เปลี่ยนลูกปืนล้อคู่หน้า (แบบอัด)',600)] },
   { id:'whlR', g:AIG.BRG, keys:['ลูกปืนล้อหลัง','ลูกปืนล้อคู่หลัง'], sku:'60301054', pair:1, labor:[AIL('60301236','ค่าบริการ-เปลี่ยนลูกปืนล้อคู่หลัง (แบบอัด)',800)] },
@@ -4820,8 +4820,10 @@ function aiBuildRows(read, opts = {}){
 // SKU price and sees the discount (ค่าบริการลูกปืนล้อ 1,200 −50% = 600). Lower arms carry their own 800/side −50%.
 function aiLaborRow(lb, qty, grp){
   const own = !!lb.disc;
+  // perSide jobs (lower arms, disc grinding): the side price is shown as is and the 50% halves it,
+  // so a pair nets one side price (ปีกนก 400 × 2 = 800 −50% = 400, as on the shop's own form)
   return { type:'labor', typeAuto:false, sku: lb.sku, name: lb.name, qty, unit:'งาน', cost:'',
-    price: String(own ? lb.price : lb.price * 2), direct:true, cat:'std', disc: own ? lb.disc : '50', discType:'pct', discAuto:true,
+    price: String(own || lb.perSide ? lb.price : lb.price * 2), direct:true, cat:'std', disc: own ? lb.disc : '50', discType:'pct', discAuto:true,
     skuAuto:false, grp, aiLabor: true };
 }
 
