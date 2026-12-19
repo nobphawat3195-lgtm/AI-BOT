@@ -4387,7 +4387,7 @@ function parsePasteText(){
 const AI_GROUPS = ['ช่วงล่างและบังคับเลี้ยว','ระบบเบรค','ลูกปืนล้อ','ส่งกำลังและคลัทช์','ระบบเครื่องยนต์','สายพานและไดร์',
   'ระบบน้ำและพัดลม','ระบบแอร์','ระบบไฟ','ระบบของเหลว','ล้อและยาง / บริการ','อื่นๆ'];
 const AIG = { SUS:0, BRK:1, BRG:2, DRV:3, ENG:4, BLT:5, COOL:6, AIR:7, ELEC:8, FLU:9, WHL:10, OTH:11 };
-const GRIND_LABOR = { sku:'60301209', name:'ค่าบริการเจียร์จานเบรก-แบบประชิด ข้างละ', price:400, perSide:true };
+const GRIND_LABOR = { sku:'60301209', name:'ค่าบริการเจียร์จานเบรก-แบบประชิด', price:400, perSide:true };
 // brake cleaner used on every pad / shoe change: 2 cans per axle, sold at 390 a can (the price is the selling price,
 // no ×1.5). SKU: the shop will send it; put it in BRAKE_SPRAY.sku.
 const BRAKE_SPRAY = { sku:'', name:'สเปรย์ทำความสะอาดเบรค Liquid Moly', price:390, unit:'กระป๋อง', perAxle:2 };
@@ -4415,7 +4415,7 @@ const AI_RULES = [
   { id:'bumpF', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหน้า','ยางกันกระแทกโช้คหน้า','กันกระแทกโช๊คหน้า','กันกระแทกโช้คหน้า','ยางกันกระแทกโช๊ค','กันกระแทกโช้ค'], sku:'60317717', pair:1 },
   { id:'bumpR', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหลัง','ยางกันกระแทกโช้คหลัง','กันกระแทกโช๊คหลัง','กันกระแทกโช้คหลัง'], sku:'60317718', pair:1 },
   { id:'springSeat', g:AIG.SUS, keys:['ยางรองสปริง'], sku:'60317721', pair:1 },
-  { id:'armL', g:AIG.SUS, keys:['ปีกนกล่าง'], sku:'60301064', pair:1, align:1, labor:[Object.assign(AIL('','ค่าบริการ-เปลี่ยนปีกนกล่าง ข้างละ',400,'side'), { perSide:true })] },
+  { id:'armL', g:AIG.SUS, keys:['ปีกนกล่าง'], sku:'60301064', pair:1, align:1, labor:[Object.assign(AIL('','ค่าบริการ-เปลี่ยนปีกนกล่าง',400,'side'), { perSide:true })] },
   { id:'armU', g:AIG.SUS, keys:['ปีกนกบน'], sku:'60301062', pair:1, align:1, labor:[AIL('60301245','ค่าบริการเปลี่ยนปีกนกคู่บน',400)] },
   { id:'bjL', g:AIG.SUS, keys:['ลูกหมากปีกนกล่าง','ลูกหมากล่าง'], sku:'60301067', pair:1, align:1, labor:[AIL('60301249','ค่าบริการเปลี่ยนลูกหมากปีกนกล่าง (คู่)',400)] },
   { id:'bjU', g:AIG.SUS, keys:['ลูกหมากปีกนกบน','ลูกหมากบน'], sku:'60301066', pair:1, align:1, labor:[AIL('60301247','ค่าบริการเปลี่ยนลูกหมากปีกนกบน (คู่)',400)] },
@@ -4837,7 +4837,12 @@ function aiBuildRows(read, opts = {}){
     for(const lb of r.labor){
       const k = lb.sku || lb.name;
       const q = lb.per === 'side' ? jobQty[r.id] : (r.laborQty || 1);
-      if(laborSeen[k]){ if(lb.per === 'side') laborSeen[k].qty += q; continue; }
+      if(laborSeen[k]){
+        const seen = laborSeen[k];
+        if(seen.aiSides !== undefined) perSideShape(seen, seen.aiSides + q, seen.aiSidePrice);
+        else if(lb.per === 'side') seen.qty += q;
+        continue;
+      }
       const row = aiLaborRow(lb, q, aiSetOf(r));
       laborSeen[k] = row; rows.push(row);
     }
@@ -4867,11 +4872,19 @@ const AI_SERVICE_RE = /^\s*(ค่าบริการ|ค่าแรง|ค�
 const AI_SERVICE_JOBS = new Set(['grind','align','rotBal','balance','rotate','nitro','patch','acClean','acFlush','acVac','acGas']);
 function aiLaborRow(lb, qty, grp){
   const own = !!lb.disc;
-  // perSide jobs (lower arms, disc grinding): the side price is shown as is and the 50% halves it,
-  // so a pair nets one side price (ปีกนก 400 × 2 = 800 −50% = 400, as on the shop's own form)
-  return { type:'labor', typeAuto:false, sku: lb.sku, name: lb.name, qty, unit:'งาน', cost:'',
-    price: String(own || lb.perSide ? lb.price : lb.price * 2), direct:true, cat:'std', disc: own ? lb.disc : '50', discType:'pct', discAuto:true,
+  const row = { type:'labor', typeAuto:false, sku: lb.sku, name: lb.name, qty, unit:'งาน', cost:'',
+    price: String(own ? lb.price : lb.price * 2), direct:true, cat:'std', disc: own ? lb.disc : '50', discType:'pct', discAuto:true,
     skuAuto:false, grp, aiLabor: true };
+  if(lb.perSide && !own) perSideShape(row, qty, lb.price);
+  return row;
+}
+// perSide jobs (lower arms, disc grinding) are written per pair, as the shop asked: one job of 800 less 50% = 400
+// for two sides (ปีกนกล่าง คู่: 1 × 800 −50% = 400; front + rear grinding: 2 × 800). An odd side is 1 × 400 −50%.
+function perSideShape(row, sides, sidePrice){
+  row.aiSides = sides; row.aiSidePrice = sidePrice;
+  if(sides % 2 === 0){ row.qty = sides / 2; row.price = String(sidePrice * 2); }
+  else { row.qty = sides; row.price = String(sidePrice); }
+  return row;
 }
 
 /* ── job sets: how the shop's own quotation is laid out. Each job is a set — its parts, then its service
