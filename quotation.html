@@ -4405,15 +4405,15 @@ const AI_RULES = [
   // ── suspension & steering ──
   { id:'shockF', g:AIG.SUS, keys:['โช๊คอัพหน้า','โช้คอัพหน้า','โชคอัพหน้า','โช๊คหน้า','โช้คหน้า','โชคหน้า'], sku:'60317713', pair:1, align:1, labor:[AIL('60301269','ค่าบริการ-เปลี่ยนโช๊คอัพหน้า คู่ละ',600)] },
   { id:'shockR', g:AIG.SUS, keys:['โช๊คอัพหลัง','โช้คอัพหลัง','โชคอัพหลัง','โช๊คหลัง','โช้คหลัง','โชคหลัง'], sku:'60317714', pair:1, labor:[AIL('60301270','ค่าบริการ-เปลี่ยนโช๊คอัพหลัง คู่ละ',200)] },
-  { id:'mountF', g:AIG.SUS, keys:['เบ้าโช๊คหน้า','เบ้าโช้คหน้า','เบ้าโช๊คอัพหน้า','เบ้าโช้คอัพหน้า','เบ้าหัวโช๊ค'], sku:'60317715', pair:1, labor:[AIL('60301271','ค่าบริการ-เปลี่ยนเป้าหัวโช๊คอัพ',600)], skipLaborIf:['shockF'] },
-  { id:'mountR', g:AIG.SUS, keys:['เบ้าโช๊คหลัง','เบ้าโช้คหลัง','เบ้าโช๊คอัพหลัง','ยางรองเบ้าโช๊คหลัง','ยางรองเบ้าโช้คหลัง'], sku:'60317716', pair:1 },
+  { id:'mountF', g:AIG.SUS, keys:['เบ้าโช๊คหน้า','เบ้าโช้คหน้า','เบ้าโช๊คอัพหน้า','เบ้าโช้คอัพหน้า','เบ้าหัวโช๊ค','เบ้าหัวโช้ค','เบ้าโช๊คอัพ','เบ้าโช้คอัพ','เบ้าโช๊ค','เบ้าโช้ค','เบ้าโชค','เบ้าหน้า'], sku:'60317715', pair:1, labor:[AIL('60301271','ค่าบริการ-เปลี่ยนเป้าหัวโช๊คอัพ',600)], skipLaborIf:['shockF'] },
+  { id:'mountR', g:AIG.SUS, keys:['เบ้าโช๊คหลัง','เบ้าโช้คหลัง','เบ้าโช๊คอัพหลัง','เบ้าโช้คอัพหลัง','ยางรองเบ้าโช๊คหลัง','ยางรองเบ้าโช้คหลัง','ยางรองเบ้าหลัง','เบ้าหลัง'], sku:'60317716', pair:1 },
   { id:'mountBrg', g:AIG.SUS, keys:['ลูกปืนเบ้าโช๊ค','ลูกปืนเบ้าโช้ค','ลูกปืนเบ้า'], sku:'60317719', pair:1 },
   { id:'mountRub', g:AIG.SUS, keys:['ยางรองเบ้าโช๊คหน้า','ยางรองเบ้าโช้คหน้า','ยางยึดเบ้า','ยางรองเบ้า'], sku:'60371369', pair:1 },
   // dust boots: the shop puts them with the REAR shocks; only a line that says หน้า belongs to the front set
   { id:'shockBoot', g:AIG.SUS, keys:['ยางกันฝุ่นหน้า','ยางกันฝุ่นโช๊คอัพหน้า','ยางกันฝุ่นโช้คอัพหน้า','กันฝุ่นโช๊คอัพหน้า','กันฝุ่นโช้คอัพหน้า','ยางกันฝุ่นโช๊คหน้า','ยางกันฝุ่นโช้คหน้า','กันฝุ่นโช๊คหน้า','กันฝุ่นโช้คหน้า','ปลอกกันฝุ่นหน้า','ปอกกันฝุ่นหน้า','กันฝุ่นหน้า'], sku:'60317720', pair:1 },
-  { id:'shockBootR', g:AIG.SUS, keys:['ปลอกกันฝุ่น','ปอกกันฝุ่น','ยางกันฝุ่นโช๊คอัพ','ยางกันฝุ่นโช้คอัพ','กันฝุ่นโช๊คอัพ','กันฝุ่นโช้คอัพ','ยางกันฝุ่นโช๊ค','ยางกันฝุ่นโช้ค','ยางกันฝุ่นติดกันกระแทก','กันฝุ่นติดกันกระแทก','ยางกันฝุ่นหลัง','กันฝุ่นหลัง','กันฝุ่นโช๊ค','กันฝุ่นโช้ค'], sku:'60317720', pair:1 },
-  { id:'bumpF', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหน้า','ยางกันกระแทกโช้คหน้า','กันกระแทกโช๊คหน้า','กันกระแทกโช้คหน้า','ยางกันกระแทกโช๊ค','กันกระแทกโช้ค'], sku:'60317717', pair:1 },
-  { id:'bumpR', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหลัง','ยางกันกระแทกโช้คหลัง','กันกระแทกโช๊คหลัง','กันกระแทกโช้คหลัง'], sku:'60317718', pair:1 },
+  { id:'shockBootR', g:AIG.SUS, keys:['ยางกันฝุ่น','กันฝุ่น','ปลอกกันฝุ่น','ปอกกันฝุ่น','ยางกันฝุ่นโช๊คอัพ','ยางกันฝุ่นโช้คอัพ','กันฝุ่นโช๊คอัพ','กันฝุ่นโช้คอัพ','ยางกันฝุ่นโช๊ค','ยางกันฝุ่นโช้ค','ยางกันฝุ่นติดกันกระแทก','กันฝุ่นติดกันกระแทก','ยางกันฝุ่นหลัง','กันฝุ่นหลัง','กันฝุ่นโช๊ค','กันฝุ่นโช้ค'], sku:'60317720', pair:1 },
+  { id:'bumpF', g:AIG.SUS, keys:['ยางกันกระแทก','กันกระแทก','ยางกันกระแทกหน้า','ยางกันกระแทกโช๊คหน้า','ยางกันกระแทกโช้คหน้า','กันกระแทกโช๊คหน้า','กันกระแทกโช้คหน้า','ยางกันกระแทกโช๊ค','กันกระแทกโช้ค'], sku:'60317717', pair:1 },
+  { id:'bumpR', g:AIG.SUS, keys:['ยางกันกระแทกโช๊คหลัง','ยางกันกระแทกโช้คหลัง','กันกระแทกโช๊คหลัง','กันกระแทกโช้คหลัง','ยางกันกระแทกหลัง','กันกระแทกหลัง'], sku:'60317718', pair:1 },
   { id:'springSeat', g:AIG.SUS, keys:['ยางรองสปริง'], sku:'60317721', pair:1 },
   { id:'armL', g:AIG.SUS, keys:['ปีกนกล่าง'], sku:'60301064', pair:1, align:1, labor:[Object.assign(AIL('','ค่าบริการ-เปลี่ยนปีกนกล่าง',400,'side'), { perSide:true })] },
   { id:'armU', g:AIG.SUS, keys:['ปีกนกบน'], sku:'60301062', pair:1, align:1, labor:[AIL('60301245','ค่าบริการเปลี่ยนปีกนกคู่บน',400)] },
@@ -4685,6 +4685,8 @@ function aiParseLine0(raw){
 // front / rear twins: a key like "ยางกันฝุ่นโช้ค" also sits inside "ยางกันฝุ่นโช้คอัพหน้า", so the word หน้า / หลัง
 // anywhere in the line decides which of the pair it is
 const AI_FRONT_REAR = { shockBoot:'shockBootR', bumpF:'bumpR', mountF:'mountR', shockF:'shockR' };
+// front-set shock accessories that may be written without หน้า; with only rear shocks quoted they go to the rear set
+const AI_FRONT_ACC = ['mountF','mountBrg','mountRub','bumpF','springSeat'];
 function aiFrontRear(rule, k){
   if(!rule) return rule;
   const front = /หน้?า/.test(k), rear = /หลัง/.test(k);   // k is normThai'd: หน้า arrives as หนา
@@ -4784,6 +4786,17 @@ function aiBuildRows(read, opts = {}){
   const rows = [], laborSeen = {}, jobQty = {}, typedService = new Set();
   let needAlign = false, hasAlign = false;
   const picked = read.lines.filter(l => l.pick !== false);
+  const ids0 = new Set(picked.map(l => l.rule && l.rule.id).filter(Boolean));
+  // shock accessories written without หน้า/หลัง ("เบ้าโช้ค", "ยางกันกระแทก", "ลูกปืนเบ้า") belong with the shocks on the
+  // quotation: only rear shocks → the rear set (the rear twin part where there is one)
+  if(ids0.has('shockR') && !ids0.has('shockF')){
+    for(const l of picked){
+      if(!l.rule || !AI_FRONT_ACC.includes(l.rule.id) || /หน้?า/.test(normThai(l.name))) continue;
+      const twin = AI_FRONT_REAR[l.rule.id];
+      if(twin) l.rule = AI_RULES.find(x => x.id === twin) || l.rule;
+      else l.setOverride = 'ชุดโช้คอัพหลัง';
+    }
+  }
   const ids = new Set(picked.map(l => l.rule && l.rule.id).filter(Boolean));
   for(const l of picked){
     const r = l.rule, lrn = learned[l.key] || {};
@@ -4799,7 +4812,7 @@ function aiBuildRows(read, opts = {}){
       else if(r && r.pair) qty = 2;
       else qty = 1;
     }
-    const g = aiSetOf(r);
+    const g = l.setOverride || aiSetOf(r);
     if(r && r.isAlign){ hasAlign = true; }
     // a service written by the shop ("ค่าบริการเปลี่ยนปีกนกล่าง 800", "เจียรจานแบบประชิด 800"): never a part
     // with ×1.5 on it. With a price, that price is the full fee shown, less 50%, and the job's automatic fee is
