@@ -22,21 +22,26 @@ const CASES = [
   { title:'rear shocks: fee 200 for the pair, no alignment',
     text:'โช้คอัพหลัง อันละ 2200',
     expect:[['โช้คอัพหลัง',2,6600],['เปลี่ยนโช๊คอัพหลัง',1,200]], none:['ตั้งศูนย์'] },
-  { title:'lower arms: pair, fee 400 × 2 −50% = 400',
+  { title:'lower arms: pair, fee 1 × 800 −50% = 400',
     text:'ปีกนกล่าง อันละ 4000',
-    expect:[['ปีกนกล่าง',2,12000],['เปลี่ยนปีกนกล่าง',2,400],['ตั้งศูนย์ล้อ',1,450]] },
+    expect:[['ปีกนกล่าง',2,12000],['เปลี่ยนปีกนกล่าง',1,400],['ตั้งศูนย์ล้อ',1,450]] },
   { title:'wheel bearing 600, stabiliser link 200',
     text:'ลูกปืนล้อหน้า อันละ 1266\nลูกหมากกันโคลงหน้า อันละ 693',
     expect:[['ลูกปืนล้อคู่หน้า',1,600],['ลูกหมากกันโคลงคู่หน้า',1,200]] },
   { title:'front pads: grinding 400, spray 2 cans 780, no repair-kit fee',
     text:'ผ้าเบรคหน้า 1200',
-    expect:[['ผ้าเบรคหน้า',1,1800],['เจียร์จาน',2,400],['สเปรย์ทำความสะอาดเบรค',2,780]], none:['ชุดซ่อมเบรค'] },
+    expect:[['ผ้าเบรคหน้า',1,1800],['เจียร์จาน',1,400],['สเปรย์ทำความสะอาดเบรค',2,780]], none:['ชุดซ่อมเบรค'] },
   { title:'front + rear pads: grinding 800, spray 4 cans',
     text:'ผ้าเบรคหน้า 1200\nผ้าเบรคหลัง 900',
-    expect:[['เจียร์จาน',4,800],['สเปรย์ทำความสะอาดเบรค',4,1560]], none:['ชุดซ่อมเบรค'] },
+    expect:[['เจียร์จาน',2,800],['สเปรย์ทำความสะอาดเบรค',4,1560]], none:['ชุดซ่อมเบรค'] },
   { title:'pads + new discs on that axle: no grinding',
     text:'ผ้าเบรคหน้า 1200\nจานดิสเบรคหน้า อันละ 1500',
     none:['เจียร์จาน'] },
+  { title:'one lower arm (a side): 1 × 400 −50% = 200',
+    text:'ปีกนกล่าง ซ้าย 4000',
+    expect:[['ปีกนกล่าง',1,6000],['เปลี่ยนปีกนกล่าง',1,200]] },
+  { title:'grinding row prints as 1 job at 800 (−50%), not 2 × 400',
+    text:'ผ้าเบรคหน้า 1200', price:[['เจียร์จาน',800]] },
   { title:'rear shoes: spray, no grinding',
     text:'ก้ามเบรคหลัง 700',
     expect:[['สเปรย์ทำความสะอาดเบรค',2,780]], none:['เจียร์จาน','ชุดซ่อมเบรค'] },
@@ -77,7 +82,7 @@ const CASES = [
     const r = await page.evaluate(t => {
       const read = aiReadText(t);
       const rows = aiBuildRows(read);
-      return { car: read.car, rows: rows.map(x => ({ name: x.name, qty: +x.qty, net: lineNet(x), grp: x.grp || '' })) };
+      return { car: read.car, rows: rows.map(x => ({ name: x.name, qty: +x.qty, net: lineNet(x), price: +x.price, grp: x.grp || '' })) };
     }, c.text);
     console.log((c.title));
     for(const [frag, qty, net] of (c.expect || [])){
@@ -89,6 +94,10 @@ const CASES = [
     for(const [frag, set] of (c.sets || [])){
       const row = r.rows.find(x => x.name.includes(frag));
       ok(row && row.grp === set, `«${frag}» in «${row && row.grp}», want «${set}»`);
+    }
+    for(const [frag, price] of (c.price || [])){
+      const row = r.rows.find(x => x.name.includes(frag));
+      ok(row && row.price === price, `«${frag}» price ${row && row.price}, want ${price}`);
     }
     if(c.car) ok(r.car === c.car.toUpperCase() || r.car === c.car, `car «${r.car}», want «${c.car}»`);
     if(c.count) ok(r.rows.length === c.count, `${r.rows.length} rows, want ${c.count}`);
