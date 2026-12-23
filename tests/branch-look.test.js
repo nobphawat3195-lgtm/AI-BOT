@@ -73,15 +73,15 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
     film: document.querySelector('.hero-film').getAttribute('src') || '', poster: document.querySelector('.hero-film').getAttribute('poster') || '',
     hasFilm: document.querySelector('.hero').classList.contains('has-film'), root: document.getElementById('liveBg').className, item: items[0].name }));
   await p.waitForTimeout(600);
-  for(const l of ['workshop', 'suspension']){
+  for(const l of ['oil', 'suspension']){
     await p.click(`.look-opt[data-look=${l}]`); await p.waitForTimeout(200);
     const s = await state();
-    ok(s.look === l && s.on === l && s.film.includes(l) && s.poster.includes(l), `look ${l}: ${JSON.stringify(s)}`);
+    ok(s.look === l && s.on === l && (l === 'oil' ? !s.film : s.film.includes(l)) && s.poster.includes(l), `look ${l}: ${JSON.stringify(s)}`);
   }
   await p.click('.look-opt[data-look=plain]'); await p.waitForTimeout(200);
   let s = await state();
   ok(s.look === 'plain' && !s.film && !s.hasFilm && /bg-plain/.test(s.root), 'plain: ' + JSON.stringify(s));
-  await p.setInputFiles('#lookFile', path.join(ROOT, 'assets/bg/auto1-workshop.webp')); await p.waitForTimeout(900);
+  await p.setInputFiles('#lookFile', path.join(ROOT, 'assets/bg/auto1-oil.webp')); await p.waitForTimeout(900);
   s = await state();
   ok(s.look === 'photo' && !s.film && s.poster.startsWith('data:image/jpeg') && s.hasFilm && /bg-custom/.test(s.root), 'photo look');
   ok(await p.evaluate(() => localStorage.getItem('auto1BgPhoto').length) < 560000, 'the stored photo stays small');
@@ -99,7 +99,7 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
   ok(await m.isHidden('#lookPhotoRow') === (await m.isHidden('#lookCard')), 'photo buttons follow the photo');
   ok(await q0(), 'photo buttons are hidden without a photo');
   await p.click('#lookRemove'); await p.waitForTimeout(200);
-  ok((await state()).look === 'auto', 'removing the photo returns to the films');
+  ok((await state()).look === 'oil', 'removing the photo returns to the cover');
   await p.click('.look-tone[data-tone=dark]');
   ok(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'tone button');
   const tone = () => p.evaluate(() => { const d = document.documentElement.dataset; return [d.theme, d.brand || '', getComputedStyle(document.querySelector('.topnav')).backgroundColor, localStorage.getItem('auto1UiTheme')].join(); });
@@ -113,6 +113,11 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
   ok((await tone()).startsWith('light,auto1,'), 'and comes back to the AUTO1 tone');
   await p.evaluate(() => applyTheme('light'));
   ok((await tone()).startsWith('light,,'), 'the pearl and gold tone is still there');
+
+  for(const old of ['auto', 'workshop']){
+    const o = await open({ auto1LiveBg: { look: old } });
+    ok(await o.evaluate(() => bgLook()) === 'oil', `an older saved look "${old}" opens on the oil cover`);
+  }
 
   // devices already in use keep what they had
   let q = await open({ autoPartsQuotationDraft: { shopBranch:'สาขาฟิวเจอร์รังสิต', shopBranchPhone:'025508104', shopPhone:'', shopAddress:'ที่อยู่เดิม', shopLegalName:'บริษัทเดิม' } });
