@@ -2467,6 +2467,34 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   html[data-theme="dark"] .view-head h2,html[data-theme="dark"] .tn-name{
     background:linear-gradient(180deg,#ffffff 0%,#d3dbe6 52%,#8e9aad 54%,#eef2f7 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 
+  /* ── settings: branch details and the look of the site ── */
+  .bf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:10px}
+  .bf-grid .field{margin:0;min-width:0}
+  .bf-grid .bf-wide{grid-column:1/-1}
+  .bf-grid input,.bf-grid textarea{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}
+  .branch-card,.look-card{margin-bottom:22px}
+  .look-label{font-size:13px;font-weight:600;color:var(--sub);margin:14px 0 8px}
+  .look-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+  .look-opt,.look-tone{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+  .look-opt{display:grid;gap:7px;padding:6px 6px 9px;text-align:center}
+  .look-opt[aria-pressed="true"],.look-tone[aria-pressed="true"]{border-color:#c49a3c;background:rgba(196,154,60,.12);font-weight:600}
+  .look-opt:focus-visible,.look-tone:focus-visible{outline:2px solid #4d9fff;outline-offset:2px}
+  .look-pic{display:grid;place-items:center;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:#1a2740 center/cover;color:#d9e3f2}
+  .look-pic .ico{width:26px;height:26px}
+  .look-own.has .ico{display:none}
+  .look-duo{grid-template-columns:1fr 1fr;place-items:stretch}
+  .look-duo i{background:center/cover}
+  .look-plain{background:linear-gradient(160deg,#fbf6ea,#e6dcc6)}
+  html[data-theme="dark"] .look-plain{background:linear-gradient(160deg,#15233d,#070d19)}
+  #lookPhotoRow[hidden]{display:none}
+  #heroBranch{letter-spacing:.14em}
+  .look-tones{display:flex;gap:10px;flex-wrap:wrap}
+  .look-tone{padding:10px 18px;min-height:44px}
+  /* a picture other than the built-in photo has no lamps where its glints would be */
+  .live-bg.bg-custom .lb-glow,.live-bg.bg-custom .lb-scan{display:none}
+  .live-bg.bg-plain .lb-scenes,.live-bg.bg-plain .lb-graphics,.live-bg.bg-plain .lb-cine i:not(.cv){display:none!important}
+  @media (max-width:640px){.bf-grid{grid-template-columns:1fr}}
+
   /* ── wow on the home page, calm everywhere else ── */
   body:not([data-view="home"]) .lb-cine i:not(.cv){display:none}
   body:not([data-view="home"]) .live-bg *,body:not([data-view="home"]) .live-bg *::before{animation-play-state:paused!important}
@@ -2966,7 +2994,7 @@ html.intro body{overflow:hidden}
       <button class="tn-user" id="tnUserBtn">
         <span class="tn-avatar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
         <span class="tn-user-text">
-          <span class="tn-uname" id="tnBranch">สาขาฟิวเจอร์รังสิต</span>
+          <span class="tn-uname" id="tnBranch">ตั้งชื่อสาขา</span>
           <span class="tn-urole">ฝ่ายขาย</span>
         </span>
         <span class="tn-caret">▾</span>
@@ -3090,8 +3118,8 @@ html.intro body{overflow:hidden}
     </div>
 
     <div class="cine-copy">
-      <p class="cine-eyebrow">AUTO 1 · FUTURE PARK RANGSIT</p>
-      <h1>งานหนักแค่ไหน<br><em>ทีมฟิวเจอร์พาร์ค<br>ไม่เคยถอย</em></h1>
+      <p class="cine-eyebrow" id="heroBranch">AUTO 1</p>
+      <h1>งานหนักแค่ไหน<br><em>ทีมเรา<br>ไม่เคยถอย</em></h1>
       <p class="cine-lede">ใบเสนอราคาที่ออกได้ในสองนาที ราคาตรง ไม่ต้องเดา
         พิมพ์ลง A4 หน้าเดียว ส่งลูกค้าได้ทันทีตั้งแต่ยังยืนอยู่หน้าเคาน์เตอร์</p>
       <div class="cine-stats">
@@ -3129,6 +3157,7 @@ html.intro body{overflow:hidden}
       </div>
     </div>
     <p class="stat-foot-note no-print">ตัวเลขทั้งหมดนับจากใบเสนอราคาที่กดพิมพ์จากเครื่องนี้เท่านั้น — เริ่มจาก 0 และโตขึ้นตามการใช้งานจริง</p>
+    <button class="backup-nudge no-print" id="branchNudge" type="button" data-view="settings" hidden>📍 ตั้งชื่อสาขาและเบอร์โทรก่อนออกใบเสนอราคา แตะเพื่อกรอก (ทำครั้งเดียว)</button>
     <button class="backup-nudge no-print" id="backupNudge" type="button" data-view="settings" hidden></button>
 
     <div class="dash-grid no-print">
@@ -3589,7 +3618,40 @@ html.intro body{overflow:hidden}
   <section id="view-settings" class="view" hidden>
     <div class="view-head">
       <h2>ตั้งค่าระบบ</h2>
-      <p>ข้อมูลร้าน โลโก้ ฟอนต์ และคลังรหัส SKU อยู่ในหน้าใบเสนอราคา แตะเพื่อเปิดตรงจุดนั้นได้เลย สลับโหมดสว่างหรือมืดได้จากปุ่มมุมขวาบน</p>
+      <p>ใช้ได้ทุกสาขา ตั้งชื่อสาขา เบอร์โทร และรูปแบบเว็บของเครื่องนี้ได้ที่นี่ ค่าจะจำไว้ในเครื่อง</p>
+    </div>
+    <div class="panel-card branch-card" id="branchCard">
+      <div class="panel-head">ข้อมูลสาขา</div>
+      <p class="panel-sub">แสดงบนหน้าเว็บและหัวใบเสนอราคาที่พิมพ์ แก้แล้วบันทึกให้ทันที</p>
+      <div class="bf-grid">
+        <div class="field"><label for="bfBranch">ชื่อสาขา</label><input id="bfBranch" placeholder="เช่น สาขาบางนา" autocomplete="off"></div>
+        <div class="field"><label for="bfPhone">เบอร์โทรสาขา</label><input id="bfPhone" placeholder="02-xxx-xxxx" inputmode="tel" autocomplete="off"></div>
+        <div class="field"><label for="bfCode">สาขาที่ (00000 = สำนักงานใหญ่)</label><input id="bfCode" placeholder="00000" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="bfTax">เลขประจำตัวผู้เสียภาษี</label><input id="bfTax" placeholder="เลข 13 หลัก" inputmode="numeric" maxlength="17" autocomplete="off"></div>
+        <div class="field bf-wide"><label for="bfLegal">ชื่อนิติบุคคล (ตามใบกำกับภาษี)</label><input id="bfLegal" placeholder="ชื่อบริษัทตาม ภ.พ.20" autocomplete="off"></div>
+        <div class="field bf-wide"><label for="bfAddress">ที่อยู่สาขา</label><textarea id="bfAddress" rows="2" placeholder="เลขที่ / ถนน / ตำบล / อำเภอ / จังหวัด / รหัสไปรษณีย์"></textarea></div>
+      </div>
+      <p class="backup-status" id="bfStatus" role="status"></p>
+    </div>
+    <div class="panel-card look-card" id="lookCard">
+      <div class="panel-head">รูปแบบเว็บไซต์</div>
+      <p class="panel-sub">เลือกภาพพื้นหลังและโทนสีของเครื่องนี้ ไม่มีผลกับใบเสนอราคาที่พิมพ์</p>
+      <div class="look-label" id="lookBgLabel">ภาพพื้นหลัง</div>
+      <div class="look-grid" role="group" aria-labelledby="lookBgLabel">
+        <button type="button" class="look-opt" data-look="auto"><span class="look-pic look-duo"><i style="background-image:url(assets/video/auto1-workshop-sm.webp)"></i><i style="background-image:url(assets/video/auto1-suspension-sm.webp)"></i></span>สลับอัตโนมัติ</button>
+        <button type="button" class="look-opt" data-look="workshop"><span class="look-pic" style="background-image:url(assets/video/auto1-workshop-sm.webp)"></span>ช่างในอู่</button>
+        <button type="button" class="look-opt" data-look="suspension"><span class="look-pic" style="background-image:url(assets/video/auto1-suspension-sm.webp)"></span>งานช่วงล่าง</button>
+        <button type="button" class="look-opt" data-look="plain"><span class="look-pic look-plain"></span>พื้นเรียบ</button>
+        <button type="button" class="look-opt" data-look="photo"><span class="look-pic look-own" id="lookOwn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>รูปของสาขา</button>
+      </div>
+      <input type="file" id="lookFile" accept="image/*" hidden>
+      <div class="lb-actions" id="lookPhotoRow" hidden><button class="btn btn-ghost" id="lookChange" type="button">เปลี่ยนรูป</button><button class="btn btn-ghost" id="lookRemove" type="button">ลบรูป</button></div>
+      <p class="backup-status" id="lookStatus" role="status"></p>
+      <div class="look-label" id="lookToneLabel">โทนสี</div>
+      <div class="look-tones" role="group" aria-labelledby="lookToneLabel">
+        <button type="button" class="look-tone" data-tone="light">สว่าง (มุก–ทอง)</button>
+        <button type="button" class="look-tone" data-tone="dark">มืด (น้ำเงิน–เงิน)</button>
+      </div>
     </div>
     <div class="service-grid">
       <button class="service-card reveal" onclick="showView('quote');setTimeout(()=>document.querySelector('.party-card')?.scrollIntoView({behavior:'smooth',block:'start'}),380)">
@@ -3617,7 +3679,7 @@ html.intro body{overflow:hidden}
       <p class="backup-status" id="backupStatus" role="status"></p>
     </div>
     <div class="panel-card lb-settings">
-      <div class="panel-head">พื้นหลังเคลื่อนไหว (อู่ AUTO 1)</div>
+      <div class="panel-head">การเคลื่อนไหวของพื้นหลัง</div>
       <p class="panel-sub">ภาพโรงซ่อม AUTO 1 เคลื่อนไหวอยู่หลังเนื้อหา ปรับความแรงและความสว่างได้ที่นี่ ค่าจะจำไว้ในเครื่องนี้และไม่มีผลกับใบเสนอราคาที่พิมพ์ หน้าใบเสนอราคาจะลดเอฟเฟกต์ลงเองเพื่อไม่รบกวนการกรอก</p>
       <label class="lb-row lb-switch"><input type="checkbox" id="lbOn"><span>เปิดพื้นหลังเคลื่อนไหว</span></label>
       <div class="lb-row"><label for="lbDwell">เวลาต่อหนึ่งฉาก</label><input type="range" id="lbDwell" min="4" max="30" step="1"><output id="lbDwellOut"></output></div>
@@ -5684,6 +5746,7 @@ function setShopFold(collapsed){
 function applyTheme(mode, remember = true){
   const m = mode === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = m;
+  document.querySelectorAll('.look-tone').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === m ? 'true' : 'false'));
   if(remember){ try{ localStorage.setItem('auto1UiTheme', m); }catch(e){} }   // only a tap on the toggle is remembered; otherwise follow the device
   const btn = document.getElementById('tnTheme');
   if(btn){
@@ -5753,19 +5816,26 @@ function carSummary(){
   return [v('custCar'), [v('carPlate'), v('carProvince')].filter(Boolean).join(' ')].filter(Boolean).join(' ');
 }
 
+// The site serves every AUTO 1 branch: a new device starts without a branch and fills it in on the settings page.
 function shopDefaults(){
   return {
     shopName: 'AUTO 1',
     shopTag: 'อะไหล่แท้ - อะไหล่เทียบ คุณภาพมั่นใจ',
-    shopBranch: 'สาขาฟิวเจอร์รังสิต',
-    shopBranchPhone: '025508104',
-    // from the shop's ภ.พ.20 (VAT registration certificate)
-    shopLegalName: 'บริษัท ซีอาร์ซี ไทวัสดุ จำกัด (สาขาออโต้วัน ฟิวเจอร์พาร์ครังสิต)',
-    shopAddress: '94/6 ถนนพหลโยธิน ต.ประชาธิปัตย์ อ.ธัญบุรี จ.ปทุมธานี 12130',
-    shopBranchCode: '00109',
+    shopBranch: '',
+    shopBranchPhone: '',
+    shopLegalName: 'บริษัท ซีอาร์ซี ไทวัสดุ จำกัด (สาขาออโต้วัน)',
+    shopAddress: '',
+    shopBranchCode: '',
     shopTaxId: '',
   };
 }
+// Drafts from before the site was opened to every branch belong to the first branch: a field such a draft
+// never stored keeps the value that branch used to see, so its quotations do not change.
+const FIRST_BRANCH = {
+  shopBranch: 'สาขาฟิวเจอร์รังสิต', shopBranchPhone: '025508104',
+  shopLegalName: 'บริษัท ซีอาร์ซี ไทวัสดุ จำกัด (สาขาออโต้วัน ฟิวเจอร์พาร์ครังสิต)',
+  shopAddress: '94/6 ถนนพหลโยธิน ต.ประชาธิปัตย์ อ.ธัญบุรี จ.ปทุมธานี 12130', shopBranchCode: '00109',
+};
 
 function collectState(){
   return {
@@ -5857,7 +5927,47 @@ function syncBrandChrome(){
   const src = document.getElementById('logoImg').src;
   ['brandLogo','footLogo'].forEach(id=>{ const el=document.getElementById(id); if(el) el.src=src; });
   const b = document.getElementById('tnBranch');
-  if(b) b.textContent = document.getElementById('shopBranch').textContent || 'สาขา';
+  const branch = document.getElementById('shopBranch').textContent.trim();
+  if(b) b.textContent = branch || 'ตั้งชื่อสาขา';
+  const hero = document.getElementById('heroBranch');
+  if(hero) hero.textContent = [document.getElementById('shopName').textContent.trim() || 'AUTO 1', branch].filter(Boolean).join(' · ');
+  const nudge = document.getElementById('branchNudge');
+  if(nudge) nudge.hidden = !!(branch && shopPhoneValue());
+  syncBranchForm();
+}
+
+/* ── branch details on the settings page: the same data as the quotation form, so each side updates the other.
+   There is one phone number: the printed sheet reads shopPhone first, so every edit writes both places. ── */
+const BRANCH_FORM = { bfBranch:'shopBranch', bfPhone:'shopPhone', bfCode:'shopBranchCode', bfTax:'shopTaxId', bfLegal:'shopLegalName', bfAddress:'shopAddress' };
+function setBranchPhone(v){
+  document.getElementById('shopPhone').value = v;
+  document.getElementById('shopBranchPhone').textContent = v;
+}
+function syncBranchForm(){
+  for(const [bf, id] of Object.entries(BRANCH_FORM)){
+    const el = document.getElementById(bf), src = document.getElementById(id);
+    if(!el || !src || el === document.activeElement) continue;
+    el.value = id === 'shopPhone' ? shopPhoneValue() : id === 'shopBranch' ? src.textContent.trim() : src.value;
+  }
+}
+function mountBranchForm(){
+  let timer = 0;
+  for(const [bf, id] of Object.entries(BRANCH_FORM)){
+    document.getElementById(bf).addEventListener('input', e => {
+      const v = e.target.value;
+      if(id === 'shopPhone') setBranchPhone(v);
+      else if(id === 'shopBranch') document.getElementById(id).textContent = v;
+      else document.getElementById(id).value = v;
+      validateFields(); renderShopWarn(); syncBrandChrome(); mountContactView(); save();
+      const st = document.getElementById('bfStatus');
+      st.textContent = '✓ บันทึกแล้ว ใช้กับใบเสนอราคาทันที';
+      clearTimeout(timer); timer = setTimeout(() => { st.textContent = ''; }, 2500);
+    });
+  }
+  // edits made on the quotation form itself
+  document.getElementById('shopBranchPhone').addEventListener('input', e => { document.getElementById('shopPhone').value = e.target.textContent.trim(); syncBrandChrome(); });
+  document.getElementById('shopPhone').addEventListener('input', e => { document.getElementById('shopBranchPhone').textContent = e.target.value; syncBrandChrome(); });
+  ['shopLegalName','shopAddress','shopBranchCode','shopTaxId'].forEach(id => document.getElementById(id).addEventListener('input', syncBranchForm));
 }
 
 function load(){
@@ -5865,7 +5975,7 @@ function load(){
   try{ s = JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch(e){}
 
   // Shop-level settings persist between visits...
-  const sd = shopDefaults();
+  const sd = Object.assign(shopDefaults(), s ? FIRST_BRANCH : {});
   document.getElementById('shopName').textContent = (s && 'shopName' in s) ? s.shopName : sd.shopName;
   document.getElementById('shopTag').textContent = (s && 'shopTag' in s) ? s.shopTag : sd.shopTag;
   document.getElementById('shopBranch').textContent = (s && 'shopBranch' in s) ? s.shopBranch : sd.shopBranch;
@@ -6345,7 +6455,8 @@ const LB_DEFAULTS = {
   sceneSeconds: 9,     // how long each scene stays (the team scene is 30% shorter)
   fadeSeconds: 2.4,    // crossfade length
   motion: 1,           // 0 = still photos, 1 = normal, 2 = strong parallax / drift
-  bright: 1            // how much of the photo shows through the navy grade
+  bright: 1,           // how much of the photo shows through the navy grade
+  look: 'auto'         // auto (films take turns) | workshop | suspension | photo (the branch's own) | plain
 };
 const LB_KEY = 'auto1LiveBg';
 const LB_BLUE = 'rgba(130,185,255,.9)', LB_ICE = 'rgba(205,225,255,.9)', LB_WARM = 'rgba(255,195,95,.95)';
@@ -6438,6 +6549,7 @@ function mountLiveBg(){
 
   /* ── geometry: each frame exactly "covers" the viewport, centred on the photo's focal point ── */
   let vw = 0, vh = 0, dpr = 1;
+  const cfg0 = Object.assign({}, LB_SCENES[0]);             // the built-in photo, to come back to
   function layout(){
     vw = root.clientWidth; vh = root.clientHeight;
     scenes.forEach(s => {
@@ -6643,7 +6755,7 @@ function mountLiveBg(){
   }
   const nextBtn = document.getElementById('lbNext'), resetBtn = document.getElementById('lbReset');
   if(nextBtn) nextBtn.addEventListener('click', () => { sceneT = 1e9; if(!raf) advance(); });
-  if(resetBtn) resetBtn.addEventListener('click', () => set(Object.assign({}, LB_DEFAULTS)));
+  if(resetBtn) resetBtn.addEventListener('click', () => set(Object.assign({}, LB_DEFAULTS, { look: prefs.look })));
   if(scenes.length < 2){                                    // nothing to crossfade: hide the scene-timing controls
     [ui.sceneSeconds, ui.fadeSeconds].forEach(el => { const r = el && el.closest('.lb-row'); if(r) r.style.display = 'none'; });
     if(nextBtn) nextBtn.style.display = 'none';
@@ -6665,6 +6777,14 @@ function mountLiveBg(){
   apply();
 
   window.AUTO1_BG = {
+    // put another picture in the first scene (null = the built-in photo again)
+    picture(url, ar){
+      const sc = scenes[0]; if(!sc) return;
+      root.classList.toggle('bg-custom', !!url);
+      Object.assign(sc.cfg, url ? { ar: ar || 1.5, fx:.5, fy:.5, src:{ lg:url, sm:url } } : { ar:cfg0.ar, fx:cfg0.fx, fy:cfg0.fy, src:cfg0.src });
+      sc.state = 'idle'; sc.promise = null;
+      layout(); load(sc);
+    },
     prefs, set, defaults: LB_DEFAULTS, scenes: LB_SCENES.map(s => s.id),
     next(){ sceneT = 1e9; if(!raf) return advance(); },
     preload(){ return Promise.all(scenes.map(load)); },
@@ -6807,19 +6927,105 @@ const LB_VIDEO = (() => {
   catch(e){ i = Math.floor(Math.random() * LB_VIDEOS.length); }
   return LB_VIDEOS[i] || LB_VIDEOS[0];
 })();
+/* ── the look of this device: which background the shop chose on the settings page ── */
+const BG_PHOTO_KEY = 'auto1BgPhoto';          // { url: JPEG data URL, ar } — the branch's own picture, in the backup file too
+const BG_LOOKS = ['auto','workshop','suspension','photo','plain'];
+function bgPhoto(){ const p = readJSON(BG_PHOTO_KEY); return p && /^data:image\//.test(p.url || '') ? p : null; }
+function bgLook(){
+  const l = window.AUTO1_BG ? AUTO1_BG.prefs.look : (readJSON(LB_KEY) || {}).look;
+  return !BG_LOOKS.includes(l) || (l === 'photo' && !bgPhoto()) ? 'auto' : l;
+}
+function bgFilm(){
+  const l = bgLook();
+  return l === 'auto' ? LB_VIDEO : l === 'workshop' ? LB_VIDEOS[0] : l === 'suspension' ? LB_VIDEOS[1] : null;
+}
+// swap a playing <video>'s film without a page reload (a reload would drop the quotation in progress)
+function swapFilm(v, src){
+  if((v.getAttribute('src') || '') === (src || '')) return;
+  v.pause();
+  if(src) v.src = src; else { v.removeAttribute('src'); v.load(); }
+}
+function applyLook(){
+  const l = bgLook(), root = document.getElementById('liveBg');
+  if(root) root.classList.toggle('bg-plain', l === 'plain');
+  if(window.AUTO1_BG){
+    const p = l === 'photo' && bgPhoto();
+    if(p) AUTO1_BG.picture(p.url, p.ar);
+    else if(l === 'suspension') AUTO1_BG.picture(LB_VIDEOS[1].poster, 16/9);
+    else if(root && root.classList.contains('bg-custom')) AUTO1_BG.picture(null);
+  }
+  window.dispatchEvent(new Event('auto1look'));
+}
+let syncLookPicker = () => {};
+function mountLookPicker(){
+  const file = document.getElementById('lookFile'), status = document.getElementById('lookStatus');
+  const opts = [...document.querySelectorAll('.look-opt')];
+  const sync = () => {
+    const l = bgLook(), p = bgPhoto(), own = document.getElementById('lookOwn');
+    opts.forEach(b => b.setAttribute('aria-pressed', b.dataset.look === l ? 'true' : 'false'));
+    own.classList.toggle('has', !!p);
+    own.style.backgroundImage = p ? `url(${p.url})` : '';
+    document.getElementById('lookPhotoRow').hidden = !p;
+  };
+  const choose = l => {
+    AUTO1_BG.set({ look:l, on:true });
+    applyLook(); sync();
+  };
+  opts.forEach(b => b.addEventListener('click', () => {
+    status.textContent = '';
+    if(b.dataset.look === 'photo' && !bgPhoto()) file.click(); else choose(b.dataset.look);
+  }));
+  document.getElementById('lookChange').addEventListener('click', () => file.click());
+  document.getElementById('lookRemove').addEventListener('click', () => {
+    try{ localStorage.removeItem(BG_PHOTO_KEY); }catch(e){}
+    status.textContent = '';
+    choose(AUTO1_BG.prefs.look === 'photo' ? 'auto' : AUTO1_BG.prefs.look);
+  });
+  file.addEventListener('change', async () => {
+    const f = file.files && file.files[0]; file.value = '';
+    if(!f) return;
+    status.textContent = 'กำลังเตรียมรูป…';
+    let pic;
+    try{ pic = shrinkPhoto(await fileToImage(f)); }
+    catch(e){ status.textContent = 'เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'; return; }
+    try{ localStorage.setItem(BG_PHOTO_KEY, JSON.stringify(pic)); }
+    catch(e){ status.textContent = 'พื้นที่เก็บในเครื่องเต็ม จึงใช้รูปนี้ไม่ได้'; return; }
+    choose('photo');
+    status.textContent = '✓ ใช้รูปของสาขาแล้ว';
+  });
+  document.querySelectorAll('.look-tone').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.tone)));
+  document.getElementById('lbReset').addEventListener('click', sync);
+  syncLookPicker = sync;
+  sync();
+  document.querySelectorAll('.look-tone').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === document.documentElement.dataset.theme ? 'true' : 'false'));
+}
+// at most 1600px and about 400 KB, so the picture never crowds the history and SKU list out of the browser's storage
+function shrinkPhoto(img){
+  const w0 = img.naturalWidth, h0 = img.naturalHeight, k = Math.min(1, 1600 / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  let url = '';
+  for(const q of [.8, .65, .5, .35]){ url = c.toDataURL('image/jpeg', q); if(url.length < 540000) break; }
+  return { url, ar: c.width / c.height };
+}
+
 function mountBgVideo(){
   const holder = document.getElementById('lbScenes'), root = document.getElementById('liveBg');
   const saveData = !!(navigator.connection && navigator.connection.saveData);
-  if(!LB_VIDEO || !holder || REDUCED || saveData || !window.AUTO1_BG || !AUTO1_BG.prefs.on) return;
+  if(!holder || REDUCED || saveData || !window.AUTO1_BG || !AUTO1_BG.prefs.on) return;
   const v = document.createElement('video');
   v.className = 'lb-video'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
   v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none';   // fetched only when it first plays (the hero film goes first)
-  v.addEventListener('playing', () => { v.classList.add('on'); if(root) root.classList.add('vid-on'); }, { once:true });
-  v.addEventListener('error', () => { v.remove(); if(root) root.classList.remove('vid-on'); }, { once:true });
-  v.src = window.matchMedia('(max-width:700px)').matches ? LB_VIDEO.sm : LB_VIDEO.lg;
+  const off = () => { v.classList.remove('on'); if(root) root.classList.remove('vid-on'); };
+  v.addEventListener('playing', () => { v.classList.add('on'); if(root) root.classList.add('vid-on'); });
+  v.addEventListener('error', off);
+  const small = window.matchMedia('(max-width:700px)').matches;
+  const pick = () => { const f = bgFilm(), src = f ? (small ? f.sm : f.lg) : ''; if((v.getAttribute('src') || '') !== src) off(); swapFilm(v, src); };
+  pick();
+  window.addEventListener('auto1look', () => { pick(); sync(); });
   holder.appendChild(v);
   const sync = () => {
-    const calm = document.body.dataset.view !== 'home' || document.visibilityState !== 'visible' || (root && root.classList.contains('off'))
+    const calm = !v.getAttribute('src') || document.body.dataset.view !== 'home' || document.visibilityState !== 'visible' || (root && root.classList.contains('off'))
       || document.body.classList.contains('hero-film-on');   // one film at a time: the hero's while it is on screen
     if(calm) v.pause(); else { const p = v.play(); if(p && p.catch) p.catch(() => {}); }
   };
@@ -6834,30 +7040,38 @@ function mountBgVideo(){
    the still poster; a failed load keeps the drawing. Plays only while the hero is on screen. */
 function mountHeroFilm(){
   const scene = document.querySelector('.hero.cine .cine-scene'), hero = scene && scene.closest('.hero');
-  if(!scene || !LB_VIDEO) return;
+  if(!scene) return;
   const small = window.matchMedia('(max-width:700px)').matches;
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   const v = document.createElement('video');
   v.className = 'hero-film'; v.setAttribute('aria-hidden', 'true');
   v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
   v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-  const poster = small ? LB_VIDEO.posterSm : LB_VIDEO.poster;
-  const ready = () => hero.classList.add('has-film');
-  if(poster){ v.poster = poster; const im = new Image(); im.onload = ready; im.src = poster; }
+  // the chosen film's still, the branch's own picture, or nothing (plain: the drawn scene stays)
+  const ready = () => hero.classList.toggle('has-film', bgLook() !== 'plain');
+  const still = () => {
+    const f = bgFilm(), own = bgLook() === 'photo' && bgPhoto();
+    const poster = f ? (small ? f.posterSm : f.poster) : own ? own.url : '';
+    if(poster){ v.poster = poster; const im = new Image(); im.onload = ready; im.src = poster; }
+    else { v.removeAttribute('poster'); hero.classList.remove('has-film'); }
+  };
+  still();
+  let live = false;                                  // true once the film itself may load
+  window.addEventListener('auto1look', () => { still(); if(live) go(); });
   const glow = scene.querySelector('.cine-glow');
   scene.insertBefore(v, glow ? glow.nextSibling : scene.firstChild);
   if(REDUCED || saveData) return;
   v.preload = 'auto';
-  v.addEventListener('loadeddata', ready, { once:true });
-  v.addEventListener('error', () => { v.removeAttribute('src'); }, { once:true });
+  v.addEventListener('loadeddata', ready);
+  v.addEventListener('error', () => { if(v.getAttribute('src')) v.removeAttribute('src'); });
   // the poster paints at once; the film itself waits until the page has finished loading
-  const go = () => { v.src = small ? LB_VIDEO.sm : LB_VIDEO.lg; sync(); };
+  function go(){ live = true; const f = bgFilm(); swapFilm(v, f ? (small ? f.sm : f.lg) : ''); sync(); }
   afterIntro('done', () => {     // never decode video behind the intro
     if(document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', () => setTimeout(go, 300), { once:true });
   });
   let onScreen = true;
   const sync = () => {
-    const run = onScreen && document.body.dataset.view === 'home' && document.visibilityState === 'visible';
+    const run = !!v.getAttribute('src') && onScreen && document.body.dataset.view === 'home' && document.visibilityState === 'visible';
     if(run){ const p = v.play(); if(p && p.catch) p.catch(() => {}); } else v.pause();
     document.body.classList.toggle('hero-film-on', run);   // the page background film rests meanwhile
   };
@@ -6870,6 +7084,7 @@ function mountMotion(){
   mountIntro();
   mountLiveBg();
   mountHeroFilm();
+  applyLook();
   afterIntro('done', () => setTimeout(mountBgVideo, 1200));
   mountParallax();
   mountClipFx();
@@ -7099,7 +7314,7 @@ function exportBackup(){
     history: loadHistory(),
     sku: readJSON(SKU_STORE_KEY),
     draft: readJSON(STORAGE_KEY),
-    prefs: { liveBg: readJSON(LB_KEY), docSeq: readJSON(DOC_SEQ_KEY), aiLearn: readJSON(AI_LEARN_KEY) }
+    prefs: { liveBg: readJSON(LB_KEY), docSeq: readJSON(DOC_SEQ_KEY), aiLearn: readJSON(AI_LEARN_KEY), bgPhoto: bgPhoto() }
   };
   const blob = new Blob([JSON.stringify(data)], { type:'application/json' });
   const name = `AUTO1-backup-${localISO(new Date())}.json`;
@@ -7157,6 +7372,7 @@ function mergeBackup(data){
   // document number series: the later of the two, so a restored device never reissues a number
   const ds = data.prefs && data.prefs.docSeq;
   if(ds && /^\d{8}$/.test(String(ds.day)) && +ds.n > 0) commitDocNo(makeDocNo(String(ds.day), +ds.n));
+  if(data.prefs && data.prefs.bgPhoto && /^data:image\//.test(data.prefs.bgPhoto.url || '') && !bgPhoto()){ try{ localStorage.setItem(BG_PHOTO_KEY, JSON.stringify(data.prefs.bgPhoto)); }catch(e){} }
   if(data.prefs && data.prefs.liveBg && !readJSON(LB_KEY)){ try{ localStorage.setItem(LB_KEY, JSON.stringify(data.prefs.liveBg)); }catch(e){} }
   // what the AI learned on the other device: names this device has not learned yet
   if(data.prefs && data.prefs.aiLearn && data.prefs.aiLearn.prices){
@@ -7185,6 +7401,7 @@ function importBackup(file){
       return;
     }
     if(res.draft) load();
+    if(window.AUTO1_BG){ AUTO1_BG.set(readJSON(LB_KEY) || {}); applyLook(); syncLookPicker(); }
     renderBackupPanel(); renderHomeStats();
     backupStatus(`✅ กู้คืนแล้ว: เพิ่มใบเสนอราคา ${res.added} ใบ` + (res.sku ? ` · SKU ${res.sku} รายการ` : '') + (res.draft ? ' · ข้อมูลร้านและใบที่กำลังทำ' : '') + ' — ของเดิมในเครื่องยังอยู่ครบ');
   };
@@ -7238,7 +7455,7 @@ function mountContactView(){
   const g = id => document.getElementById(id)?.value || document.getElementById(id)?.textContent || '';
   set('ccName', g('shopLegalName') || g('shopName'));
   set('ccBranch', g('shopBranch'));
-  set('ccPhone', g('shopBranchPhone') || g('shopPhone'));
+  set('ccPhone', shopPhoneValue());
   set('ccAddress', g('shopAddress'));
 }
 
@@ -7370,7 +7587,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('rowCountInput').addEventListener('keydown', e=>{
     if(e.key==='Enter'){ e.preventDefault(); applyRowCount(); }
   });
+  mountBranchForm();
   load();
+  mountLookPicker();
   if(window.matchMedia('(max-width:900px)').matches && (document.getElementById('shopLegalName').value||'').trim()){
     setShopFold(true);
   }

@@ -801,13 +801,13 @@ function scheduleSave(){
 }
 function shopDefaults(){
   var d = { sBrand:'AUTO 1', sTag:'อะไหล่แท้ - อะไหล่เทียบ คุณภาพมั่นใจ',
-    sLegal:'บริษัท ซีอาร์ซี ไทวัสดุ จำกัด (สาขาออโต้วัน ฟิวเจอร์พาร์ครังสิต)', sAddr:'94/6 ถนนพหลโยธิน ต.ประชาธิปัตย์ อ.ธัญบุรี จ.ปทุมธานี 12130',
-    sTax:'', sBranch:'00109', sPhone:'' };
+    sLegal:'บริษัท ซีอาร์ซี ไทวัสดุ จำกัด (สาขาออโต้วัน)', sAddr:'',
+    sTax:'', sBranch:'', sPhone:'' };
   try{                                              // reuse what was set in the full version on this device
     var m = JSON.parse(localStorage.getItem(MAIN_KEY));
     if(m){
       if(m.shopTag) d.sTag = m.shopTag; if(m.shopLegalName) d.sLegal = m.shopLegalName; if(m.shopAddress) d.sAddr = m.shopAddress;
-      if(m.shopTaxId) d.sTax = m.shopTaxId; if(m.shopBranchCode) d.sBranch = m.shopBranchCode; if(m.shopPhone) d.sPhone = m.shopPhone;
+      if(m.shopTaxId) d.sTax = m.shopTaxId; if(m.shopBranchCode) d.sBranch = m.shopBranchCode; if(m.shopPhone || m.shopBranchPhone) d.sPhone = m.shopPhone || m.shopBranchPhone;
     }
   }catch(e){}
   return d;
@@ -867,7 +867,7 @@ if(document.addEventListener){
   document.addEventListener('blur', function(e){ var t = e.target && e.target.tagName; if(t === 'INPUT' || t === 'TEXTAREA') typing(false); }, true);
 }
 buildSkuIndex(); load(); wire(); renderRows(); recalc(); validate(); buildSheet();
-toggleShop(!($('sBrand').value && $('sLegal').value));
+toggleShop(!($('sBrand').value && $('sLegal').value && trim($('sPhone').value)));
 </script>
 </body>
 </html>
