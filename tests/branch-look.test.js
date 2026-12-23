@@ -104,15 +104,23 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
   ok(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'tone button');
   const tone = () => p.evaluate(() => { const d = document.documentElement.dataset; return [d.theme, d.brand || '', getComputedStyle(document.querySelector('.topnav')).backgroundColor, localStorage.getItem('auto1UiTheme')].join(); });
   await p.click('.look-tone[data-tone=auto1]');
-  ok(await tone() === 'light,auto1,rgb(255, 222, 23),auto1', 'AUTO1 tone: yellow bar, saved');
+  ok(await tone() === 'light,auto1,rgb(29, 86, 167),auto1', 'AUTO1 tone: blue bar, saved');
   await p.reload(); await p.waitForTimeout(300);
-  ok(await tone() === 'light,auto1,rgb(255, 222, 23),auto1', 'AUTO1 tone survives a reload');
-  await p.evaluate(() => toggleTheme());
-  ok((await tone()).startsWith('dark,,'), 'moon button goes dark and drops the brand');
-  await p.evaluate(() => toggleTheme());
-  ok((await tone()).startsWith('light,auto1,'), 'and comes back to the AUTO1 tone');
+  ok(await tone() === 'light,auto1,rgb(29, 86, 167),auto1', 'AUTO1 tone survives a reload');
   await p.evaluate(() => applyTheme('light'));
   ok((await tone()).startsWith('light,,'), 'the pearl and gold tone is still there');
+  const fresh = await open();
+  ok(await fresh.evaluate(() => uiTone()) === 'auto1', 'a device that never chose opens in the AUTO1 tone');
+  await fresh.evaluate(() => applyTheme('dark')); await fresh.reload(); await fresh.waitForTimeout(300);
+  ok(await fresh.evaluate(() => uiTone()) === 'dark', 'a saved dark tone is kept');
+  await fresh.evaluate(() => applyTheme('auto1'));
+  // the shop is changed on the settings page only
+  await fresh.evaluate(() => showView('quote'));
+  ok(await fresh.isHidden('#shopTaxId') && await fresh.isVisible('#shopSummary') && !(await fresh.$('#view-quote [contenteditable=true]')), 'the quotation form only shows the shop');
+  await fresh.click('#shopFold'); await fresh.waitForTimeout(300);
+  await fresh.fill('#bfName', 'AUTO 1 ทดสอบ'); await fresh.fill('#bfBranch', 'สาขา <b>เอ</b>'); await fresh.fill('#bfTax', '123');
+  ok((await fresh.textContent('#bfStatus')).includes('ไม่ถูกต้อง'), 'a wrong tax number is flagged in settings');
+  ok(await fresh.textContent('#shopName') === 'AUTO 1 ทดสอบ' && (await fresh.textContent('#shopSummary')).includes('สาขา <b>เอ</b>'), 'settings reach the form, as plain text');
 
   for(const old of ['auto', 'workshop']){
     const o = await open({ auto1LiveBg: { look: old } });
