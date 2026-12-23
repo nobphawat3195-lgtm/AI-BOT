@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ระบบใบเสนอราคาอะไหล่รถยนต์</title>
-<script>try{var t=localStorage.getItem('auto1UiTheme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<script>try{var t=localStorage.getItem('auto1UiTheme');var d=document.documentElement;if(t==='auto1'){d.dataset.brand=t;t='light'}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
 <script>try{var n=new Date(),d=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);if(localStorage.getItem('auto1IntroDay')!==d&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2475,6 +2475,66 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   #heroBranch{letter-spacing:.14em}
   .look-tones{display:flex;gap:10px;flex-wrap:wrap}
   .look-tone{padding:10px 18px;min-height:44px}
+  /* ── AUTO1 tone: after the company's own site (auto1.co.th): yellow bar, company blue, flat pale page,
+     white cards, pill buttons. Sits on the light theme; html[data-brand="auto1"][data-theme="light"] ── */
+  .tone-dot{display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:50%;vertical-align:-2px;background:linear-gradient(90deg,#ffde17 50%,#1d56a7 50%)}
+  html[data-brand="auto1"][data-theme="light"]{--a-y:#ffde17;--a-b:#1d56a7;--a-soft:#e4edfa;--bg:#f3f6f9;--ink:#111827;--ink-1:#111827;--sub:#52627a;--pearl:#f3f6f9;
+    --blue:#1d56a7;--blue2:#1d56a7;--cyan:#1d56a7;--gold:#1d56a7;--amber:#1d56a7;--gold-1:#ffde17;--gold-2:#1d56a7;--gold-3:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] body{background:#f3f6f9!important}
+  html[data-brand="auto1"][data-theme="light"] .live-bg,html[data-brand="auto1"][data-theme="light"] body::before,html[data-brand="auto1"][data-theme="light"] body::after,html[data-brand="auto1"][data-theme="light"] .wrap::before,html[data-brand="auto1"][data-theme="light"] .aurora,html[data-brand="auto1"][data-theme="light"] .topline{display:none!important}
+  /* the bar: full-bleed yellow with a soft edge (a border image paints outside without widening the page) */
+  html[data-brand="auto1"][data-theme="light"] .topnav{background:#ffde17!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    border-image:linear-gradient(#ffde17 calc(100% - 7px),rgba(15,23,42,.24) calc(100% - 7px),transparent) fill 0/0/24px 100vw 7px!important}
+  html[data-brand="auto1"][data-theme="light"]{scroll-padding-top:76px}
+  html[data-brand="auto1"][data-theme="light"] .topnav{position:sticky!important;top:0;z-index:80}
+  html[data-brand="auto1"][data-theme="light"] .tn-bell{width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;flex:0 0 40px}
+  @media (max-width:640px){html[data-brand="auto1"][data-theme="light"] .tn-user-text,html[data-brand="auto1"][data-theme="light"] .tn-caret{display:none} html[data-brand="auto1"][data-theme="light"] .topnav{flex-wrap:nowrap!important} html[data-brand="auto1"][data-theme="light"] .tn-tools{width:auto!important;margin-left:auto!important}}
+  html[data-brand="auto1"][data-theme="light"] .banner{background:linear-gradient(110deg,#17468a,#1d56a7 60%,#2467c4)!important;border-bottom:4px solid #ffde17!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-name,html[data-brand="auto1"][data-theme="light"] .tn-uname{color:#1d56a7!important;-webkit-text-fill-color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-sub,html[data-brand="auto1"][data-theme="light"] .tn-urole,html[data-brand="auto1"][data-theme="light"] .tn-caret{color:#3f4a5a!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-item{color:#1f2937!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-item:hover{color:#1d56a7!important;background:rgba(255,255,255,.55)!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-item.on{color:#fff!important;background:#1d56a7!important;border-radius:999px!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-item.on::after{display:none!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-bell{border-color:transparent!important;color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-avatar{background:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-logo,html[data-brand="auto1"][data-theme="light"] .sf-l img{box-shadow:none!important}
+  /* cards */
+  html[data-brand="auto1"][data-theme="light"] .lb-on .stat-card,html[data-brand="auto1"][data-theme="light"] .lb-on .panel-card,html[data-brand="auto1"][data-theme="light"] .lb-on .service-card,html[data-brand="auto1"][data-theme="light"] .stat-card,html[data-brand="auto1"][data-theme="light"] .panel-card,html[data-brand="auto1"][data-theme="light"] .service-card,html[data-brand="auto1"][data-theme="light"] .toolbar,html[data-brand="auto1"][data-theme="light"] .site-foot,html[data-brand="auto1"][data-theme="light"] .sku-bar,html[data-brand="auto1"][data-theme="light"] .doc,html[data-brand="auto1"][data-theme="light"] .ai-panel{
+    background:#fff!important;border:1px solid #e5ebf3!important;box-shadow:0 1px 3px rgba(15,23,42,.06)!important}
+  html[data-brand="auto1"][data-theme="light"] .lb-on .stat-card:hover,html[data-brand="auto1"][data-theme="light"] .lb-on .service-card:hover{border-color:#9dbbe4!important;box-shadow:0 8px 22px rgba(29,86,167,.14)!important}
+  html[data-brand="auto1"][data-theme="light"] .stat-card,html[data-brand="auto1"][data-theme="light"] .lb-on .stat-card{border-bottom:3px solid #ffde17!important}
+  html[data-brand="auto1"][data-theme="light"] .stat-ico,html[data-brand="auto1"][data-theme="light"] .service-card .sc-ico{background:#e4edfa!important;color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .lb-on .view-head p,html[data-brand="auto1"][data-theme="light"] .lb-on .stat-foot-note,html[data-brand="auto1"][data-theme="light"] .lb-on .section-label{color:#52627a!important}
+  html[data-brand="auto1"][data-theme="light"] body[data-view="home"] .stat-foot-note,html[data-brand="auto1"][data-theme="light"] body[data-view="home"] #view-home .section-label{background:none;box-shadow:none;padding-left:0;color:#52627a!important}
+  html[data-brand="auto1"][data-theme="light"] .hero,html[data-brand="auto1"][data-theme="light"] .hero.cine{border:0!important;box-shadow:none!important}
+  /* buttons */
+  html[data-brand="auto1"][data-theme="light"] .btn{border-radius:999px!important}
+  html[data-brand="auto1"][data-theme="light"] .btn-print{background:#1d56a7!important;color:#fff!important;box-shadow:none!important}
+  html[data-brand="auto1"][data-theme="light"] .btn-print::after{background:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .btn-ghost,html[data-brand="auto1"][data-theme="light"] .btn-ghost:hover,html[data-brand="auto1"][data-theme="light"] .upload-btn{color:#1d56a7!important;border-color:#b9cdea!important}
+  html[data-brand="auto1"][data-theme="light"] .cine-cta .btn-print,html[data-brand="auto1"][data-theme="light"] .mbar .btn-print{background:#ffde17!important;color:#111827!important}
+  html[data-brand="auto1"][data-theme="light"] .cine-cta .btn-print::after,html[data-brand="auto1"][data-theme="light"] .mbar .btn-print::after{background:#ffde17!important}
+  html[data-brand="auto1"][data-theme="light"] .add-row-btn{color:#1d56a7!important;border-color:#9dbbe4!important}
+  /* the quotation editor */
+  html[data-brand="auto1"][data-theme="light"] .party-label,html[data-brand="auto1"][data-theme="light"] .shop-fold,html[data-brand="auto1"][data-theme="light"] .linklike,html[data-brand="auto1"][data-theme="light"] .sf-links a{color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] table.items th,html[data-brand="auto1"][data-theme="light"] .mini-table th{background:#e4edfa!important;color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] table.items tr.grp-row td{background:#f0f5fc!important;color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] table.items td.sku-auto input{color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .field input:focus,html[data-brand="auto1"][data-theme="light"] .field textarea:focus,html[data-brand="auto1"][data-theme="light"] table.items input:focus{border-color:#1d56a7!important;box-shadow:0 0 0 3px rgba(29,86,167,.18)!important}
+  html[data-brand="auto1"][data-theme="light"] .grand{background:#e4edfa!important;border:0!important;border-bottom:4px solid #ffde17!important;border-radius:16px!important;padding:12px 16px!important}
+  html[data-brand="auto1"][data-theme="light"] .grand .gv{color:#1d56a7!important;-webkit-text-fill-color:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .qflow button.on{background:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .tab-btn.on{color:#1d56a7;background:#e4edfa}
+  html[data-brand="auto1"][data-theme="light"] .mbar .t b{color:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .rep-bar-fill{background:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .ai-tag{background:#e4edfa;color:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .ai-tag.ai-unknown{background:#fdecef;color:#c4213c}
+  html[data-brand="auto1"][data-theme="light"] .ai-check{border-color:#b9cdea;background:#f5f9ff}
+  html[data-brand="auto1"][data-theme="light"] .ai-check button{border-color:#1d56a7;color:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .backup-nudge{background:#fff9d6;border-color:#ffde17;color:#4a3f00}
+  html[data-brand="auto1"][data-theme="light"] .look-opt[aria-pressed="true"],html[data-brand="auto1"][data-theme="light"] .look-tone[aria-pressed="true"]{border-color:#1d56a7;background:#e4edfa}
+  html[data-brand="auto1"][data-theme="light"] .look-plain{background:#e4edfa}
   /* a picture other than the built-in photo has no lamps where its glints would be */
   .live-bg.bg-custom .lb-glow,.live-bg.bg-custom .lb-scan{display:none}
   .live-bg.bg-plain .lb-scenes,.live-bg.bg-plain .lb-graphics,.live-bg.bg-plain .lb-cine i:not(.cv){display:none!important}
@@ -2571,6 +2631,7 @@ html[data-theme="light"] .field-hint.ok{color:#0f8a55}
 .shop-warn{margin:10px 0 0;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.5;background:rgba(255,200,97,.14);color:#ffd88a;border:1px solid rgba(255,200,97,.35)}
 html[data-theme="light"] .shop-warn{background:#fff6e0;color:#7a5410;border-color:#e9cf8c}
 .dfrow.dfuntil b{font-weight:600;color:var(--ink)}
+@media screen{.dfrow.dfuntil b{color:#fff}}   /* it sits on the dark banner in every tone */
 .sign-cust{font-size:13.5px;color:var(--sub);padding:7px 0;min-height:34px}
 .terms-preview{margin:8px 2px 0;font-size:12.5px;color:var(--sub);line-height:1.5}
 table.items .type-select{display:block;margin-top:4px;width:auto;max-width:100%;border:1px solid var(--line2);border-radius:6px;background:var(--input-bg);color:var(--sub);font:500 11.5px/1.2 var(--font);padding:4px 6px;cursor:pointer}
@@ -3633,6 +3694,7 @@ html.intro body{overflow:hidden}
       <div class="look-tones" role="group" aria-labelledby="lookToneLabel">
         <button type="button" class="look-tone" data-tone="light">สว่าง (มุก–ทอง)</button>
         <button type="button" class="look-tone" data-tone="dark">มืด (น้ำเงิน–เงิน)</button>
+        <button type="button" class="look-tone" data-tone="auto1"><i class="tone-dot" aria-hidden="true"></i>AUTO1 (เหลือง–น้ำเงิน)</button>
       </div>
     </div>
     <div class="service-grid">
@@ -5725,20 +5787,29 @@ function setShopFold(collapsed){
   btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
 }
 
+// tones: light (pearl & gold), dark (AMG chrome), auto1 (the company's yellow & blue: the light theme + data-brand)
+const UI_LIGHT_KEY = 'auto1UiLight';           // which light tone the moon button returns to
+function uiTone(){ const d = document.documentElement.dataset; return d.theme === 'dark' ? 'dark' : d.brand === 'auto1' ? 'auto1' : 'light'; }
 function applyTheme(mode, remember = true){
-  const m = mode === 'dark' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = m;
+  const m = ['dark','auto1'].includes(mode) ? mode : 'light', dark = m === 'dark', root = document.documentElement;
+  root.dataset.theme = dark ? 'dark' : 'light';
+  if(m === 'auto1') root.dataset.brand = m; else delete root.dataset.brand;
   document.querySelectorAll('.look-tone').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === m ? 'true' : 'false'));
-  if(remember){ try{ localStorage.setItem('auto1UiTheme', m); }catch(e){} }   // only a tap on the toggle is remembered; otherwise follow the device
+  if(remember){ try{ localStorage.setItem('auto1UiTheme', m); if(!dark) localStorage.setItem(UI_LIGHT_KEY, m); }catch(e){} }   // only a tap is remembered; otherwise follow the device
+  let bar = document.querySelector('meta[name=theme-color]');      // the phone's status bar: company blue in the AUTO1 tone
+  if(m === 'auto1'){ if(!bar){ bar = document.createElement('meta'); bar.name = 'theme-color'; document.head.appendChild(bar); } bar.content = '#1d56a7'; }
+  else if(bar) bar.remove();
+  window.dispatchEvent(new Event('auto1look'));                    // the page backdrop stops in the AUTO1 tone and comes back in the others
   const btn = document.getElementById('tnTheme');
   if(btn){
-    const dark = m === 'dark';
     btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
     btn.title = dark ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด';
   }
 }
 function toggleTheme(){
-  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  let back = 'light';
+  try{ back = localStorage.getItem(UI_LIGHT_KEY) || 'light'; }catch(e){}
+  applyTheme(uiTone() === 'dark' ? back : 'dark');
 }
 
 // bahtText() lives in the SHARED-HELPERS block (same code as lite.html, tested by tests/bahttext.test.js)
@@ -6612,7 +6683,7 @@ function mountLiveBg(){
      drawn, no pointer easing, no scroll) it also sleeps until the next scroll or pointer move. */
   let raf = 0, last = 0, ax = 0, wroteHolder = '', wroteGfx = '', wroteSy = '', fxOn = false, odd = false, acc = 0;
   let gated = !!INTRO_GATE.done;
-  const wantRun = () => prefs.on && !still && !gated && document.visibilityState === 'visible' && document.body.dataset.view === 'home';
+  const wantRun = () => prefs.on && uiTone() !== 'auto1' && !still && !gated && document.visibilityState === 'visible' && document.body.dataset.view === 'home';
   const clearFx = () => { if(ctx) ctx.clearRect(0, 0, cvs.width, cvs.height); };
   const fxCheck = () => { fxOn = !!ctx && prefs.motion > 0 && getComputedStyle(cvs).display !== 'none'; if(!fxOn) clearFx(); };
   function tick(now){
@@ -6649,7 +6720,7 @@ function mountLiveBg(){
   function stop(){ cancelAnimationFrame(raf); raf = 0; }
   function sync(){ if(wantRun()){ fxCheck(); start(); } else { stop(); clearFx(); } }
   new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:['data-view'] });
-  new MutationObserver(sync).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+  new MutationObserver(sync).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme','data-brand'] });
   document.addEventListener('visibilitychange', sync);
   afterIntro('done', () => { gated = false; sync(); });
 
@@ -6929,7 +7000,7 @@ function mountLookPicker(){
   document.getElementById('lbReset').addEventListener('click', sync);
   syncLookPicker = sync;
   sync();
-  document.querySelectorAll('.look-tone').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === document.documentElement.dataset.theme ? 'true' : 'false'));
+  document.querySelectorAll('.look-tone').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === uiTone() ? 'true' : 'false'));
 }
 // at most 1600px and about 400 KB, so the picture never crowds the history and SKU list out of the browser's storage
 function shrinkPhoto(img){
@@ -6957,7 +7028,7 @@ function mountBgVideo(){
   window.addEventListener('auto1look', () => { pick(); sync(); });
   holder.appendChild(v);
   const sync = () => {
-    const calm = !v.getAttribute('src') || document.body.dataset.view !== 'home' || document.visibilityState !== 'visible' || (root && root.classList.contains('off'))
+    const calm = !v.getAttribute('src') || uiTone() === 'auto1' || document.body.dataset.view !== 'home' || document.visibilityState !== 'visible' || (root && root.classList.contains('off'))
       || document.body.classList.contains('hero-film-on');   // one film at a time: the hero's while it is on screen
     if(calm) v.pause(); else { const p = v.play(); if(p && p.catch) p.catch(() => {}); }
   };
@@ -7482,7 +7553,7 @@ function mountQuoteFlow(){
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
-  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
+  applyTheme(uiTone(), false);
   const themeBtn = document.getElementById('tnTheme');
   if(themeBtn) themeBtn.addEventListener('click', toggleTheme);
   mountNav();

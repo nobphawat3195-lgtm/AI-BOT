@@ -102,6 +102,17 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
   ok((await state()).look === 'auto', 'removing the photo returns to the films');
   await p.click('.look-tone[data-tone=dark]');
   ok(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'tone button');
+  const tone = () => p.evaluate(() => { const d = document.documentElement.dataset; return [d.theme, d.brand || '', getComputedStyle(document.querySelector('.topnav')).backgroundColor, localStorage.getItem('auto1UiTheme')].join(); });
+  await p.click('.look-tone[data-tone=auto1]');
+  ok(await tone() === 'light,auto1,rgb(255, 222, 23),auto1', 'AUTO1 tone: yellow bar, saved');
+  await p.reload(); await p.waitForTimeout(300);
+  ok(await tone() === 'light,auto1,rgb(255, 222, 23),auto1', 'AUTO1 tone survives a reload');
+  await p.evaluate(() => toggleTheme());
+  ok((await tone()).startsWith('dark,,'), 'moon button goes dark and drops the brand');
+  await p.evaluate(() => toggleTheme());
+  ok((await tone()).startsWith('light,auto1,'), 'and comes back to the AUTO1 tone');
+  await p.evaluate(() => applyTheme('light'));
+  ok((await tone()).startsWith('light,,'), 'the pearl and gold tone is still there');
 
   // devices already in use keep what they had
   let q = await open({ autoPartsQuotationDraft: { shopBranch:'สาขาฟิวเจอร์รังสิต', shopBranchPhone:'025508104', shopPhone:'', shopAddress:'ที่อยู่เดิม', shopLegalName:'บริษัทเดิม' } });
