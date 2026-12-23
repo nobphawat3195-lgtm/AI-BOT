@@ -10,3 +10,7 @@
 | ช่างส่องตรวจใต้ท้อง | cottonbro studio https://www.pexels.com/video/4489809/ | Pexels License |
 | ช่างเดินเข้าไปที่รถ | Vitaliy Izonin https://www.pexels.com/video/20693188/ | Pexels License |
 | รถถูกยกขึ้น | https://mixkit.co/free-stock-video/lifting-a-car-inside-a-workshop-17133/ | Mixkit License |
+
+## `auto1-wheel3d.mp4` / `-sm.mp4` (ตัวเลือก “3D ช่างขันล้อ”)
+
+เรนเดอร์เองด้วย Blender 5 วินาที วนต่อเนื่อง ต้นฉบับ `3d/scene.py` แปลงเป็นวิดีโอด้วย `3d/encode.sh`

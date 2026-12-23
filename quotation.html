@@ -3691,6 +3691,7 @@ html.intro body{overflow:hidden}
         <button type="button" class="look-opt" data-look="oil"><span class="look-pic" style="background-image:url(assets/bg/auto1-oil-sm.webp)"></span>เติมน้ำมันเครื่อง</button>
         <button type="button" class="look-opt" data-look="shop"><span class="look-pic" style="background-image:url(assets/bg/auto1-shop-sm.webp)"></span>หน้าร้าน AUTO1</button>
         <button type="button" class="look-opt" data-look="suspension"><span class="look-pic" style="background-image:url(assets/video/auto1-suspension-sm.webp)"></span>งานช่วงล่าง</button>
+        <button type="button" class="look-opt" data-look="wheel3d"><span class="look-pic" style="background-image:url(assets/video/auto1-wheel3d-sm.webp)"></span>3D ช่างขันล้อ</button>
         <button type="button" class="look-opt" data-look="turns"><span class="look-pic look-duo"><i style="background-image:url(assets/video/auto1-lift-sm.webp)"></i><i style="background-image:url(assets/bg/auto1-oil-sm.webp)"></i></span>สลับอัตโนมัติ</button>
         <button type="button" class="look-opt" data-look="plain"><span class="look-pic look-plain"></span>พื้นเรียบ</button>
         <button type="button" class="look-opt" data-look="photo"><span class="look-pic look-own" id="lookOwn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>รูปของสาขา</button>
@@ -6470,7 +6471,7 @@ const LB_DEFAULTS = {
   fadeSeconds: 2.4,    // crossfade length
   motion: 1,           // 0 = still photos, 1 = normal, 2 = strong parallax / drift
   bright: 1,           // how much of the photo shows through the navy grade
-  look: 'lift'         // lift (the cover film) | oil (photo) | shop (the shop front) | turns (all four, by visit) | suspension | photo (the branch's own) | plain
+  look: 'lift'         // lift (the cover film) | oil (photo) | shop (the shop front) | turns (all four, by visit) | suspension | wheel3d (3D render) | photo (the branch's own) | plain
 };
 const LB_KEY = 'auto1LiveBg';
 const LB_BLUE = 'rgba(130,185,255,.9)', LB_ICE = 'rgba(205,225,255,.9)', LB_WARM = 'rgba(255,195,95,.95)';
@@ -6917,6 +6918,7 @@ const LB_LIFT = { lg:'assets/video/auto1-lift.mp4', sm:'assets/video/auto1-lift-
 const LB_OIL = { poster:'assets/bg/auto1-oil.webp', posterSm:'assets/bg/auto1-oil-sm.webp' };   // a still, no film
 const LB_SHOP = { poster:'assets/bg/auto1-shop.webp', posterSm:'assets/bg/auto1-shop-sm.webp' };   // the shop front, no branch name or phone on it
 const LB_SUSP = { lg:'assets/video/auto1-suspension.mp4', sm:'assets/video/auto1-suspension-sm.mp4', poster:'assets/video/auto1-suspension.webp', posterSm:'assets/video/auto1-suspension-sm.webp' };
+const LB_WHEEL3D = { lg:'assets/video/auto1-wheel3d.mp4', sm:'assets/video/auto1-wheel3d-sm.mp4', poster:'assets/video/auto1-wheel3d.webp', posterSm:'assets/video/auto1-wheel3d-sm.webp' };   // 3D render, only when chosen
 // "turns": one of the four per visit (auto1BgClip remembers the last one)
 const LB_TURN = (() => {
   const all = [LB_LIFT, LB_OIL, LB_SHOP, LB_SUSP];
@@ -6927,13 +6929,13 @@ const LB_TURN = (() => {
 })();
 /* ── the look of this device: which background the shop chose on the settings page ── */
 const BG_PHOTO_KEY = 'auto1BgPhoto';          // { url: JPEG data URL, ar } — the branch's own picture, in the backup file too
-const BG_LOOKS = ['lift','oil','shop','turns','suspension','photo','plain'];   // older saved names 'auto' and 'workshop' (the film with sparks) read as 'lift'
+const BG_LOOKS = ['lift','oil','shop','turns','suspension','wheel3d','photo','plain'];   // older saved names 'auto' and 'workshop' (the film with sparks) read as 'lift'
 function bgPhoto(){ const p = readJSON(BG_PHOTO_KEY); return p && /^data:image\//.test(p.url || '') ? p : null; }
 function bgLook(){
   const l = window.AUTO1_BG ? AUTO1_BG.prefs.look : (readJSON(LB_KEY) || {}).look;
   return !BG_LOOKS.includes(l) || (l === 'photo' && !bgPhoto()) ? 'lift' : l;
 }
-function bgFilm(){ return { lift:LB_LIFT, oil:LB_OIL, shop:LB_SHOP, turns:LB_TURN, suspension:LB_SUSP }[bgLook()] || null; }
+function bgFilm(){ return { lift:LB_LIFT, oil:LB_OIL, shop:LB_SHOP, turns:LB_TURN, suspension:LB_SUSP, wheel3d:LB_WHEEL3D }[bgLook()] || null; }
 // swap a playing <video>'s film without a page reload (a reload would drop the quotation in progress)
 function swapFilm(v, src){
   if((v.getAttribute('src') || '') === (src || '')) return;
@@ -6946,7 +6948,7 @@ function applyLook(){
   if(window.AUTO1_BG){
     const p = l === 'photo' && bgPhoto();
     if(p) AUTO1_BG.picture(p.url, p.ar);
-    else if([LB_LIFT, LB_SUSP, LB_SHOP].includes(bgFilm())) AUTO1_BG.picture(bgFilm().poster, 16/9);
+    else if([LB_LIFT, LB_SUSP, LB_SHOP, LB_WHEEL3D].includes(bgFilm())) AUTO1_BG.picture(bgFilm().poster, 16/9);
     else if(root && root.classList.contains('bg-custom')) AUTO1_BG.picture(null);
   }
   window.dispatchEvent(new Event('auto1look'));
