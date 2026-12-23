@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ระบบใบเสนอราคาอะไหล่รถยนต์</title>
-<script>try{var t=localStorage.getItem('auto1UiTheme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<script>(function(){var d=document.documentElement,t='';try{t=localStorage.getItem('auto1UiTheme')}catch(e){}if(t==='dark'||t==='light')d.dataset.theme=t;else{d.dataset.theme='light';d.dataset.brand='auto1'}})()</script>
 <script>try{var n=new Date(),d=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);if(localStorage.getItem('auto1IntroDay')!==d&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,14 +94,12 @@ html,body{background:var(--bg);color:var(--ink);font-family:var(--font)}
 }
 .brand-logo img{width:100%;height:100%;object-fit:cover}
 .logo-text{font-size:13px;font-weight:800;line-height:1.1;text-align:center;color:#fff;letter-spacing:.5px}
-.logo-edit{font-size:10px;color:#bcd3f7;margin-top:5px;cursor:pointer;text-decoration:underline;display:inline-block}
 .brand-name{font-size:20px;font-weight:700;outline:none;line-height:1.3;min-width:120px}
 .brand-tag{font-size:12px;color:#bcd3f7;margin-top:2px;outline:none}
 .brand-name:empty::before,.brand-tag:empty::before{content:attr(data-ph);color:#7f9ac2}
 .branch-info{font-size:11px;color:#cfe0fb;margin-bottom:8px}
 .shop-small{display:none}   /* paper only: the shop's company details, small, under the logo */
-.branch-info span[contenteditable]{outline:none}
-.branch-info span[contenteditable]:empty::before{content:attr(data-ph);color:#8fa9d1}
+.branch-info span[data-ph]:empty::before{content:attr(data-ph);color:#8fa9d1}
 
 /* FROM / TO */
 .fromto-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
@@ -1797,7 +1795,7 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   table.items td:nth-child(2) input:placeholder-shown,
   table.items td:nth-child(3) input:placeholder-shown{border-bottom:1px dashed #999!important}
   input::placeholder,textarea::placeholder{color:transparent!important;opacity:0!important}
-  .del-btn,.ins-btn,.add-row-btn,.upload-btn,.remove-photo,.logo-edit{display:none!important}
+  .del-btn,.ins-btn,.add-row-btn,.upload-btn,.remove-photo{display:none!important}
 
   /* totals / signatures / notes */
   .totals-wrap{break-inside:avoid;page-break-inside:avoid}
@@ -1911,6 +1909,8 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   .party-card>.party-label{display:flex;align-items:center;gap:8px}
   .party-card.is-collapsed>.field,
   .party-card.is-collapsed>.field-row3{display:none}
+    .shop-sum{display:grid;gap:4px;font-size:14px;line-height:1.55;color:var(--sub);overflow-wrap:anywhere}
+    .shop-sum b{color:var(--ink);font-weight:600}
   .field-hint{font-size:12.5px;line-height:1.45;color:#fb7185;margin:5px 2px 0}
   .form-alert{
     margin:0 0 12px;padding:11px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;
@@ -1932,9 +1932,6 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   .trow.disc input{width:84px}
   .trow.disc select,.trow.vat select{width:auto;min-height:36px;margin-left:0}
   .totals{max-width:420px}
-  .ico-sun{display:none}
-  html[data-theme="light"] .ico-sun{display:block}
-  html[data-theme="light"] .ico-moon{display:none}
 
   /* hero type: heavier Thai so vowels stay attached and the line is easy to read */
   .hero.cine h1{
@@ -2284,6 +2281,13 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   .lb-video{filter:saturate(1.08) contrast(1.04)}
   /* hero frame: the AI film behind the headline; the drawn car and mechanic give way, the HUD card stays */
   .hero-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%;pointer-events:none;filter:saturate(1.06) contrast(1.05)}
+  @media (max-width:640px){.hero.is-shop .cine-lede{visibility:hidden}}   /* it would run across the shop sign */
+  .hero.no-hud .cine-blueprint,.hero.no-hud .clip-hud{display:none!important}
+  /* a still cover (no film) breathes slowly instead */
+  .hero-film:not([src]){animation:heroDrift 26s ease-in-out infinite alternate;transform-origin:60% 60%}
+  @keyframes heroDrift{from{transform:scale(1)}to{transform:scale(1.07)}}
+  body:not([data-view="home"]) .hero-film{animation-play-state:paused}
+  @media (prefers-reduced-motion:reduce){.hero-film:not([src]){animation:none}}
   .hero.has-film .clip-bg,.hero.has-film .clip-stage,.hero.has-film .clip-fx,.hero.has-film .cine-glow{display:none}
   .hero.has-film .cine-grid{opacity:.35}
   .hero.has-film .cine-blueprint{opacity:1}
@@ -2475,6 +2479,66 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   #heroBranch{letter-spacing:.14em}
   .look-tones{display:flex;gap:10px;flex-wrap:wrap}
   .look-tone{padding:10px 18px;min-height:44px}
+  /* ── AUTO1 tone: after the company's own site (auto1.co.th): company blue leads, yellow only as an accent; flat pale page,
+     white cards, pill buttons. Sits on the light theme; html[data-brand="auto1"][data-theme="light"] ── */
+  .tone-dot{display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:50%;vertical-align:-2px;background:linear-gradient(90deg,#1d56a7 65%,#ffde17 65%)}
+  html[data-brand="auto1"][data-theme="light"]{--a-y:#ffde17;--a-b:#1d56a7;--a-soft:#e4edfa;--bg:#f3f6f9;--ink:#111827;--ink-1:#111827;--sub:#52627a;--pearl:#f3f6f9;
+    --blue:#1d56a7;--blue2:#1d56a7;--cyan:#1d56a7;--gold:#1d56a7;--amber:#1d56a7;--gold-1:#ffde17;--gold-2:#1d56a7;--gold-3:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] body{background:#f3f6f9!important}
+  html[data-brand="auto1"][data-theme="light"] .live-bg,html[data-brand="auto1"][data-theme="light"] body::before,html[data-brand="auto1"][data-theme="light"] body::after,html[data-brand="auto1"][data-theme="light"] .wrap::before,html[data-brand="auto1"][data-theme="light"] .aurora,html[data-brand="auto1"][data-theme="light"] .topline{display:none!important}
+  /* the bar: full-bleed company blue, a thin yellow line and a soft edge (a border image paints outside without widening the page) */
+  html[data-brand="auto1"][data-theme="light"] .topnav{background:#1d56a7!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    border-image:linear-gradient(#1d56a7 calc(100% - 10px),#ffde17 calc(100% - 10px) calc(100% - 7px),rgba(15,23,42,.24) calc(100% - 7px),transparent) fill 0/0/24px 100vw 7px!important}
+  html[data-brand="auto1"][data-theme="light"]{scroll-padding-top:76px}
+  html[data-brand="auto1"][data-theme="light"] .topnav{position:sticky!important;top:0;z-index:80}
+  html[data-brand="auto1"][data-theme="light"] .tn-bell{width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;flex:0 0 40px}
+  @media (max-width:640px){html[data-brand="auto1"][data-theme="light"] .tn-user-text,html[data-brand="auto1"][data-theme="light"] .tn-caret{display:none} html[data-brand="auto1"][data-theme="light"] .topnav{flex-wrap:nowrap!important} html[data-brand="auto1"][data-theme="light"] .tn-tools{width:auto!important;margin-left:auto!important}}
+  html[data-brand="auto1"][data-theme="light"] .banner{background:linear-gradient(110deg,#17468a,#1d56a7 60%,#2467c4)!important;border-bottom:4px solid #ffde17!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-name,html[data-brand="auto1"][data-theme="light"] .tn-uname{color:#fff!important;-webkit-text-fill-color:#fff!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-sub,html[data-brand="auto1"][data-theme="light"] .tn-urole,html[data-brand="auto1"][data-theme="light"] .tn-caret{color:#d3e1f5!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-item{color:#eaf1fb!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-item:hover{color:#fff!important;background:rgba(255,255,255,.16)!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-item.on{color:#1d56a7!important;background:#fff!important;border-radius:999px!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-item.on::after{display:none!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-bell{border-color:transparent!important;color:#fff!important;background:rgba(255,255,255,.16)!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-avatar{background:#fff!important;color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .tn-logo,html[data-brand="auto1"][data-theme="light"] .sf-l img{box-shadow:none!important}
+  /* cards */
+  html[data-brand="auto1"][data-theme="light"] .lb-on .stat-card,html[data-brand="auto1"][data-theme="light"] .lb-on .panel-card,html[data-brand="auto1"][data-theme="light"] .lb-on .service-card,html[data-brand="auto1"][data-theme="light"] .stat-card,html[data-brand="auto1"][data-theme="light"] .panel-card,html[data-brand="auto1"][data-theme="light"] .service-card,html[data-brand="auto1"][data-theme="light"] .toolbar,html[data-brand="auto1"][data-theme="light"] .site-foot,html[data-brand="auto1"][data-theme="light"] .sku-bar,html[data-brand="auto1"][data-theme="light"] .doc,html[data-brand="auto1"][data-theme="light"] .ai-panel{
+    background:#fff!important;border:1px solid #e5ebf3!important;box-shadow:0 1px 3px rgba(15,23,42,.06)!important}
+  html[data-brand="auto1"][data-theme="light"] .lb-on .stat-card:hover,html[data-brand="auto1"][data-theme="light"] .lb-on .service-card:hover{border-color:#9dbbe4!important;box-shadow:0 8px 22px rgba(29,86,167,.14)!important}
+  html[data-brand="auto1"][data-theme="light"] .stat-card,html[data-brand="auto1"][data-theme="light"] .lb-on .stat-card{border-bottom:3px solid #1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .stat-ico,html[data-brand="auto1"][data-theme="light"] .service-card .sc-ico{background:#e4edfa!important;color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .lb-on .view-head p,html[data-brand="auto1"][data-theme="light"] .lb-on .stat-foot-note,html[data-brand="auto1"][data-theme="light"] .lb-on .section-label{color:#52627a!important}
+  html[data-brand="auto1"][data-theme="light"] body[data-view="home"] .stat-foot-note,html[data-brand="auto1"][data-theme="light"] body[data-view="home"] #view-home .section-label{background:none;box-shadow:none;padding-left:0;color:#52627a!important}
+  html[data-brand="auto1"][data-theme="light"] .hero,html[data-brand="auto1"][data-theme="light"] .hero.cine{border:0!important;box-shadow:none!important}
+  /* buttons */
+  html[data-brand="auto1"][data-theme="light"] .btn{border-radius:999px!important}
+  html[data-brand="auto1"][data-theme="light"] .btn-print{background:#1d56a7!important;color:#fff!important;box-shadow:none!important}
+  html[data-brand="auto1"][data-theme="light"] .btn-print::after{background:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .btn-ghost,html[data-brand="auto1"][data-theme="light"] .btn-ghost:hover,html[data-brand="auto1"][data-theme="light"] .upload-btn{color:#1d56a7!important;border-color:#b9cdea!important}
+  html[data-brand="auto1"][data-theme="light"] .cine-cta .btn-print{background:#ffde17!important;color:#111827!important}
+  html[data-brand="auto1"][data-theme="light"] .cine-cta .btn-print::after{background:#ffde17!important}
+  html[data-brand="auto1"][data-theme="light"] .add-row-btn{color:#1d56a7!important;border-color:#9dbbe4!important}
+  /* the quotation editor */
+  html[data-brand="auto1"][data-theme="light"] .party-label,html[data-brand="auto1"][data-theme="light"] .shop-fold,html[data-brand="auto1"][data-theme="light"] .linklike,html[data-brand="auto1"][data-theme="light"] .sf-links a{color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] table.items th,html[data-brand="auto1"][data-theme="light"] .mini-table th{background:#e4edfa!important;color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] table.items tr.grp-row td{background:#f0f5fc!important;color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] table.items td.sku-auto input{color:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .field input:focus,html[data-brand="auto1"][data-theme="light"] .field textarea:focus,html[data-brand="auto1"][data-theme="light"] table.items input:focus{border-color:#1d56a7!important;box-shadow:0 0 0 3px rgba(29,86,167,.18)!important}
+  html[data-brand="auto1"][data-theme="light"] .grand{background:#e4edfa!important;border:0!important;border-bottom:4px solid #ffde17!important;border-radius:16px!important;padding:12px 16px!important}
+  html[data-brand="auto1"][data-theme="light"] .grand .gv{color:#1d56a7!important;-webkit-text-fill-color:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .qflow button.on{background:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .tab-btn.on{color:#1d56a7;background:#e4edfa}
+  html[data-brand="auto1"][data-theme="light"] .mbar .t b{color:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .rep-bar-fill{background:#1d56a7!important}
+  html[data-brand="auto1"][data-theme="light"] .ai-tag{background:#e4edfa;color:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .ai-tag.ai-unknown{background:#fdecef;color:#c4213c}
+  html[data-brand="auto1"][data-theme="light"] .ai-check{border-color:#b9cdea;background:#f5f9ff}
+  html[data-brand="auto1"][data-theme="light"] .ai-check button{border-color:#1d56a7;color:#1d56a7}
+  html[data-brand="auto1"][data-theme="light"] .backup-nudge{background:#fff9d6;border-color:#ffde17;color:#4a3f00}
+  html[data-brand="auto1"][data-theme="light"] .look-opt[aria-pressed="true"],html[data-brand="auto1"][data-theme="light"] .look-tone[aria-pressed="true"]{border-color:#1d56a7;background:#e4edfa}
+  html[data-brand="auto1"][data-theme="light"] .look-plain{background:#e4edfa}
   /* a picture other than the built-in photo has no lamps where its glints would be */
   .live-bg.bg-custom .lb-glow,.live-bg.bg-custom .lb-scan{display:none}
   .live-bg.bg-plain .lb-scenes,.live-bg.bg-plain .lb-graphics,.live-bg.bg-plain .lb-cine i:not(.cv){display:none!important}
@@ -2571,6 +2635,7 @@ html[data-theme="light"] .field-hint.ok{color:#0f8a55}
 .shop-warn{margin:10px 0 0;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.5;background:rgba(255,200,97,.14);color:#ffd88a;border:1px solid rgba(255,200,97,.35)}
 html[data-theme="light"] .shop-warn{background:#fff6e0;color:#7a5410;border-color:#e9cf8c}
 .dfrow.dfuntil b{font-weight:600;color:var(--ink)}
+@media screen{.dfrow.dfuntil b{color:#fff}}   /* it sits on the dark banner in every tone */
 .sign-cust{font-size:13.5px;color:var(--sub);padding:7px 0;min-height:34px}
 .terms-preview{margin:8px 2px 0;font-size:12.5px;color:var(--sub);line-height:1.5}
 table.items .type-select{display:block;margin-top:4px;width:auto;max-width:100%;border:1px solid var(--line2);border-radius:6px;background:var(--input-bg);color:var(--sub);font:500 11.5px/1.2 var(--font);padding:4px 6px;cursor:pointer}
@@ -2968,9 +3033,8 @@ html.intro body{overflow:hidden}
       <a class="tn-item" href="lite.html" target="_blank" rel="noopener">เวอร์ชัน LITE</a>
     </nav>
     <div class="tn-tools">
-      <button class="tn-bell" id="tnTheme" type="button" title="สลับเป็นโหมดมืด" aria-pressed="false" aria-label="สลับโหมดสว่างหรือมืด">
-        <svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
-        <svg class="ico ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <button class="tn-bell" id="tnSettings" type="button" title="ตั้งค่าระบบ" aria-label="ตั้งค่าระบบ">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
       </button>
       <button class="tn-bell" id="tnBell" title="การแจ้งเตือน" aria-haspopup="true">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="tn-bell-dot" id="tnBellDot" hidden></span>
@@ -3225,10 +3289,10 @@ html.intro body{overflow:hidden}
           <img id="logoImg" src="data:image/jpeg;base64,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" style="display:block">
         </div>
         <div style="min-width:0">
-          <div class="brand-name" id="shopName" contenteditable="true" data-ph="ชื่อร้านอะไหล่รถยนต์ของคุณ"></div>
-          <div class="brand-tag" id="shopTag" contenteditable="true" data-ph="อะไหล่แท้ - อะไหล่เทียบ คุณภาพมั่นใจ"></div>
+          <div class="brand-name" id="shopName" data-ph="ชื่อร้านอะไหล่รถยนต์ของคุณ"></div>
+          <div class="brand-tag" id="shopTag" data-ph="อะไหล่แท้ - อะไหล่เทียบ คุณภาพมั่นใจ"></div>
           <div class="shop-small" id="shopSmall" aria-hidden="true"></div>
-          <label class="logo-edit no-print">🖼 เปลี่ยนโลโก้ร้าน<input type="file" accept="image/*" style="display:none" id="logoInput" onchange="handleLogo(event)"></label>
+          <label hidden><input type="file" accept="image/*" style="display:none" id="logoInput" onchange="handleLogo(event)"></label>
         </div>
       </div>
       <svg class="banner-mechanic" viewBox="0 0 260 190" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -3274,8 +3338,8 @@ html.intro body{overflow:hidden}
       </svg>
       <div class="doc-meta">
         <div class="branch-info">
-          <span id="shopBranch" contenteditable="true" data-ph="ชื่อสาขา"></span> ·
-          โทร <span id="shopBranchPhone" contenteditable="true" data-ph="เบอร์โทรสาขา"></span>
+          <span id="shopBranch" data-ph="ชื่อสาขา"></span> ·
+          โทร <span id="shopBranchPhone" data-ph="เบอร์โทรสาขา"></span>
         </div>
         <div class="doc-title">ใบเสนอราคา<small>QUOTATION</small><span class="sheet-label" id="sheetLabel"></span></div>
         <div class="doc-fields">
@@ -3289,8 +3353,9 @@ html.intro body{overflow:hidden}
 
     <!-- FROM / TO -->
     <div class="fromto-grid" id="sec-party">
-      <div class="party-card" id="shopCard">
-        <div class="party-label">ผู้เสนอราคา (ร้านค้า)<button type="button" class="shop-fold no-print" id="shopFold">ซ่อนข้อมูลร้าน</button></div>
+      <div class="party-card is-collapsed" id="shopCard">
+        <div class="party-label">ผู้เสนอราคา (ร้านค้า)<button type="button" class="shop-fold no-print" id="shopFold">เปลี่ยนที่หน้าตั้งค่า</button></div>
+        <div class="shop-sum no-print" id="shopSummary"></div>
         <div class="field"><label>ชื่อนิติบุคคล (ตามใบกำกับภาษี)</label><input id="shopLegalName" class="pmirrored" placeholder="ชื่อบริษัทตาม ภ.พ.20"><div class="pmirror" data-for="shopLegalName"></div></div>
         <div class="field"><label>ที่อยู่ตามใบกำกับภาษี</label><textarea id="shopAddress" class="pmirrored" rows="2" placeholder="เลขที่ / ถนน / ตำบล / อำเภอ / จังหวัด / รหัสไปรษณีย์"></textarea><div class="pmirror" data-for="shopAddress"></div></div>
         <div class="field-row3">
@@ -3606,6 +3671,8 @@ html.intro body{overflow:hidden}
       <div class="panel-head">ข้อมูลสาขา</div>
       <p class="panel-sub">แสดงบนหน้าเว็บและหัวใบเสนอราคาที่พิมพ์ แก้แล้วบันทึกให้ทันที</p>
       <div class="bf-grid">
+        <div class="field"><label for="bfName">ชื่อร้าน</label><input id="bfName" placeholder="AUTO 1" autocomplete="off"></div>
+        <div class="field"><label for="bfTag">ข้อความใต้ชื่อร้าน</label><input id="bfTag" placeholder="อะไหล่แท้ - อะไหล่เทียบ คุณภาพมั่นใจ" autocomplete="off"></div>
         <div class="field"><label for="bfBranch">ชื่อสาขา</label><input id="bfBranch" placeholder="เช่น สาขาบางนา" autocomplete="off"></div>
         <div class="field"><label for="bfPhone">เบอร์โทรสาขา</label><input id="bfPhone" placeholder="02-xxx-xxxx" inputmode="tel" autocomplete="off"></div>
         <div class="field"><label for="bfCode">สาขาที่ (00000 = สำนักงานใหญ่)</label><input id="bfCode" placeholder="00000" inputmode="numeric" autocomplete="off"></div>
@@ -3620,9 +3687,10 @@ html.intro body{overflow:hidden}
       <p class="panel-sub">เลือกภาพพื้นหลังและโทนสีของเครื่องนี้ ไม่มีผลกับใบเสนอราคาที่พิมพ์</p>
       <div class="look-label" id="lookBgLabel">ภาพพื้นหลัง</div>
       <div class="look-grid" role="group" aria-labelledby="lookBgLabel">
-        <button type="button" class="look-opt" data-look="auto"><span class="look-pic look-duo"><i style="background-image:url(assets/video/auto1-workshop-sm.webp)"></i><i style="background-image:url(assets/video/auto1-suspension-sm.webp)"></i></span>สลับอัตโนมัติ</button>
-        <button type="button" class="look-opt" data-look="workshop"><span class="look-pic" style="background-image:url(assets/video/auto1-workshop-sm.webp)"></span>ช่างในอู่</button>
+        <button type="button" class="look-opt" data-look="oil"><span class="look-pic" style="background-image:url(assets/bg/auto1-oil-sm.webp)"></span>เติมน้ำมันเครื่อง</button>
+        <button type="button" class="look-opt" data-look="shop"><span class="look-pic" style="background-image:url(assets/bg/auto1-shop-sm.webp)"></span>หน้าร้าน AUTO1</button>
         <button type="button" class="look-opt" data-look="suspension"><span class="look-pic" style="background-image:url(assets/video/auto1-suspension-sm.webp)"></span>งานช่วงล่าง</button>
+        <button type="button" class="look-opt" data-look="turns"><span class="look-pic look-duo"><i style="background-image:url(assets/bg/auto1-oil-sm.webp)"></i><i style="background-image:url(assets/bg/auto1-shop-sm.webp)"></i></span>สลับอัตโนมัติ</button>
         <button type="button" class="look-opt" data-look="plain"><span class="look-pic look-plain"></span>พื้นเรียบ</button>
         <button type="button" class="look-opt" data-look="photo"><span class="look-pic look-own" id="lookOwn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>รูปของสาขา</button>
       </div>
@@ -3631,15 +3699,16 @@ html.intro body{overflow:hidden}
       <p class="backup-status" id="lookStatus" role="status"></p>
       <div class="look-label" id="lookToneLabel">โทนสี</div>
       <div class="look-tones" role="group" aria-labelledby="lookToneLabel">
+        <button type="button" class="look-tone" data-tone="auto1"><i class="tone-dot" aria-hidden="true"></i>AUTO1 (น้ำเงิน–เหลือง)</button>
         <button type="button" class="look-tone" data-tone="light">สว่าง (มุก–ทอง)</button>
         <button type="button" class="look-tone" data-tone="dark">มืด (น้ำเงิน–เงิน)</button>
       </div>
     </div>
     <div class="service-grid">
-      <button class="service-card reveal" onclick="showView('quote');setTimeout(()=>document.querySelector('.party-card')?.scrollIntoView({behavior:'smooth',block:'start'}),380)">
+      <button class="service-card reveal" onclick="goShopSettings()">
         <span class="sc-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg></span><b>ข้อมูลร้าน / ใบกำกับภาษี</b><span>ชื่อนิติบุคคล ที่อยู่ เลขผู้เสียภาษี สาขา</span>
       </button>
-      <button class="service-card reveal" onclick="showView('quote');setTimeout(()=>document.getElementById('logoBox')?.scrollIntoView({behavior:'smooth',block:'center'}),380)">
+      <button class="service-card reveal" onclick="document.getElementById('logoInput').click()">
         <span class="sc-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg></span><b>โลโก้ร้าน</b><span>เปลี่ยนโลโก้ที่แสดงบนหัวใบเสนอราคา</span>
       </button>
       <button class="service-card reveal" onclick="showView('quote');setTimeout(()=>document.querySelector('.sku-bar')?.setAttribute('open',''),380);setTimeout(()=>document.querySelector('.sku-bar')?.scrollIntoView({behavior:'smooth',block:'start'}),420)">
@@ -5473,6 +5542,7 @@ function sellerProblems(){
   return out;
 }
 function renderShopWarn(){
+  renderShopSummary();
   const el = document.getElementById('shopWarn');
   if(!el) return;
   const p = sellerProblems();
@@ -5666,10 +5736,14 @@ function printQuote(){
     renderShopWarn();
     if(!confirm('⚠️ ' + probs.join('\n⚠️ ') + '\n\nกด "ตกลง" เพื่อพิมพ์ต่อ หรือ "ยกเลิก" เพื่อกลับไปกรอกให้ครบ')){
       const shopMissing = sellerProblems().length > 0;
-      if(shopMissing) setShopFold(false);
-      const target = document.getElementById(!shopMissing ? 'custTaxId'
-        : !(document.getElementById('shopTaxId').value.trim()) || taxIdProblem(document.getElementById('shopTaxId').value) ? 'shopTaxId' : 'shopPhone');
-      if(target){ target.dataset.touched = '1'; validateFields(); target.scrollIntoView({block:'center'}); target.focus({preventScroll:true}); }
+      if(shopMissing){
+        const tax = document.getElementById('shopTaxId').value.trim();
+        goShopSettings();
+        setTimeout(() => document.getElementById(!tax || taxIdProblem(tax) ? 'bfTax' : 'bfPhone').focus({ preventScroll:true }), 120);
+      } else {
+        const t = document.getElementById('custTaxId');
+        t.dataset.touched = '1'; validateFields(); t.scrollIntoView({ block:'center' }); t.focus({ preventScroll:true });
+      }
       return;
     }
   }
@@ -5716,29 +5790,33 @@ function validateFields(){
   renderShopWarn();
 }
 
-function setShopFold(collapsed){
-  const card = document.getElementById('shopCard');
-  const btn = document.getElementById('shopFold');
-  if(!card || !btn) return;
-  card.classList.toggle('is-collapsed', !!collapsed);
-  btn.textContent = collapsed ? 'แก้ไขข้อมูลร้าน' : 'ซ่อนข้อมูลร้าน';
-  btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+// the quotation form only shows the shop; everything about it is edited on the settings page
+function goShopSettings(){
+  showView('settings');
+  setTimeout(() => document.getElementById('branchCard').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block:'start' }), 80);
+}
+function renderShopSummary(){
+  const val = id => document.getElementById(id).value.trim(), code = val('shopBranchCode'), tax = val('shopTaxId');
+  document.getElementById('shopSummary').innerHTML = [
+    `<b>${escapeHtml(val('shopLegalName') || document.getElementById('shopName').textContent.trim())}</b>`,
+    escapeHtml(document.getElementById('shopBranch').textContent.trim()) || 'ยังไม่ได้ตั้งชื่อสาขา',
+    escapeHtml(val('shopAddress')), shopPhoneValue() && 'โทร ' + escapeHtml(shopPhoneValue()),
+    tax && 'เลขประจำตัวผู้เสียภาษี ' + escapeHtml(tax), code && 'สาขาที่ ' + escapeHtml(code)
+  ].filter(Boolean).map(x => `<div>${x}</div>`).join('');
 }
 
+// tones: light (pearl & gold), dark (AMG chrome), auto1 (the company's yellow & blue: the light theme + data-brand)
+function uiTone(){ const d = document.documentElement.dataset; return d.theme === 'dark' ? 'dark' : d.brand === 'auto1' ? 'auto1' : 'light'; }
 function applyTheme(mode, remember = true){
-  const m = mode === 'dark' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = m;
+  const m = ['dark','auto1'].includes(mode) ? mode : 'light', dark = m === 'dark', root = document.documentElement;
+  root.dataset.theme = dark ? 'dark' : 'light';
+  if(m === 'auto1') root.dataset.brand = m; else delete root.dataset.brand;
   document.querySelectorAll('.look-tone').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === m ? 'true' : 'false'));
-  if(remember){ try{ localStorage.setItem('auto1UiTheme', m); }catch(e){} }   // only a tap on the toggle is remembered; otherwise follow the device
-  const btn = document.getElementById('tnTheme');
-  if(btn){
-    const dark = m === 'dark';
-    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-    btn.title = dark ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด';
-  }
-}
-function toggleTheme(){
-  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  if(remember){ try{ localStorage.setItem('auto1UiTheme', m); }catch(e){} }   // chosen on the settings page only; nothing saved = the AUTO1 tone
+  let bar = document.querySelector('meta[name=theme-color]');      // the phone's status bar: company blue in the AUTO1 tone
+  if(m === 'auto1'){ if(!bar){ bar = document.createElement('meta'); bar.name = 'theme-color'; document.head.appendChild(bar); } bar.content = '#1d56a7'; }
+  else if(bar) bar.remove();
+  window.dispatchEvent(new Event('auto1look'));                    // the page backdrop stops in the AUTO1 tone and comes back in the others
 }
 
 // bahtText() lives in the SHARED-HELPERS block (same code as lite.html, tested by tests/bahttext.test.js)
@@ -5920,16 +5998,18 @@ function syncBrandChrome(){
 
 /* ── branch details on the settings page: the same data as the quotation form, so each side updates the other.
    There is one phone number: the printed sheet reads shopPhone first, so every edit writes both places. ── */
-const BRANCH_FORM = { bfBranch:'shopBranch', bfPhone:'shopPhone', bfCode:'shopBranchCode', bfTax:'shopTaxId', bfLegal:'shopLegalName', bfAddress:'shopAddress' };
+const SHOP_TEXT = ['shopName','shopTag','shopBranch'];     // shown as text on the banner, the rest are inputs
+const BRANCH_FORM = { bfName:'shopName', bfTag:'shopTag', bfBranch:'shopBranch', bfPhone:'shopPhone', bfCode:'shopBranchCode', bfTax:'shopTaxId', bfLegal:'shopLegalName', bfAddress:'shopAddress' };
 function setBranchPhone(v){
   document.getElementById('shopPhone').value = v;
   document.getElementById('shopBranchPhone').textContent = v;
 }
 function syncBranchForm(){
+  renderShopSummary();
   for(const [bf, id] of Object.entries(BRANCH_FORM)){
     const el = document.getElementById(bf), src = document.getElementById(id);
     if(!el || !src || el === document.activeElement) continue;
-    el.value = id === 'shopPhone' ? shopPhoneValue() : id === 'shopBranch' ? src.textContent.trim() : src.value;
+    el.value = id === 'shopPhone' ? shopPhoneValue() : SHOP_TEXT.includes(id) ? src.textContent.trim() : src.value;
   }
 }
 function mountBranchForm(){
@@ -5938,12 +6018,13 @@ function mountBranchForm(){
     document.getElementById(bf).addEventListener('input', e => {
       const v = e.target.value;
       if(id === 'shopPhone') setBranchPhone(v);
-      else if(id === 'shopBranch') document.getElementById(id).textContent = v;
+      else if(SHOP_TEXT.includes(id)) document.getElementById(id).textContent = v;
       else document.getElementById(id).value = v;
       validateFields(); renderShopWarn(); syncBrandChrome(); mountContactView(); save();
       const st = document.getElementById('bfStatus');
-      st.textContent = '✓ บันทึกแล้ว ใช้กับใบเสนอราคาทันที';
-      clearTimeout(timer); timer = setTimeout(() => { st.textContent = ''; }, 2500);
+      const bad = id === 'shopTaxId' && v.trim() && taxIdProblem(v);
+      st.textContent = bad ? '⚠️ เลขประจำตัวผู้เสียภาษีไม่ถูกต้อง ตรวจอีกครั้ง' : '✓ บันทึกแล้ว ใช้กับใบเสนอราคาทันที';
+      clearTimeout(timer); if(!bad) timer = setTimeout(() => { st.textContent = ''; }, 2500);
     });
   }
   // edits made on the quotation form itself
@@ -6146,7 +6227,7 @@ function mountButtons(){
 function mountSparks(){
   if(REDUCED) return;
   document.addEventListener('pointerdown', e => {
-    const btn = e.target.closest('.btn, .upload-btn, .logo-edit');
+    const btn = e.target.closest('.btn, .upload-btn');
     if(!btn) return;
     const n = 10;
     for(let i = 0; i < n; i++){
@@ -6388,33 +6469,16 @@ const LB_DEFAULTS = {
   fadeSeconds: 2.4,    // crossfade length
   motion: 1,           // 0 = still photos, 1 = normal, 2 = strong parallax / drift
   bright: 1,           // how much of the photo shows through the navy grade
-  look: 'auto'         // auto (films take turns) | workshop | suspension | photo (the branch's own) | plain
+  look: 'oil'          // oil (the cover photo) | shop (the shop front) | turns (all three, by visit) | suspension | photo (the branch's own) | plain
 };
 const LB_KEY = 'auto1LiveBg';
 const LB_BLUE = 'rgba(130,185,255,.9)', LB_ICE = 'rgba(205,225,255,.9)', LB_WARM = 'rgba(255,195,95,.95)';
 const LB_SCENES = [
-  /* The workshop poster: mechanic at the engine bay, diagnostic tablet, lifts and the AUTO 1 sign.
-     Logo and slogan were painted out of the photo (the site has its own). To bring back several
-     scenes, add more entries here; with 2+ scenes they crossfade, with 1 the photo drifts forever. */
-  { id:'workshop', label:'โรงซ่อม AUTO 1', ar:1.5, fx:.64, fy:.5,
-    ken:{ x0:'-2.4%', y0:'1.6%', x1:'2.4%', y1:'-1.4%', s0:1.08, s1:1.26 },
-    scan:{ x:.64, y:.58, w:.36, h:.27 },
-    glows:[
-      { x:.778, y:.513, w:.085, c:LB_BLUE, o:.6,  p:3.2 },                      // diagnostic tablet
-      { x:.84,  y:.78,  w:.17,  c:LB_ICE,  o:.4,  p:4.4, d:.8 },                // headlight
-      { x:.80,  y:.62,  w:.22,  c:'rgba(90,150,255,.8)', o:.18, p:5.2 },        // engine bay
-      { x:.462, y:.312, w:.20,  c:LB_BLUE, o:.35, p:6 },                         // AUTO 1 sign on the back wall
-      { x:.68,  y:.04,  w:.20,  ar:3.2, rot:-22, c:LB_ICE, o:.5, p:3.6 },        // ceiling lights
-      { x:.84,  y:.045, w:.20,  ar:3.2, rot:-22, c:LB_ICE, o:.5, p:4.4, d:1.1 },
-      { x:.565, y:.145, w:.12,  ar:3.2, rot:-22, c:LB_ICE, o:.4, p:5,   d:.5 },
-      { x:.534, y:.89,  w:.30,  ar:2,   c:'rgba(70,140,255,.9)', o:.3, p:3.8, d:.4 },   // holographic car
-      { x:.573, y:.806, w:.06,  c:LB_ICE, o:.4, p:2.4 },                          // hologram icons
-      { x:.664, y:.825, w:.06,  c:LB_ICE, o:.4, p:2.4, d:.7 },
-      { x:.693, y:.903, w:.06,  c:LB_WARM, o:.32, p:2.6, d:1.3 },
-      { x:.92,  y:.95,  w:.34,  ar:2.4, c:LB_BLUE, o:.3, p:4.6, d:1 },            // blue light trail
-      { x:.15,  y:.40,  w:.20,  c:'rgba(255,205,130,.8)', o:.16, p:7, d:2 },      // sunlit window scene
-      { x:.33,  y:.64,  w:.30,  ar:2.2, c:LB_ICE, o:.14, p:6.5, d:1.5 }           // polished floor
-    ] }
+  /* A mechanic pouring engine oil (Pexels photo, free licence; see assets/bg/README.md). To bring back
+     several scenes, add more entries here; with 2+ scenes they crossfade, with 1 the photo drifts forever.
+     A scene may also carry `scan` and `glows` (light spots as fractions of the picture). */
+  { id:'oil', label:'เติมน้ำมันเครื่อง', ar:16/9, fx:.56, fy:.55,
+    ken:{ x0:'-2.4%', y0:'1.6%', x1:'2.4%', y1:'-1.4%', s0:1.08, s1:1.26 }, glows:[] }
 ];
 LB_SCENES.forEach(s => { s.src = { lg:`assets/bg/auto1-${s.id}.webp`, sm:`assets/bg/auto1-${s.id}-sm.webp` }; });
 
@@ -6612,7 +6676,7 @@ function mountLiveBg(){
      drawn, no pointer easing, no scroll) it also sleeps until the next scroll or pointer move. */
   let raf = 0, last = 0, ax = 0, wroteHolder = '', wroteGfx = '', wroteSy = '', fxOn = false, odd = false, acc = 0;
   let gated = !!INTRO_GATE.done;
-  const wantRun = () => prefs.on && !still && !gated && document.visibilityState === 'visible' && document.body.dataset.view === 'home';
+  const wantRun = () => prefs.on && uiTone() !== 'auto1' && !still && !gated && document.visibilityState === 'visible' && document.body.dataset.view === 'home';
   const clearFx = () => { if(ctx) ctx.clearRect(0, 0, cvs.width, cvs.height); };
   const fxCheck = () => { fxOn = !!ctx && prefs.motion > 0 && getComputedStyle(cvs).display !== 'none'; if(!fxOn) clearFx(); };
   function tick(now){
@@ -6649,7 +6713,7 @@ function mountLiveBg(){
   function stop(){ cancelAnimationFrame(raf); raf = 0; }
   function sync(){ if(wantRun()){ fxCheck(); start(); } else { stop(); clearFx(); } }
   new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:['data-view'] });
-  new MutationObserver(sync).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+  new MutationObserver(sync).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme','data-brand'] });
   document.addEventListener('visibilitychange', sync);
   afterIntro('done', () => { gated = false; sync(); });
 
@@ -6848,29 +6912,26 @@ function mountIntro(){
 /* The AI film loop (assets/video) plays over the scene photo once the page has settled.
    Skipped for reduced motion, Save-Data and when the background is switched off; the photo
    stays underneath, so a missing or blocked video just leaves the still scene. */
-// one clip per visit, taking turns (auto1BgClip remembers the last one so the next visit shows the other)
-const LB_VIDEOS = [
-  { lg:'assets/video/auto1-workshop.mp4', sm:'assets/video/auto1-workshop-sm.mp4', poster:'assets/video/auto1-workshop.webp', posterSm:'assets/video/auto1-workshop-sm.webp' },
-  { lg:'assets/video/auto1-suspension.mp4', sm:'assets/video/auto1-suspension-sm.mp4', poster:'assets/video/auto1-suspension.webp', posterSm:'assets/video/auto1-suspension-sm.webp' }
-];
-const LB_VIDEO = (() => {
+const LB_OIL = { poster:'assets/bg/auto1-oil.webp', posterSm:'assets/bg/auto1-oil-sm.webp' };   // the cover: a still, no film
+const LB_SHOP = { poster:'assets/bg/auto1-shop.webp', posterSm:'assets/bg/auto1-shop-sm.webp' };   // the shop front, no branch name or phone on it
+const LB_SUSP = { lg:'assets/video/auto1-suspension.mp4', sm:'assets/video/auto1-suspension-sm.mp4', poster:'assets/video/auto1-suspension.webp', posterSm:'assets/video/auto1-suspension-sm.webp' };
+// "turns": one of the three per visit (auto1BgClip remembers the last one)
+const LB_TURN = (() => {
+  const all = [LB_OIL, LB_SHOP, LB_SUSP];
   let i = 0;
-  try { i = (parseInt(localStorage.getItem('auto1BgClip') || '-1', 10) + 1) % LB_VIDEOS.length; localStorage.setItem('auto1BgClip', String(i)); }
-  catch(e){ i = Math.floor(Math.random() * LB_VIDEOS.length); }
-  return LB_VIDEOS[i] || LB_VIDEOS[0];
+  try { i = (parseInt(localStorage.getItem('auto1BgClip') || '-1', 10) + 1) % all.length; localStorage.setItem('auto1BgClip', String(i)); }
+  catch(e){}
+  return all[i] || LB_OIL;
 })();
 /* ── the look of this device: which background the shop chose on the settings page ── */
 const BG_PHOTO_KEY = 'auto1BgPhoto';          // { url: JPEG data URL, ar } — the branch's own picture, in the backup file too
-const BG_LOOKS = ['auto','workshop','suspension','photo','plain'];
+const BG_LOOKS = ['oil','shop','turns','suspension','photo','plain'];   // older saved names 'auto' and 'workshop' (the film with sparks) read as 'oil'
 function bgPhoto(){ const p = readJSON(BG_PHOTO_KEY); return p && /^data:image\//.test(p.url || '') ? p : null; }
 function bgLook(){
   const l = window.AUTO1_BG ? AUTO1_BG.prefs.look : (readJSON(LB_KEY) || {}).look;
-  return !BG_LOOKS.includes(l) || (l === 'photo' && !bgPhoto()) ? 'auto' : l;
+  return !BG_LOOKS.includes(l) || (l === 'photo' && !bgPhoto()) ? 'oil' : l;
 }
-function bgFilm(){
-  const l = bgLook();
-  return l === 'auto' ? LB_VIDEO : l === 'workshop' ? LB_VIDEOS[0] : l === 'suspension' ? LB_VIDEOS[1] : null;
-}
+function bgFilm(){ return { oil:LB_OIL, shop:LB_SHOP, turns:LB_TURN, suspension:LB_SUSP }[bgLook()] || null; }
 // swap a playing <video>'s film without a page reload (a reload would drop the quotation in progress)
 function swapFilm(v, src){
   if((v.getAttribute('src') || '') === (src || '')) return;
@@ -6883,7 +6944,7 @@ function applyLook(){
   if(window.AUTO1_BG){
     const p = l === 'photo' && bgPhoto();
     if(p) AUTO1_BG.picture(p.url, p.ar);
-    else if(l === 'suspension') AUTO1_BG.picture(LB_VIDEOS[1].poster, 16/9);
+    else if([LB_SUSP, LB_SHOP].includes(bgFilm())) AUTO1_BG.picture(bgFilm().poster, 16/9);
     else if(root && root.classList.contains('bg-custom')) AUTO1_BG.picture(null);
   }
   window.dispatchEvent(new Event('auto1look'));
@@ -6911,7 +6972,7 @@ function mountLookPicker(){
   document.getElementById('lookRemove').addEventListener('click', () => {
     try{ localStorage.removeItem(BG_PHOTO_KEY); }catch(e){}
     status.textContent = '';
-    choose(AUTO1_BG.prefs.look === 'photo' ? 'auto' : AUTO1_BG.prefs.look);
+    choose(AUTO1_BG.prefs.look === 'photo' ? 'oil' : AUTO1_BG.prefs.look);
   });
   file.addEventListener('change', async () => {
     const f = file.files && file.files[0]; file.value = '';
@@ -6929,7 +6990,7 @@ function mountLookPicker(){
   document.getElementById('lbReset').addEventListener('click', sync);
   syncLookPicker = sync;
   sync();
-  document.querySelectorAll('.look-tone').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === document.documentElement.dataset.theme ? 'true' : 'false'));
+  document.querySelectorAll('.look-tone').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === uiTone() ? 'true' : 'false'));
 }
 // at most 1600px and about 400 KB, so the picture never crowds the history and SKU list out of the browser's storage
 function shrinkPhoto(img){
@@ -6952,12 +7013,12 @@ function mountBgVideo(){
   v.addEventListener('playing', () => { v.classList.add('on'); if(root) root.classList.add('vid-on'); });
   v.addEventListener('error', off);
   const small = window.matchMedia('(max-width:700px)').matches;
-  const pick = () => { const f = bgFilm(), src = f ? (small ? f.sm : f.lg) : ''; if((v.getAttribute('src') || '') !== src) off(); swapFilm(v, src); };
+  const pick = () => { const f = bgFilm(), src = f && f.lg ? (small ? f.sm : f.lg) : ''; if((v.getAttribute('src') || '') !== src) off(); swapFilm(v, src); };
   pick();
   window.addEventListener('auto1look', () => { pick(); sync(); });
   holder.appendChild(v);
   const sync = () => {
-    const calm = !v.getAttribute('src') || document.body.dataset.view !== 'home' || document.visibilityState !== 'visible' || (root && root.classList.contains('off'))
+    const calm = !v.getAttribute('src') || uiTone() === 'auto1' || document.body.dataset.view !== 'home' || document.visibilityState !== 'visible' || (root && root.classList.contains('off'))
       || document.body.classList.contains('hero-film-on');   // one film at a time: the hero's while it is on screen
     if(calm) v.pause(); else { const p = v.play(); if(p && p.catch) p.catch(() => {}); }
   };
@@ -6984,6 +7045,8 @@ function mountHeroFilm(){
   const still = () => {
     const f = bgFilm(), own = bgLook() === 'photo' && bgPhoto();
     const poster = f ? (small ? f.posterSm : f.poster) : own ? own.url : '';
+    hero.classList.toggle('is-shop', f === LB_SHOP);
+    hero.classList.toggle('no-hud', f === LB_OIL || f === LB_SHOP);   // the suspension-check card belongs to the suspension film only
     if(poster){ v.poster = poster; const im = new Image(); im.onload = ready; im.src = poster; }
     else { v.removeAttribute('poster'); hero.classList.remove('has-film'); }
   };
@@ -6997,7 +7060,7 @@ function mountHeroFilm(){
   v.addEventListener('loadeddata', ready);
   v.addEventListener('error', () => { if(v.getAttribute('src')) v.removeAttribute('src'); });
   // the poster paints at once; the film itself waits until the page has finished loading
-  function go(){ live = true; const f = bgFilm(); swapFilm(v, f ? (small ? f.sm : f.lg) : ''); sync(); }
+  function go(){ live = true; const f = bgFilm(); swapFilm(v, f && f.lg ? (small ? f.sm : f.lg) : ''); sync(); }
   afterIntro('done', () => {     // never decode video behind the intro
     if(document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', () => setTimeout(go, 300), { once:true });
   });
@@ -7482,17 +7545,12 @@ function mountQuoteFlow(){
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
-  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
-  const themeBtn = document.getElementById('tnTheme');
-  if(themeBtn) themeBtn.addEventListener('click', toggleTheme);
+  applyTheme(uiTone(), false);
+  document.getElementById('tnSettings').addEventListener('click', () => showView('settings'));
   mountNav();
   mountHistoryControls();
   mountQuoteFlow();
-  const shopFold = document.getElementById('shopFold');
-  if(shopFold) shopFold.addEventListener('click', ()=>{
-    const card = document.getElementById('shopCard');
-    setShopFold(!(card && card.classList.contains('is-collapsed')));
-  });
+  document.getElementById('shopFold').addEventListener('click', goShopSettings);
   ['custName','custPhone','shopTaxId','custTaxId','shopPhone'].forEach(id=>{
     const el = document.getElementById(id);
     if(!el) return;
@@ -7521,9 +7579,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   mountBranchForm();
   load();
   mountLookPicker();
-  if(window.matchMedia('(max-width:900px)').matches && (document.getElementById('shopLegalName').value||'').trim()){
-    setShopFold(true);
-  }
   mountMotion();
 });
 </script>
