@@ -569,19 +569,6 @@ table.items td:nth-child(3) input:placeholder-shown{border-bottom-color:#4a6a99}
 body::before{ top:-56px; left:-56px; animation:gridDrift 32s linear infinite; }
 @keyframes gridDrift{ from{ transform:translate3d(0,0,0) } to{ transform:translate3d(56px,56px,0) } }
 
-/* ── SplitText: hero headline rises in, word by word ──────────── */
-.split-w{
-  display:inline-block;opacity:0;
-  transform:translateY(22px) rotateX(-42deg);
-  transform-origin:50% 100%;
-  animation:splitIn .62s cubic-bezier(.22,1,.36,1) forwards;
-  animation-delay:var(--d,0s);
-}
-@keyframes splitIn{
-  to{opacity:1;transform:translateY(0) rotateX(0)}
-}
-
-/* ── ShinyText: a highlight sweeps across the gradient words ──── */
 .hero h1 .accent{ color:var(--blue2) }          /* visible while it animates in */
 .hero h1 .accent.shine-ready{
   background:linear-gradient(100deg,var(--blue2) 0%,var(--cyan) 34%,#ffffff 48%,var(--cyan) 62%,var(--blue2) 100%);
@@ -665,7 +652,6 @@ body::before{ top:-56px; left:-56px; animation:gridDrift 32s linear infinite; }
 /* ── Respect the reader who asked for less motion ─────────────── */
 @media (prefers-reduced-motion:reduce){
   .aurora i,body::before,.hero h1 .accent.shine-ready,.btn-print::before{animation:none}
-  .split-w{opacity:1;transform:none;animation:none}
   .reveal{opacity:1;transform:none}
   .counting{animation:none}
   .magnet{transition:none}
@@ -784,7 +770,7 @@ body::after{
 }
 .hero-badge b{font-family:var(--font-display);letter-spacing:.02em}
 .hero-badge .hb-ico{font-size:17px!important;letter-spacing:normal!important}
-.hero h1{letter-spacing:-.008em;text-wrap:balance}
+.hero h1.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ── The logo gets a ring of light, like a badge on a bonnet ──────── */
 .tn-logo,.brand-logo,.sf-l img{
@@ -1704,7 +1690,6 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   .tilt{transform:none!important}
   .spot::before{display:none!important}
   .btn-print::before,.btn-print::after{display:none!important}
-  .split-w{opacity:1!important;transform:none!important;animation:none!important}
   .reveal{opacity:1!important;transform:none!important}
   .magnet{transform:none!important}
   .counting{animation:none!important}
@@ -3119,7 +3104,7 @@ html.intro body{overflow:hidden}
 
     <div class="cine-copy">
       <p class="cine-eyebrow" id="heroBranch">AUTO 1</p>
-      <h1>งานหนักแค่ไหน<br><em>ทีมเรา<br>ไม่เคยถอย</em></h1>
+      <h1 class="sr-only">ระบบใบเสนอราคา AUTO 1</h1>
       <p class="cine-lede">ใบเสนอราคาที่ออกได้ในสองนาที ราคาตรง ไม่ต้องเดา
         พิมพ์ลง A4 หน้าเดียว ส่งลูกค้าได้ทันทีตั้งแต่ยังยืนอยู่หน้าเคาน์เตอร์</p>
       <div class="cine-stats">
@@ -3641,7 +3626,6 @@ html.intro body{overflow:hidden}
         <button type="button" class="look-opt" data-look="auto"><span class="look-pic look-duo"><i style="background-image:url(assets/video/auto1-workshop-sm.webp)"></i><i style="background-image:url(assets/video/auto1-suspension-sm.webp)"></i></span>สลับอัตโนมัติ</button>
         <button type="button" class="look-opt" data-look="workshop"><span class="look-pic" style="background-image:url(assets/video/auto1-workshop-sm.webp)"></span>ช่างในอู่</button>
         <button type="button" class="look-opt" data-look="suspension"><span class="look-pic" style="background-image:url(assets/video/auto1-suspension-sm.webp)"></span>งานช่วงล่าง</button>
-        <button type="button" class="look-opt" data-look="wheel3d"><span class="look-pic" style="background-image:url(assets/video/auto1-wheel3d-sm.webp)"></span>3D ช่างขันล้อ</button>
         <button type="button" class="look-opt" data-look="plain"><span class="look-pic look-plain"></span>พื้นเรียบ</button>
         <button type="button" class="look-opt" data-look="photo"><span class="look-pic look-own" id="lookOwn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>รูปของสาขา</button>
       </div>
@@ -6114,56 +6098,6 @@ function mountTilt(){
   card.addEventListener('pointerleave', () => { card.style.transform = ''; });
 }
 
-/* SplitText — break the headline into words that rise in one by one. */
-function splitHeadline(){
-  const REDUCED_SPLIT = REDUCED;
-  const h = document.querySelector('.hero h1');
-  if(!h) return;
-  const shine = () => h.querySelector('.accent')?.classList.add('shine-ready');
-  if(REDUCED_SPLIT){ shine(); return; }
-  // Thai writes without spaces, so splitting on whitespace would yield one
-  // long blob. Intl.Segmenter knows Thai word boundaries and keeps vowels
-  // and tone marks attached to their base consonant.
-  const seg = (typeof Intl !== 'undefined' && Intl.Segmenter)
-    ? new Intl.Segmenter('th', { granularity: 'word' })
-    : null;
-  const pieces = text => seg
-    ? [...seg.segment(text)].map(s => s.segment)
-    : text.split(/(\s+)/).filter(Boolean);
-
-  let i = 0;
-  const wrapWords = node => {
-    [...node.childNodes].forEach(n => {
-      if(n.nodeType === 3){
-        const frag = document.createDocumentFragment();
-        pieces(n.textContent).forEach(part => {
-          if(!part) return;
-          if(/^\s+$/.test(part)){ frag.appendChild(document.createTextNode(part)); return; }
-          const s = document.createElement('span');
-          s.className = 'split-w';
-          s.style.setProperty('--d', (i++ * 0.035).toFixed(3) + 's');
-          s.textContent = part;
-          frag.appendChild(s);
-        });
-        n.replaceWith(frag);
-      } else if(n.nodeType === 1 && n.tagName !== 'BR'){
-        wrapWords(n);
-      }
-    });
-  };
-  wrapWords(h);
-
-  // A transformed child breaks the parent's background-clip:text, which is what
-  // paints the gradient headline — so once the words have landed, unwrap them
-  // and hand the plain text back to the shine.
-  const settle = (i * 0.035 + 0.72) * 1000;
-  setTimeout(() => {
-    h.querySelectorAll('.split-w').forEach(s => s.replaceWith(document.createTextNode(s.textContent)));
-    h.normalize();
-    shine();
-  }, settle);
-}
-
 /* SpotlightCard — panels light up under the cursor. */
 function mountSpotlight(){
   if(!HOVERS || REDUCED) return;
@@ -6457,7 +6391,7 @@ const LB_DEFAULTS = {
   fadeSeconds: 2.4,    // crossfade length
   motion: 1,           // 0 = still photos, 1 = normal, 2 = strong parallax / drift
   bright: 1,           // how much of the photo shows through the navy grade
-  look: 'auto'         // auto (films take turns) | workshop | suspension | wheel3d | photo (the branch's own) | plain
+  look: 'auto'         // auto (films take turns) | workshop | suspension | photo (the branch's own) | plain
 };
 const LB_KEY = 'auto1LiveBg';
 const LB_BLUE = 'rgba(130,185,255,.9)', LB_ICE = 'rgba(205,225,255,.9)', LB_WARM = 'rgba(255,195,95,.95)';
@@ -6922,8 +6856,6 @@ const LB_VIDEOS = [
   { lg:'assets/video/auto1-workshop.mp4', sm:'assets/video/auto1-workshop-sm.mp4', poster:'assets/video/auto1-workshop.webp', posterSm:'assets/video/auto1-workshop-sm.webp' },
   { lg:'assets/video/auto1-suspension.mp4', sm:'assets/video/auto1-suspension-sm.mp4', poster:'assets/video/auto1-suspension.webp', posterSm:'assets/video/auto1-suspension-sm.webp' }
 ];
-// our own 3D scene (assets/video/3d/scene.py, Blender): a gloved hand runs the wheel nuts. Chosen in settings, not in the automatic turns
-const LB_WHEEL3D = { lg:'assets/video/auto1-wheel3d.mp4', sm:'assets/video/auto1-wheel3d-sm.mp4', poster:'assets/video/auto1-wheel3d.webp', posterSm:'assets/video/auto1-wheel3d-sm.webp' };
 const LB_VIDEO = (() => {
   let i = 0;
   try { i = (parseInt(localStorage.getItem('auto1BgClip') || '-1', 10) + 1) % LB_VIDEOS.length; localStorage.setItem('auto1BgClip', String(i)); }
@@ -6932,8 +6864,7 @@ const LB_VIDEO = (() => {
 })();
 /* ── the look of this device: which background the shop chose on the settings page ── */
 const BG_PHOTO_KEY = 'auto1BgPhoto';          // { url: JPEG data URL, ar } — the branch's own picture, in the backup file too
-const BG_FILMS = { workshop: LB_VIDEOS[0], suspension: LB_VIDEOS[1], wheel3d: LB_WHEEL3D };
-const BG_LOOKS = ['auto', ...Object.keys(BG_FILMS), 'photo', 'plain'];
+const BG_LOOKS = ['auto','workshop','suspension','photo','plain'];
 function bgPhoto(){ const p = readJSON(BG_PHOTO_KEY); return p && /^data:image\//.test(p.url || '') ? p : null; }
 function bgLook(){
   const l = window.AUTO1_BG ? AUTO1_BG.prefs.look : (readJSON(LB_KEY) || {}).look;
@@ -6941,7 +6872,7 @@ function bgLook(){
 }
 function bgFilm(){
   const l = bgLook();
-  return l === 'auto' ? LB_VIDEO : BG_FILMS[l] || null;
+  return l === 'auto' ? LB_VIDEO : l === 'workshop' ? LB_VIDEOS[0] : l === 'suspension' ? LB_VIDEOS[1] : null;
 }
 // swap a playing <video>'s film without a page reload (a reload would drop the quotation in progress)
 function swapFilm(v, src){
@@ -6955,7 +6886,7 @@ function applyLook(){
   if(window.AUTO1_BG){
     const p = l === 'photo' && bgPhoto();
     if(p) AUTO1_BG.picture(p.url, p.ar);
-    else if(BG_FILMS[l] && l !== 'workshop') AUTO1_BG.picture(BG_FILMS[l].poster, 16/9);
+    else if(l === 'suspension') AUTO1_BG.picture(LB_VIDEOS[1].poster, 16/9);
     else if(root && root.classList.contains('bg-custom')) AUTO1_BG.picture(null);
   }
   window.dispatchEvent(new Event('auto1look'));
@@ -7095,7 +7026,6 @@ function mountMotion(){
   mountTopline();
   mountAurora();
   mountTilt();
-  afterIntro('reveal', splitHeadline);   // the headline rises as the intro fades, where it can be seen
   mountSpotlight();
   mountButtons();
   mountSparks();

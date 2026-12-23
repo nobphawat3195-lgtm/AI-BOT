@@ -73,7 +73,7 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
     film: document.querySelector('.hero-film').getAttribute('src') || '', poster: document.querySelector('.hero-film').getAttribute('poster') || '',
     hasFilm: document.querySelector('.hero').classList.contains('has-film'), root: document.getElementById('liveBg').className, item: items[0].name }));
   await p.waitForTimeout(600);
-  for(const l of ['workshop', 'suspension', 'wheel3d']){
+  for(const l of ['workshop', 'suspension']){
     await p.click(`.look-opt[data-look=${l}]`); await p.waitForTimeout(200);
     const s = await state();
     ok(s.look === l && s.on === l && s.film.includes(l) && s.poster.includes(l), `look ${l}: ${JSON.stringify(s)}`);
