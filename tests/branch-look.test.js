@@ -73,10 +73,10 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
     film: document.querySelector('.hero-film').getAttribute('src') || '', poster: document.querySelector('.hero-film').getAttribute('poster') || '',
     hasFilm: document.querySelector('.hero').classList.contains('has-film'), root: document.getElementById('liveBg').className, item: items[0].name }));
   await p.waitForTimeout(600);
-  for(const l of ['oil', 'suspension']){
+  for(const l of ['oil', 'shop', 'suspension']){
     await p.click(`.look-opt[data-look=${l}]`); await p.waitForTimeout(200);
     const s = await state();
-    ok(s.look === l && s.on === l && (l === 'oil' ? !s.film : s.film.includes(l)) && s.poster.includes(l), `look ${l}: ${JSON.stringify(s)}`);
+    ok(s.look === l && s.on === l && (l !== 'suspension' ? !s.film : s.film.includes(l)) && s.poster.includes(l), `look ${l}: ${JSON.stringify(s)}`);
   }
   await p.click('.look-opt[data-look=plain]'); await p.waitForTimeout(200);
   let s = await state();
