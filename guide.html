@@ -14,7 +14,8 @@
   --font:'IBM Plex Sans Thai','Noto Sans Thai','Sarabun','Leelawadee UI','Thonburi',Tahoma,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{
   font-family:var(--font);color:var(--ink);line-height:1.6;min-height:100vh;
   background:#f4f6fb;
@@ -163,14 +164,22 @@ h1 em{font-style:normal;color:#1d4ed8}
 .note{font-size:2.4cqw;color:#ffe3a1;padding:1.6cqw 2.4cqw;border-radius:1.6cqw;background:rgba(255,200,74,.08);border:1px solid rgba(255,200,74,.28)}
 
 /* ── written guide ── */
-h3.sec{font-size:clamp(21px,3vw,27px);font-weight:600;margin:46px 0 14px}
-.steps{display:grid;gap:12px;counter-reset:s;list-style:none;padding:0}
-.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;background:#1d4ed8}
-.steps b{display:block;font-size:17px;margin-bottom:2px}
-.steps p,.steps ul{color:#334155;font-size:15px}
-.steps ul{padding-left:18px;margin-top:4px}
-.steps code,.faq code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#eef3ff;border:1px solid #d5e2ff;padding:1px 6px;border-radius:6px;color:#1e3a8a}
+.sec{font-size:clamp(21px,3vw,27px);font-weight:600;margin:46px 0 14px}
+.toc{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 18px}
+.toc ol{columns:2;column-gap:32px;padding-left:22px;font-size:15px}
+.toc li{padding:3px 0;break-inside:avoid}
+.toc a{color:var(--blue2);text-decoration:none}.toc a:hover{text-decoration:underline}
+.ch{margin-top:16px;padding:22px 24px;border:1px solid var(--line);border-radius:16px;background:#fff;scroll-margin-top:12px}
+.ch h3{display:flex;gap:12px;align-items:center;font-size:19px;font-weight:600;margin-bottom:10px;line-height:1.4}
+.ch h3 span{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:15px}
+.ch p,.ch ol,.ch ul{color:#334155;font-size:15.5px;max-width:72ch}
+.ch ol,.ch ul{padding-left:22px}.ch li{margin:5px 0}.ch p+p,.ch ol+p,.ch figure+p,.ch div+p,.ch p+ol{margin-top:10px}.ch div+ul{margin-top:12px}
+.ch .tip{padding:10px 14px;border-radius:10px;background:#fff8e6;border:1px solid #f3dfa8;color:#5b4210}
+.ch code,.faq code{font-family:inherit;font-weight:500;font-size:.95em;background:#eef3ff;border:1px solid #d5e2ff;padding:1px 7px;border-radius:6px;color:#1e3a8a}
+.shot{margin:14px 0}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+.shot.tall img{max-width:560px}.shot.phone img{max-width:290px}
+.shot figcaption{margin-top:6px;font-size:13.5px;color:var(--sub)}
 .faq{display:grid;gap:10px}
 .faq details{border-radius:14px;border:1px solid var(--line);background:#fff;padding:2px 16px}
 .faq summary{cursor:pointer;padding:13px 0;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:10px}
@@ -189,7 +198,7 @@ footer{margin:44px 0 36px;padding-top:20px;border-top:1px solid var(--line);disp
   .cap p{font-size:15px}
   .bars{padding:12px 12px 0}
   .ctrl{padding:0 12px 14px}
-  .steps li{grid-template-columns:36px 1fr;padding:14px}
+  .toc ol{columns:1}.ch{padding:18px 16px}
 }
 @media (prefers-reduced-motion:reduce){
   .reel *,.reel *::before,.reel *::after{animation:none!important;transition:none!important}
@@ -197,9 +206,13 @@ footer{margin:44px 0 36px;padding-top:20px;border-top:1px solid var(--line);disp
   .swapA{display:none}
 }
 @media print{
-  body{background:#fff;color:#000}.reel,.top .btn,footer .btn{display:none}
-  .steps li,.faq details{border-color:#bbb;background:#fff}.steps p,.steps ul,.faq p,.lead{color:#222}.steps li::before{background:#ddd}
-  .faq details{break-inside:avoid}.faq details>*{display:block}
+  @page{size:A4;margin:14mm}
+  body{background:#fff;color:#000}.wrap{max-width:none;padding:0}.reel,.btn,.lead,h1 em,h1 br,footer{display:none!important}
+  .logo,.ch h3 span{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .toc,.ch{border:0;padding:0;background:none}.ch{margin-top:22px}.ch h3,.sec{break-after:avoid}.sec{margin:14px 0 8px}
+  .shot,.eg-wrap,.faq details,.tip,.ch li{break-inside:avoid}
+  .shot.tall img{max-width:115mm}.shot.phone img{max-width:55mm}
+  .ch p,.ch ol,.ch ul,.faq p{color:#111;font-size:11.5pt}.faq details{border-color:#bbb}
 }
 </style>
 </head>
@@ -209,11 +222,12 @@ footer{margin:44px 0 36px;padding-top:20px;border-top:1px solid var(--line);disp
     <div class="logo">AUTO<br>1</div>
     <div class="brand"><b>AUTO 1</b><span>คู่มือใบเสนอราคา</span></div>
     <div class="sp"></div>
+    <button class="btn ghost js-print" type="button">พิมพ์คู่มือ</button>
     <a class="btn" href="quotation.html">เปิดระบบใบเสนอราคา →</a>
   </header>
 
   <h1>ใช้ระบบใบเสนอราคา<br><em>ใน 8 ขั้นตอน</em></h1>
-  <p class="lead">ดูวิดีโอสั้นด้านล่าง (เล่นต่อเนื่องอัตโนมัติ กดแถบด้านบนเพื่อข้ามขั้น) หรือเลื่อนลงไปอ่านเป็นข้อ ๆ พร้อมคำถามที่พบบ่อย ตัวเลขในตัวอย่างทั้งหมดคำนวณจากระบบจริง</p>
+  <p class="lead">ดูวิดีโอสั้นด้านล่าง (เล่นต่อเนื่องอัตโนมัติ กดแถบด้านบนเพื่อข้ามขั้น) หรือเลื่อนลงไปอ่านคู่มือฉบับเต็มพร้อมภาพหน้าจอจริง ตัวเลขในตัวอย่างทั้งหมดคำนวณจากระบบจริง</p>
 
   <section class="reel paused" id="reel" aria-label="วิดีโอสั้นสอนใช้งาน 8 ขั้นตอน" data-dur="8">
     <div class="bars" id="bars" role="group" aria-label="เลือกขั้นตอน"></div>
@@ -231,7 +245,7 @@ footer{margin:44px 0 36px;padding-top:20px;border-top:1px solid var(--line);disp
           <div class="nav pop"><span class="lg">AUTO 1</span><span>หน้าแรก</span><span>บริการ</span><span class="hl">ใบเสนอราคา</span><span>ลูกค้า</span></div>
           <div class="hero pop" style="--d:.2s">
             <small>AUTO 1 · ชื่อสาขาของคุณ</small>
-            <h4>งานหนักแค่ไหน<br>ทีมเราไม่เคยถอย</h4>
+            <h4>ระบบใบเสนอราคา</h4>
             <div class="bts"><span class="bt gold press" style="--d:2.3s">+ สร้างใบเสนอราคา</span><span class="bt ghost">ดูบริการของเรา</span></div>
           </div>
           <i class="cur" style="--d:.6s"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.7L9.6 19z" fill="#fff" stroke="#0a1630" stroke-width="1.4" stroke-linejoin="round"/></svg></i>
@@ -379,7 +393,7 @@ footer{margin:44px 0 36px;padding-top:20px;border-top:1px solid var(--line);disp
           <span class="no">ขั้นที่ 8 / 8</span>
           <h2>ย้อนดู จัดการลูกค้า และตั้งค่า</h2>
           <p>ใบที่พิมพ์แล้วจะอยู่ใน <b>ประวัติใบเสนอราคา</b> ลูกค้าถูกรวบรวมใน <b>จัดการลูกค้า</b> พร้อมยอดสะสม <b>รายงาน</b> สรุปยอดขายรายเดือน และ <b>ตั้งค่าระบบ</b> ใช้แก้ข้อมูลร้าน ฟอนต์ที่พิมพ์ และเปิด/ปิดพื้นหลังเคลื่อนไหว</p>
-          <div class="tip">⚠️ ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น ไม่ซิงค์ข้ามเครื่อง ถ้าล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย</div>
+          <div class="tip">⚠️ ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น ไม่ซิงค์ข้ามเครื่อง ถ้าล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย ให้กด “สำรองข้อมูล” ในหน้าตั้งค่าเป็นประจำ</div>
         </div>
         <div class="screen"><div class="m">
           <div class="grid4">
@@ -404,33 +418,33 @@ footer{margin:44px 0 36px;padding-top:20px;border-top:1px solid var(--line);disp
     </div>
   </section>
 
-  <h3 class="sec">อ่านเป็นข้อ ๆ</h3>
-  <ol class="steps">
-    <li><div><b>เปิดแบบฟอร์มใบเสนอราคา</b><p>กด <code>+ สร้างใบเสนอราคา</code> ที่หน้าแรก หรือเมนู <code>ใบเสนอราคา</code> บนมือถือกดแถบล่าง “ใบราคา” ได้เลย ระบบออกเลขที่เอกสารเรียงต่อกันในแต่ละวัน (QT-ปปปปดดวว-001, -002 …) และวันที่ให้ (แก้ได้) พร้อมช่อง “ยืนราคา … วัน” ซึ่งคำนวณ “ยืนราคาถึง” ให้เป็นวันที่แบบไทย เช่น 8 ธันวาคม 2569 จากนั้นเดินตามขั้น ลูกค้า → รายการ → ส่วนลดและ VAT → ตรวจและพิมพ์</p></div></li>
-    <li><div><b>กรอกข้อมูลร้านและลูกค้า</b><ul><li>ร้านค้า: ชื่อนิติบุคคล ที่อยู่ เลขผู้เสียภาษี 13 หลัก สาขา (00000 = สำนักงานใหญ่) เบอร์โทร (ตั้งครั้งเดียว ระบบจำไว้) ถ้าเลขผู้เสียภาษีหรือเบอร์โทรร้านยังว่าง ระบบเตือนก่อนพิมพ์</li><li>ลูกค้า: ชื่อ ที่อยู่ เบอร์โทร เลขผู้เสียภาษี (ถ้ามี) และ สำนักงานใหญ่ / สาขาที่ …</li><li>รถ: ยี่ห้อ / รุ่น, ทะเบียน, จังหวัด, เลขไมล์ (กม.), เลขตัวถัง / VIN (ถ้ามี) และรูปรถ</li><li>เลขผู้เสียภาษีถูกตรวจหลักตรวจสอบให้ทันที ขึ้น ✓ ถ้าถูกต้อง</li><li>เปลี่ยนโลโก้ได้ที่ปุ่ม <code>🖼 เปลี่ยนโลโก้ร้าน</code></li></ul></div></li>
-    <li><div><b>ใส่รายการสินค้า</b><p>วางข้อความราคาในกล่อง “วางข้อความราคาที่ได้มา” บรรทัดละ 1 รายการ แล้วกด <code>➕ แปลงเป็นรายการ</code> หรือกด <code>+ เพิ่มรายการ</code> แล้วพิมพ์เอง ใช้ช่อง “จำนวนต่อชิ้น (ทุกแถว)” เพื่อตั้งจำนวนพร้อมกันทั้งตาราง ถ้าชื่อสินค้าตรงกับคลังรหัส SKU ระบบเติมรหัสให้ ทุกแถวมีช่อง <code>อะไหล่</code> / <code>ค่าแรง</code> / <code>อื่นๆ</code> (ชื่อที่มีคำว่า ค่าแรง หรือ บริการ ระบบเลือก ค่าแรง ให้) ใบที่พิมพ์จะแบ่งหมวดพร้อม “รวมค่าอะไหล่” “รวมค่าแรง” และเลขลำดับต่อเนื่อง</p></div></li>
-    <li><div><b>เลือกหมวดราคาและปรับราคา</b><p>ราคาขายคิดจากราคาทุน ปกติ ทุน × 1.5 หรือหมวด <code>+7% ×1.7 −15%</code> ซึ่งใส่ส่วนลด 15% ให้อัตโนมัติ แก้ราคาขายตรง ๆ ในช่องได้เช่นกัน</p>
-      <div class="eg-wrap"><table class="eg"><thead><tr><th>ราคาทุน</th><th>หมวด</th><th>ราคาขาย/หน่วย</th><th>สุทธิ</th></tr></thead><tbody>
-        <tr><td>1,000</td><td>ปกติ ×1.5</td><td>1,500.00</td><td>1,500.00</td></tr>
-        <tr><td>1,000</td><td>+7% ×1.7 −15%</td><td>1,819.00 (ลด 15%)</td><td>1,546.15</td></tr></tbody></table></div></div></li>
-    <li><div><b>ใส่ส่วนลด</b><ul><li>รายแถว: พิมพ์ตัวเลขแล้วเลือก <code>%</code> หรือ <code>บาท</code> ที่กล่องข้างช่อง (หรือพิมพ์ <code>5%</code> / <code>500บ</code> ต่อท้ายเอง)</li><li>ทั้งบิล: ติ๊ก “ส่วนลดเพิ่มเติม” ใส่ตัวเลข แล้วเลือก <code>บาท</code> หรือ <code>%</code></li></ul></div></li>
-    <li><div><b>เลือก VAT และการแสดงยอด</b><p>ช่อง “คิดภาษีมูลค่าเพิ่ม (VAT 7%)” ติ๊กไว้ให้แล้วสำหรับใบใหม่ ถ้าติ๊กออก ระบบจำไว้ใช้กับใบถัดไป ใบที่พิมพ์แสดง “ราคายังไม่รวมภาษีมูลค่าเพิ่ม” “ภาษีมูลค่าเพิ่ม 7%” และ “จำนวนเงินรวมทั้งสิ้น” พร้อมตัวอักษร ทุกยอดปัดเศษ 2 ตำแหน่งก่อนแสดงและก่อนแปลงเป็นตัวอักษร ตัวเลขกับตัวอักษรจึงตรงกันเสมอ (เช่น 9.50 + VAT 0.67 = 10.17 สิบบาทสิบเจ็ดสตางค์) ติ๊กออก “รวมราคาสุทธิ” ถ้าไม่ต้องการให้ยอดรวมขึ้นในใบที่พิมพ์</p></div></li>
-    <li><div><b>ตรวจ แล้วพิมพ์ / บันทึก PDF</b><p>ตรวจ “เงื่อนไขการชำระเงินและการรับประกัน” (วิธีชำระเงิน มัดจำ % และการรับประกัน เช่น 3 เดือน หรือ 5,000 กม. ระบบจำไว้ใช้ใบถัดไป) กรอกชื่อผู้เสนอราคาและผู้อนุมัติ ใส่หมายเหตุเพิ่มเติมถ้ามี แล้วกด <code>พิมพ์ / บันทึกเป็น PDF</code> เลือกกระดาษ A4 ถ้าจะส่งไฟล์ ให้เลือกปลายทาง “บันทึกเป็น PDF” บนมือถือใช้แถบลอย <code>พิมพ์ / PDF</code> ได้เลย ใบที่พิมพ์มีช่องลงชื่อ 3 ช่อง: ผู้เสนอราคา, ผู้อนุมัติ และลูกค้า (ผู้สั่งซื้อ) ยอมรับใบเสนอราคา พร้อม วันที่ ปุ่ม <code>ล้างฟอร์ม</code> ใช้เริ่มใบใหม่ (เลขที่เอกสารขยับเป็นเลขถัดไป) ถ้ายังไม่ใส่ชื่อลูกค้า ระบบจะเตือนแต่ยังพิมพ์ได้</p></div></li>
-    <li><div><b>ดูย้อนหลังและตั้งค่า</b><p>เมนู <code>ประวัติใบเสนอราคา</code>, <code>จัดการลูกค้า</code>, <code>รายงาน</code> สรุปจากใบที่พิมพ์แล้ว ส่วน <code>ตั้งค่าระบบ</code> (เมนูผู้ใช้มุมขวาบน) ใช้แก้ข้อมูลร้าน ฟอนต์ คลังรหัส SKU และพื้นหลังเคลื่อนไหว</p></div></li>
-  </ol>
+  <h2 class="sec" id="manual">คู่มือฉบับเต็ม</h2>
+  <nav class="toc" aria-label="สารบัญ"><ol><li><a href="#start">ตั้งค่าครั้งแรก (ทำครั้งเดียว)</a></li><li><a href="#quick">ทำใบเสนอราคาแบบเร็ว ให้ AI จัดให้</a></li><li><a href="#photo">อ่านราคาจากรูปหรือ PDF</a></li><li><a href="#two">ทำ 2 ใบ: ราคาแท้ กับ ราคาทดแทน</a></li><li><a href="#check">ดูที่ผู้ช่วย AI ตรวจใบ ก่อนพิมพ์</a></li><li><a href="#rules">สิ่งที่ AI ใส่ให้เอง</a></li><li><a href="#price">แก้ราคา ส่วนลด และ VAT</a></li><li><a href="#print">ตรวจแล้วพิมพ์ หรือบันทึกเป็น PDF</a></li><li><a href="#phone">ใช้บนมือถือ</a></li><li><a href="#data">ประวัติ และการสำรองข้อมูล</a></li><li><a href="#look">เปลี่ยนหน้าตาเว็บ</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li></ol></nav>
+  <section class="ch" id="start"><h3><span>1</span>ตั้งค่าครั้งแรก (ทำครั้งเดียว)</h3><ol><li>เปิด <code>ตั้งค่าระบบ</code>: บนคอมกดชื่อผู้ใช้มุมขวาบน บนมือถือกด “ตั้งค่า” ที่แถบล่าง</li><li>ที่กล่อง “ข้อมูลสาขา” กรอกชื่อสาขา เบอร์โทร และที่อยู่ของสาขาคุณ</li><li>ใส่เลขที่สาขา (00000 = สำนักงานใหญ่) และเลขผู้เสียภาษี 13 หลัก</li></ol><p>ไม่มีปุ่มบันทึก พิมพ์เสร็จระบบจำให้ทันที และขึ้นที่หัวใบเสนอราคาทุกใบ</p><figure class="shot "><img src="assets/guide/branch.webp" width="1200" height="523" loading="lazy" alt="กล่องข้อมูลสาขาในหน้าตั้งค่า"><figcaption>ตั้งค่าระบบ → ข้อมูลสาขา</figcaption></figure></section>
+  <section class="ch" id="quick"><h3><span>2</span>ทำใบเสนอราคาแบบเร็ว ให้ AI จัดให้</h3><ol><li>กดเมนู <code>ใบเสนอราคา</code></li><li>คัดลอกราคาที่ซัพพลายเออร์ส่งมาทาง LINE วางในกล่อง บรรทัดละ 1 รายการ ใส่รุ่นรถมาด้วยได้</li><li>กด <code>🤖 จัดใบอัตโนมัติ</code></li></ol><figure class="shot "><img src="assets/guide/paste.webp" width="1200" height="159" loading="lazy" alt="กล่องวางข้อความราคาและปุ่มจัดใบอัตโนมัติ"><figcaption>วางข้อความแล้วกด 🤖 จัดใบอัตโนมัติ</figcaption></figure><ol start="4"><li>ติ๊กเฉพาะรายการที่ลูกค้าเอา แล้วกด <code>✅ ใส่ใบเสนอราคา</code></li></ol><figure class="shot "><img src="assets/guide/dialog.webp" width="1200" height="580" loading="lazy" alt="หน้าต่างเลือกรายการของ AI"><figcaption>เลือกรายการที่ลูกค้าเอา</figcaption></figure><p>ระบบใส่รหัส SKU จำนวน ราคาขาย และค่าบริการ แล้วแยกเป็นชุดงานพร้อมยอดรวมแต่ละชุด ตัวอย่างนี้วาง 3 บรรทัด ได้ใบครบ 7 รายการ</p><figure class="shot "><img src="assets/guide/items.webp" width="1500" height="1237" loading="lazy" alt="ตารางรายการที่ AI จัดเป็นชุดงาน"><figcaption>ชุดโช้คอัพหน้า ชุดระบบเบรค และตั้งศูนย์ล้อ แก้ได้ทุกช่อง</figcaption></figure><p class="tip">ตัวเลขที่วางนับเป็น<b>ราคาทุนต่อชิ้น</b>เสมอ ถ้าซัพพลายเออร์บอกราคาเป็นคู่ ให้พิมพ์ว่า “คู่ละ” ระบบจะหารสองให้</p></section>
+  <section class="ch" id="photo"><h3><span>3</span>อ่านราคาจากรูปหรือ PDF</h3><ol><li>กด <code>📷 อ่านรูป / PDF</code> แล้วเลือกรูปใบราคาหรือไฟล์ PDF</li><li>รอสักครู่ ครั้งแรกนานกว่าปกติเพราะต้องโหลดตัวอ่านประมาณ 13 MB</li><li>ตรวจข้อความในกล่องกับรูปจริง แล้วเลือกรายการในหน้าต่างที่เปิดขึ้นมา</li></ol><p class="tip">รูปต้องชัด ตรง และไม่มีเงา ระบบอ่านผิดได้ โดยเฉพาะตัวเลข <b>ตรวจราคาทุกบรรทัดก่อนส่งลูกค้า</b> รูปถูกอ่านในเครื่องของคุณ ไม่ได้ส่งออกไปที่อื่น</p></section>
+  <section class="ch" id="two"><h3><span>4</span>ทำ 2 ใบ: ราคาแท้ กับ ราคาทดแทน</h3><p>ถ้าใบราคามีทั้งราคาแท้และราคาทดแทน หน้าต่าง AI จะติ๊กช่อง “ทำ 2 ใบ” ไว้ให้ (ติ๊กออกได้ถ้าต้องการใบเดียว) เมื่อใส่ใบแล้วจะมีแถบ <code>ใบที่ 1 · ราคาแท้</code> และ <code>ใบที่ 2 · ราคาทดแทน</code> เหนือตาราง กดสลับแล้วพิมพ์ทีละใบ</p></section>
+  <section class="ch" id="check"><h3><span>5</span>ดูที่ผู้ช่วย AI ตรวจใบ ก่อนพิมพ์</h3><p>ใต้ตารางมีกล่อง “ผู้ช่วย AI ตรวจใบ” คอยเตือนเมื่อมีจุดที่น่าจะผิด เช่น อะไหล่ที่ปกติเปลี่ยนเป็นคู่แต่ใส่ 1 ตัว ลืมค่าบริการ ลืมตั้งศูนย์ ไม่มีราคา หรือรายการซ้ำ กดปุ่มด้านขวาเพื่อแก้ได้เลย ถ้าตั้งใจทำแบบนั้นอยู่แล้วก็ปล่อยไว้ได้ ยังพิมพ์ได้ตามปกติ</p><figure class="shot "><img src="assets/guide/check.webp" width="1300" height="164" loading="lazy" alt="ผู้ช่วย AI ตรวจใบเตือน 2 จุด"><figcaption>เตือน 2 จุด พร้อมปุ่มแก้</figcaption></figure></section>
+  <section class="ch" id="rules"><h3><span>6</span>สิ่งที่ AI ใส่ให้เอง</h3><p>ค่าบริการพิมพ์เป็นราคาเต็มแล้วลด 50% ลูกค้าจ่ายตามช่องสุทธิ</p><div class="eg-wrap"><table class="eg"><thead><tr><th>งาน</th><th>ที่ระบบใส่ให้</th><th>สุทธิ (บาท)</th></tr></thead><tbody><tr><td>โช้คอัพหน้า</td><td>2 ตัว + ค่าบริการต่อคู่</td><td>600</td></tr><tr><td>โช้คอัพหลัง</td><td>2 ตัว + ค่าบริการต่อคู่</td><td>200</td></tr><tr><td>ปีกนกล่าง 2 ข้าง</td><td>ค่าบริการต่อคู่</td><td>400</td></tr><tr><td>ผ้าเบรคหน้า หรือหลัง</td><td>ค่าเจียร์จานแบบประชิด ต่อคู่จาน</td><td>400</td></tr><tr><td>ผ้าเบรคหน้า หรือหลัง</td><td>สเปรย์ทำความสะอาดเบรค 2 กระป๋อง</td><td>780</td></tr><tr><td>งานช่วงล่าง / บังคับเลี้ยว</td><td>ค่าตั้งศูนย์ล้อ 1 ครั้ง (ติ๊กออกได้)</td><td>450</td></tr></tbody></table></div><p>ถ้าแก้รหัส SKU หรือจำนวนในแถวที่ AI ใส่ ระบบจะจำไว้ใช้ครั้งหน้าในเครื่องนี้</p></section>
+  <section class="ch" id="price"><h3><span>7</span>แก้ราคา ส่วนลด และ VAT</h3><p>แต่ละแถวมีช่องราคาช่องเดียว พิมพ์ตัวเลขแล้วเลือกข้างช่องว่าเป็นราคาแบบไหน</p><div class="eg-wrap"><table class="eg"><thead><tr><th>ชนิดราคา</th><th>พิมพ์</th><th>ราคาขาย</th><th>สุทธิ</th></tr></thead><tbody><tr><td>ทุน ×1.5 (ค่าตั้งต้น)</td><td>1,000</td><td>1,500.00</td><td>1,500.00</td></tr><tr><td>ทุน +7% ×1.7 −15%</td><td>1,000</td><td>1,819.00</td><td>1,546.15</td></tr><tr><td>ราคาเต็ม (ใช้เลขนั้นเลย)</td><td>1,000</td><td>1,000.00</td><td>1,000.00</td></tr></tbody></table></div><ul><li><b>ลดรายแถว:</b> พิมพ์ตัวเลขในช่องส่วนลด แล้วเลือก <code>%</code> หรือ <code>บาท</code></li><li><b>ลดทั้งบิล:</b> ติ๊ก “ส่วนลดเพิ่มเติม” ใส่ตัวเลข แล้วเลือกหน่วย</li><li><b>VAT:</b> ปกติไม่ต้องติ๊ก เพราะราคาร้านรวม VAT แล้ว ถ้าติ๊ก ระบบจะบวกเพิ่มอีก 7% จากยอดรวม และจำค่านี้ไว้ใช้กับใบถัดไป</li><li><b>เพิ่มแถวเอง:</b> กด <code>+ เพิ่มรายการ</code></li></ul></section>
+  <section class="ch" id="print"><h3><span>8</span>ตรวจแล้วพิมพ์ หรือบันทึกเป็น PDF</h3><ol><li>ใส่ข้อมูลลูกค้าและรถ ชื่อลูกค้าไม่ใส่ก็ได้ ใบจะเว้นบรรทัดไว้ให้เขียน</li><li>ใส่ชื่อผู้เสนอราคาและผู้อนุมัติ ตรวจวิธีชำระเงิน มัดจำ และการรับประกัน</li><li>กด <code>พิมพ์ / บันทึกเป็น PDF</code> เลือกกระดาษ A4 ถ้าจะส่ง LINE ให้เลือกปลายทางเป็น “บันทึกเป็น PDF”</li><li>จะทำใบใหม่ กด <code>ล้างฟอร์ม</code> เลขที่เอกสารจะขยับให้เอง</li></ol><figure class="shot tall"><img src="assets/guide/paper.webp" width="1021" height="1254" loading="lazy" alt="ใบเสนอราคาที่พิมพ์ออกมา"><figcaption>ใบที่ลูกค้าได้รับ ไม่มีราคาทุน</figcaption></figure></section>
+  <section class="ch" id="phone"><h3><span>9</span>ใช้บนมือถือ</h3><p>ใช้ได้ครบเหมือนบนคอม แต่ละรายการเรียงเป็นการ์ด ยอดรวมกับปุ่ม <code>พิมพ์ / PDF</code> อยู่ด้านล่างจอตลอด มือถือรุ่นเก่าที่เปิดแล้วช้าให้ใช้ <a href="lite.html">เวอร์ชัน LITE</a> ซึ่งคิดราคาด้วยกฎเดียวกัน แต่ไม่มี AI</p><figure class="shot phone"><img src="assets/guide/mobile.webp" width="600" height="1298" loading="lazy" alt="หน้าใบเสนอราคาบนมือถือ"><figcaption>หน้าใบเสนอราคาบนมือถือ</figcaption></figure></section>
+  <section class="ch" id="data"><h3><span>10</span>ประวัติ และการสำรองข้อมูล</h3><p>ใบที่พิมพ์แล้วอยู่ในเมนู <code>ประวัติใบเสนอราคา</code> ส่วน <code>จัดการลูกค้า</code> และ <code>รายงาน</code> สรุปจากประวัตินี้ ประวัติเก็บเฉพาะเลขที่ ลูกค้า รถ และยอดเงิน เปิดใบเก่ามาแก้หรือพิมพ์ซ้ำไม่ได้ จึงควรเก็บไฟล์ PDF ของทุกใบไว้ด้วย</p><p class="tip"><b>ข้อมูลอยู่ในเครื่องนี้เท่านั้น</b> ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ข้อมูลจะหาย ควรสำรองทุกสัปดาห์</p><ol><li>ตั้งค่าระบบ → <code>สำรองข้อมูล</code> จะได้ไฟล์ 1 ไฟล์</li><li>เก็บไฟล์ไว้ใน LINE หรือ Google Drive ในไฟล์มีข้อมูลลูกค้า ส่งให้เฉพาะคนในร้าน</li><li>เครื่องใหม่กด <code>กู้คืนจากไฟล์</code> ข้อมูลจะรวมกับของเดิม ไม่ลบของที่มีอยู่</li></ol><figure class="shot "><img src="assets/guide/backup.webp" width="1200" height="301" loading="lazy" alt="กล่องสำรองข้อมูลและกู้คืน"><figcaption>ตั้งค่าระบบ → สำรองข้อมูล / กู้คืน</figcaption></figure></section>
+  <section class="ch" id="look"><h3><span>11</span>เปลี่ยนหน้าตาเว็บ</h3><p>ตั้งค่าระบบ → “รูปแบบเว็บไซต์” เลือกภาพพื้นหลัง: สลับอัตโนมัติ, ช่างในอู่, งานช่วงล่าง, พื้นเรียบ หรือใส่รูปของสาขาเอง และเลือกโทนสว่างหรือมืด มีผลเฉพาะเครื่องนี้ ไม่กระทบใบที่พิมพ์</p></section>
 
-  <h3 class="sec">คำถามที่พบบ่อย</h3>
+  <h2 class="sec" id="faq">คำถามที่พบบ่อย</h2>
   <div class="faq">
-    <details><summary>ข้อมูลเก็บที่ไหน เปลี่ยนเครื่องแล้วหายไหม</summary><p>เก็บในเบราว์เซอร์ของเครื่องที่ใช้ ไม่ซิงค์ข้ามเครื่อง ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์ (หรือกด “ล้างข้อมูลเครื่องนี้” ในเมนูผู้ใช้) ประวัติและรายชื่อลูกค้าจะหายไป จึงควรเก็บไฟล์ PDF ของใบที่ส่งลูกค้าไว้ด้วย</p></details>
+    <details><summary>AI จัดใบผิด ทำอย่างไร</summary><p>แก้ในตารางได้ทุกช่อง หรือกดย้อนกลับในแถบข้อความที่ขึ้นหลังจัดใบ (อยู่ประมาณ 9 วินาที) ถ้าผิดแบบเดิมซ้ำ ๆ จดข้อความที่วางกับผลที่ควรได้ไว้แจ้งผู้ดูแลระบบ</p></details>
+    <details><summary>ข้อมูลเก็บที่ไหน เปลี่ยนเครื่องแล้วหายไหม</summary><p>เก็บในเบราว์เซอร์ของเครื่องที่ใช้ ไม่ซิงค์ข้ามเครื่อง ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์ (หรือกด “ล้างข้อมูลเครื่องนี้” ในเมนูผู้ใช้) ประวัติและรายชื่อลูกค้าจะหายไป ให้กด <code>สำรองข้อมูล</code> ในหน้าตั้งค่าเป็นประจำ แล้วใช้ไฟล์นั้นกู้คืนในเครื่องใหม่</p></details>
     <details><summary>ใส่ราคาขายเองโดยไม่มีราคาทุนได้ไหม</summary><p>ได้ พิมพ์ราคาในช่องราคาของแถวนั้น แล้วเลือก <b>ราคาเต็ม</b> ในตัวเลือกข้างช่อง ระบบใช้ราคานี้ตรง ๆ ไม่คูณ 1.5 สลับชนิดราคาเมื่อไหร่ ตัวเลขในช่องยังอยู่ ระบบแค่คิดราคาขายใหม่ให้</p></details>
     <details><summary>ลูกค้าเห็นราคาทุนไหม</summary><p>ไม่เห็น คอลัมน์ราคาทุนและหมวดราคาไม่ปรากฏเวลาพิมพ์ หรือบันทึกเป็น PDF</p></details>
     <details><summary>ไม่อยากให้ใบแสดงยอดรวมสุทธิ ทำอย่างไร</summary><p>ติ๊กออกที่ช่อง “รวมราคาสุทธิ” เหนือสรุปยอด ยอดรวมจะไม่ปรากฏในใบที่พิมพ์</p></details>
     <details><summary>ส่วนลดแบบบาทตั้งอย่างไร</summary><p>ที่ช่องส่วนลดของแถว เลือก <code>บาท</code> ในกล่องข้างตัวเลข (ค่าตั้งต้นคือ %) หรือพิมพ์ตัวเลขตามด้วย <code>บ</code> เช่น <code>500บ</code> ก็ได้ ระบบจะสลับกล่องเลือกให้เอง</p></details>
-    <details><summary>พื้นหลังเคลื่อนไหวทำให้เครื่องช้าหรือรบกวนสายตา</summary><p>ไปที่ ตั้งค่าระบบ → พื้นหลังเคลื่อนไหว ลดความแรงเป็น 0 (นิ่ง) หรือปิดทั้งหมด หน้าใบเสนอราคาลดเอฟเฟกต์ลงเองอยู่แล้ว และพื้นหลังไม่ถูกพิมพ์ ถ้าเครื่องตั้งค่าลดการเคลื่อนไหวไว้ ระบบจะแสดงภาพนิ่งให้เอง</p></details>
+    <details><summary>พื้นหลังเคลื่อนไหวทำให้เครื่องช้าหรือรบกวนสายตา</summary><p>ไปที่ ตั้งค่าระบบ → รูปแบบเว็บไซต์ เลือก “พื้นเรียบ” หรือปิดที่หัวข้อ “การเคลื่อนไหวของพื้นหลัง” หน้าใบเสนอราคาลดเอฟเฟกต์ลงเองอยู่แล้ว และพื้นหลังไม่ถูกพิมพ์ ถ้าเครื่องตั้งค่าลดการเคลื่อนไหวไว้ ระบบจะแสดงภาพนิ่งให้เอง</p></details>
     <details><summary>พิมพ์แล้วเกิน 1 หน้า A4</summary><p>ใบที่มีรายการจำนวนปกติ (ประมาณไม่เกิน 15 แถว) พอดี A4 หน้าเดียว ถ้ารายการยาวกว่านั้น ระบบขึ้นหน้าใหม่ให้เรียบร้อย หัวตารางพิมพ์ซ้ำทุกหน้า แถวไม่ถูกตัดครึ่ง และสรุปยอด เงื่อนไข และช่องลงชื่ออยู่ด้วยกันบนหน้าสุดท้าย</p></details>
     <details><summary>เลขที่เอกสารขยับเมื่อไหร่ ซ้ำได้ไหม</summary><p>เลขเรียงต่อกันในแต่ละวัน (QT-ปปปปดดวว-001, -002 …) ขยับเมื่อพิมพ์/บันทึก PDF หรือเริ่มใบใหม่ ระบบตรวจกับประวัติในเครื่องจึงไม่ออกเลขซ้ำ พิมพ์ใบเดิมซ้ำเลขไม่เปลี่ยน แก้เลขเองได้ทุกเมื่อ เวอร์ชันเต็มและ LITE ในเครื่องเดียวกันใช้ลำดับเลขร่วมกัน</p></details>
     <details><summary>ระบบบอกว่าเลขประจำตัวผู้เสียภาษีไม่ถูกต้อง</summary><p>เลข 13 หลักมีหลักสุดท้ายเป็นหลักตรวจสอบ ถ้าพิมพ์ผิดหลักเดียวระบบจะเตือนทันที ตรวจกับหนังสือรับรองหรือ ภ.พ.20 อีกครั้ง พิมพ์มีขีดหรือไม่มีขีดก็ได้ ใบที่พิมพ์จะจัดรูปแบบเป็น 0-0000-00000-00-0 ให้</p></details>
-    <details><summary>โหมดมืดอยู่ตรงไหน</summary><p>ในเวอร์ชันเต็ม กดปุ่มพระจันทร์หรือพระอาทิตย์มุมขวาบน ระบบจำค่าไว้ในเครื่องนี้ โหมดสว่างเป็นค่าเริ่มต้น อ่านง่ายตอนกรอกกลางวัน</p></details>
+    <details><summary>โหมดมืดอยู่ตรงไหน</summary><p>ในเวอร์ชันเต็ม กดปุ่มพระจันทร์หรือพระอาทิตย์มุมขวาบน ระบบจำค่าไว้ในเครื่องนี้ ถ้ายังไม่เคยเลือก ระบบใช้ตามที่เครื่องตั้งไว้</p></details>
     <details><summary>โทรศัพท์รุ่นเก่าเปิดเวอร์ชันเต็มแล้วช้า</summary><p>เปิดหน้า <a href="lite.html">เวอร์ชัน LITE</a> เป็นหน้าขาวดำแยกไฟล์ ไม่มีภาพเคลื่อนไหว ไม่โหลดฟอนต์จากอินเทอร์เน็ต แต่คิดราคา ส่วนลด และ VAT ด้วยกฎเดียวกัน และพิมพ์ A4 ได้เหมือนกัน</p></details>
     <details><summary>บนมือถือตารางรายการเลื่อนออกจอ</summary><p>เวอร์ชันเต็มบนจอแคบจะเรียงแต่ละรายการเป็นการ์ด ไม่ต้องเลื่อนซ้ายขวา เวอร์ชัน LITE ทำเป็นการ์ดอยู่แล้วตั้งแต่แรก</p></details>
   </div>
@@ -438,7 +452,7 @@ footer{margin:44px 0 36px;padding-top:20px;border-top:1px solid var(--line);disp
   <footer>
     <a class="btn" href="quotation.html">เปิดระบบใบเสนอราคา →</a>
     <a class="btn ghost" href="lite.html">เวอร์ชัน LITE</a>
-    <button class="btn ghost" onclick="window.print()">พิมพ์คู่มือนี้</button>
+    <button class="btn ghost js-print" type="button">พิมพ์คู่มือนี้</button>
     <span>AUTO 1</span>
   </footer>
 </div>
@@ -488,6 +502,13 @@ footer{margin:44px 0 36px;padding-top:20px;border-top:1px solid var(--line);disp
   if(reduce) document.getElementById('play').style.display = 'none';
 
   go(0); sync();
+  document.querySelectorAll('.js-print').forEach(b => b.addEventListener('click', async () => {
+    const im = [...document.querySelectorAll('.shot img')]; im.forEach(i => { i.loading = 'eager'; });
+    await Promise.all(im.map(i => i.decode().catch(() => {}))); window.print();
+  }));
+  const faq = [...document.querySelectorAll('.faq details')]; let was = [];
+  addEventListener('beforeprint', () => { was = faq.map(d => d.open); faq.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => faq.forEach((d, i) => { d.open = was[i]; }));
 })();
 </script>
 </body>

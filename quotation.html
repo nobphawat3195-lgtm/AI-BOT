@@ -569,19 +569,6 @@ table.items td:nth-child(3) input:placeholder-shown{border-bottom-color:#4a6a99}
 body::before{ top:-56px; left:-56px; animation:gridDrift 32s linear infinite; }
 @keyframes gridDrift{ from{ transform:translate3d(0,0,0) } to{ transform:translate3d(56px,56px,0) } }
 
-/* ── SplitText: hero headline rises in, word by word ──────────── */
-.split-w{
-  display:inline-block;opacity:0;
-  transform:translateY(22px) rotateX(-42deg);
-  transform-origin:50% 100%;
-  animation:splitIn .62s cubic-bezier(.22,1,.36,1) forwards;
-  animation-delay:var(--d,0s);
-}
-@keyframes splitIn{
-  to{opacity:1;transform:translateY(0) rotateX(0)}
-}
-
-/* ── ShinyText: a highlight sweeps across the gradient words ──── */
 .hero h1 .accent{ color:var(--blue2) }          /* visible while it animates in */
 .hero h1 .accent.shine-ready{
   background:linear-gradient(100deg,var(--blue2) 0%,var(--cyan) 34%,#ffffff 48%,var(--cyan) 62%,var(--blue2) 100%);
@@ -665,7 +652,6 @@ body::before{ top:-56px; left:-56px; animation:gridDrift 32s linear infinite; }
 /* ── Respect the reader who asked for less motion ─────────────── */
 @media (prefers-reduced-motion:reduce){
   .aurora i,body::before,.hero h1 .accent.shine-ready,.btn-print::before{animation:none}
-  .split-w{opacity:1;transform:none;animation:none}
   .reveal{opacity:1;transform:none}
   .counting{animation:none}
   .magnet{transition:none}
@@ -784,7 +770,7 @@ body::after{
 }
 .hero-badge b{font-family:var(--font-display);letter-spacing:.02em}
 .hero-badge .hb-ico{font-size:17px!important;letter-spacing:normal!important}
-.hero h1{letter-spacing:-.008em;text-wrap:balance}
+.hero h1.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ── The logo gets a ring of light, like a badge on a bonnet ──────── */
 .tn-logo,.brand-logo,.sf-l img{
@@ -1704,7 +1690,6 @@ body[data-view="quote"] .lb-cine{opacity:.45}
   .tilt{transform:none!important}
   .spot::before{display:none!important}
   .btn-print::before,.btn-print::after{display:none!important}
-  .split-w{opacity:1!important;transform:none!important;animation:none!important}
   .reveal{opacity:1!important;transform:none!important}
   .magnet{transform:none!important}
   .counting{animation:none!important}
@@ -3119,7 +3104,7 @@ html.intro body{overflow:hidden}
 
     <div class="cine-copy">
       <p class="cine-eyebrow" id="heroBranch">AUTO 1</p>
-      <h1>งานหนักแค่ไหน<br><em>ทีมเรา<br>ไม่เคยถอย</em></h1>
+      <h1 class="sr-only">ระบบใบเสนอราคา AUTO 1</h1>
       <p class="cine-lede">ใบเสนอราคาที่ออกได้ในสองนาที ราคาตรง ไม่ต้องเดา
         พิมพ์ลง A4 หน้าเดียว ส่งลูกค้าได้ทันทีตั้งแต่ยังยืนอยู่หน้าเคาน์เตอร์</p>
       <div class="cine-stats">
@@ -6113,56 +6098,6 @@ function mountTilt(){
   card.addEventListener('pointerleave', () => { card.style.transform = ''; });
 }
 
-/* SplitText — break the headline into words that rise in one by one. */
-function splitHeadline(){
-  const REDUCED_SPLIT = REDUCED;
-  const h = document.querySelector('.hero h1');
-  if(!h) return;
-  const shine = () => h.querySelector('.accent')?.classList.add('shine-ready');
-  if(REDUCED_SPLIT){ shine(); return; }
-  // Thai writes without spaces, so splitting on whitespace would yield one
-  // long blob. Intl.Segmenter knows Thai word boundaries and keeps vowels
-  // and tone marks attached to their base consonant.
-  const seg = (typeof Intl !== 'undefined' && Intl.Segmenter)
-    ? new Intl.Segmenter('th', { granularity: 'word' })
-    : null;
-  const pieces = text => seg
-    ? [...seg.segment(text)].map(s => s.segment)
-    : text.split(/(\s+)/).filter(Boolean);
-
-  let i = 0;
-  const wrapWords = node => {
-    [...node.childNodes].forEach(n => {
-      if(n.nodeType === 3){
-        const frag = document.createDocumentFragment();
-        pieces(n.textContent).forEach(part => {
-          if(!part) return;
-          if(/^\s+$/.test(part)){ frag.appendChild(document.createTextNode(part)); return; }
-          const s = document.createElement('span');
-          s.className = 'split-w';
-          s.style.setProperty('--d', (i++ * 0.035).toFixed(3) + 's');
-          s.textContent = part;
-          frag.appendChild(s);
-        });
-        n.replaceWith(frag);
-      } else if(n.nodeType === 1 && n.tagName !== 'BR'){
-        wrapWords(n);
-      }
-    });
-  };
-  wrapWords(h);
-
-  // A transformed child breaks the parent's background-clip:text, which is what
-  // paints the gradient headline — so once the words have landed, unwrap them
-  // and hand the plain text back to the shine.
-  const settle = (i * 0.035 + 0.72) * 1000;
-  setTimeout(() => {
-    h.querySelectorAll('.split-w').forEach(s => s.replaceWith(document.createTextNode(s.textContent)));
-    h.normalize();
-    shine();
-  }, settle);
-}
-
 /* SpotlightCard — panels light up under the cursor. */
 function mountSpotlight(){
   if(!HOVERS || REDUCED) return;
@@ -7091,7 +7026,6 @@ function mountMotion(){
   mountTopline();
   mountAurora();
   mountTilt();
-  afterIntro('reveal', splitHeadline);   // the headline rises as the intro fades, where it can be seen
   mountSpotlight();
   mountButtons();
   mountSparks();
