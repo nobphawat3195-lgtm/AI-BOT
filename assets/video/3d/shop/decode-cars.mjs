@@ -1,0 +1,3 @@
+import {NodeIO} from '@gltf-transform/core'; import {ALL_EXTENSIONS} from '@gltf-transform/extensions'; import {dequantize} from '@gltf-transform/functions'; import {MeshoptDecoder} from 'meshoptimizer';
+await MeshoptDecoder.ready; const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
+for(const n of ['bmw-x1','byd-dolphin','ford-ranger-next-gen','honda-city']){const d=await io.read(`./carros/assets/${n}.glb`);await d.transform(dequantize());for(const e of d.getRoot().listExtensionsUsed())if(e.extensionName==='EXT_meshopt_compression')e.dispose();await io.write(`../cars/${n}.glb`,d)}
