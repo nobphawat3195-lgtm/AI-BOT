@@ -73,10 +73,10 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
     film: document.querySelector('.hero-film').getAttribute('src') || '', poster: document.querySelector('.hero-film').getAttribute('poster') || '',
     hasFilm: document.querySelector('.hero').classList.contains('has-film'), root: document.getElementById('liveBg').className, item: items[0].name }));
   await p.waitForTimeout(600);
-  for(const l of ['oil', 'shop', 'suspension']){
+  for(const l of ['lift', 'oil', 'shop', 'suspension', 'wheel3d']){
     await p.click(`.look-opt[data-look=${l}]`); await p.waitForTimeout(200);
     const s = await state();
-    ok(s.look === l && s.on === l && (l !== 'suspension' ? !s.film : s.film.includes(l)) && s.poster.includes(l), `look ${l}: ${JSON.stringify(s)}`);
+    ok(s.look === l && s.on === l && (['lift', 'suspension', 'wheel3d'].includes(l) ? s.film.includes(l) : !s.film) && s.poster.includes(l), `look ${l}: ${JSON.stringify(s)}`);
   }
   await p.click('.look-opt[data-look=plain]'); await p.waitForTimeout(200);
   let s = await state();
@@ -99,7 +99,7 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
   ok(await m.isHidden('#lookPhotoRow') === (await m.isHidden('#lookCard')), 'photo buttons follow the photo');
   ok(await q0(), 'photo buttons are hidden without a photo');
   await p.click('#lookRemove'); await p.waitForTimeout(200);
-  ok((await state()).look === 'oil', 'removing the photo returns to the cover');
+  ok((await state()).look === 'lift', 'removing the photo returns to the cover');
   await p.click('.look-tone[data-tone=dark]');
   ok(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'tone button');
   const tone = () => p.evaluate(() => { const d = document.documentElement.dataset; return [d.theme, d.brand || '', getComputedStyle(document.querySelector('.topnav')).backgroundColor, localStorage.getItem('auto1UiTheme')].join(); });
@@ -124,7 +124,7 @@ const ok = (c, m) => { if(c) pass++; else { fail++; console.log('  ✗ ' + m); }
 
   for(const old of ['auto', 'workshop']){
     const o = await open({ auto1LiveBg: { look: old } });
-    ok(await o.evaluate(() => bgLook()) === 'oil', `an older saved look "${old}" opens on the oil cover`);
+    ok(await o.evaluate(() => bgLook()) === 'lift', `an older saved look "${old}" opens on the cover film`);
   }
 
   // devices already in use keep what they had
